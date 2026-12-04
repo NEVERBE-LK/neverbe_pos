@@ -1,9 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { Modal, Input, Button } from "antd";
 import { IconLock, IconMail } from "@tabler/icons-react";
-import { auth } from "@/firebase/firebaseClient";
-import { initializeApp, getApp, getApps, deleteApp } from "firebase/app";
-import { getAuth, signInWithEmailAndPassword } from "firebase/auth";
+import { usePOSAuth } from "@/context/POSAuthContext";
 import api from "@/lib/api";
 import toast from "react-hot-toast";
 
@@ -16,24 +14,11 @@ interface POSCredentialVerifyAndRequestAuthorizeFormProps {
   requiredPermission?: string;
 }
 
-// Config for secondary firebase app, aligned with firebaseClient.ts configuration
-const firebaseConfig = {
-  apiKey: import.meta.env.VITE_FIREBASE_API_KEY,
-  authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN,
-  databaseURL: import.meta.env.VITE_FIREBASE_DATABASE_URL,
-  projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID,
-  storageBucket: import.meta.env.VITE_FIREBASE_STORAGE_BUCKET,
-  messagingSenderId: import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID,
-  appId: import.meta.env.VITE_FIREBASE_APP_ID,
-  measurementId: import.meta.env.VITE_FIREBASE_MEASUREMENT_ID,
-};
-
 async function hashPassword(password: string): Promise<string> {
   const msgUint8 = new TextEncoder().encode(password);
   const hashBuffer = await crypto.subtle.digest("SHA-256", msgUint8);
   const hashArray = Array.from(new Uint8Array(hashBuffer));
-  const hashHex = hashArray.map(b => b.toString(16).padStart(2, "0")).join("");
-  return hashHex;
+  return hashArray.map((b) => b.toString(16).padStart(2, "0")).join("");
 }
 
 export default function POSCredentialVerifyAndRequestAuthorizeForm({
@@ -44,6 +29,7 @@ export default function POSCredentialVerifyAndRequestAuthorizeForm({
   description = "Please enter admin/authorized user credentials to authorize this action.",
   requiredPermission,
 }: POSCredentialVerifyAndRequestAuthorizeFormProps) {
+  const { currentUser } = usePOSAuth();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
@@ -67,24 +53,13 @@ export default function POSCredentialVerifyAndRequestAuthorizeForm({
     }
 
     setLoading(true);
-    let secondaryApp;
     try {
       const isOnline = navigator.onLine;
 
       if (isOnline) {
-        // Initialize a secondary Firebase client instance
-        // This allows us to authenticate the supervisor's credentials without logging out the primary session
-        const appName = `verify-app-${Date.now()}`;
-        secondaryApp = initializeApp(firebaseConfig, appName);
-        const secondaryAuth = getAuth(secondaryApp);
-
-        // Sign in via secondary instance to obtain verification token
-        const userCredential = await signInWithEmailAndPassword(secondaryAuth, email, password);
-        const token = await userCredential.user.getIdToken();
-
-        // Send token to the backend API which verifies it using Firebase Admin SDK
         const response = await api.post("/api/v1/pos/auth/verify", {
-          token,
+          email,
+          password,
           requiredPermission,
         });
 
@@ -97,7 +72,7 @@ export default function POSCredentialVerifyAndRequestAuthorizeForm({
         }
       } else {
         // Offline: fallback to local SHA-256 hash check of current logged-in user if email matches
-        const currentUserEmail = auth.currentUser?.email || "";
+        const currentUserEmail = currentUser?.email || "";
         if (email.toLowerCase() !== currentUserEmail.toLowerCase()) {
           throw new Error("Offline authorization only supports the current logged-in user.");
         }
@@ -106,16 +81,21 @@ export default function POSCredentialVerifyAndRequestAuthorizeForm({
         const cachedRole = localStorage.getItem("neverbePOSUserRole") || "";
         const cachedPermsRaw = localStorage.getItem("neverbePOSUserPermissions");
         const permissions: string[] = cachedPermsRaw ? JSON.parse(cachedPermsRaw) : [];
-        
+
         if (!cachedHash) {
           throw new Error("No offline password cache found. Please connect to the internet to verify.");
         }
-        
-        const role = cachedRole.toLowerCase();
-        const hasPermission = role === "admin" || (requiredPermission ? permissions.includes(requiredPermission) : false);
 
-        if (role !== "admin" && requiredPermission && !hasPermission) {
-          throw new Error(`Unauthorized: You lack the required permission '${requiredPermission}' to authorize this action.`);
+        const role = cachedRole.toLowerCase();
+        const hasPermission =
+          role === "admin" ||
+          role === "superadmin" ||
+          (requiredPermission ? permissions.includes(requiredPermission) : false);
+
+        if (role !== "admin" && role !== "superadmin" && requiredPermission && !hasPermission) {
+          throw new Error(
+            `Unauthorized: You lack the required permission '${requiredPermission}' to authorize this action.`,
+          );
         }
 
         const inputHash = await hashPassword(password);
@@ -132,13 +112,6 @@ export default function POSCredentialVerifyAndRequestAuthorizeForm({
       const friendlyMsg = error.response?.data?.message || error.message || "Verification failed.";
       toast.error(friendlyMsg);
     } finally {
-      if (secondaryApp) {
-        try {
-          await deleteApp(secondaryApp);
-        } catch (e) {
-          console.error("Failed to delete secondary app instance:", e);
-        }
-      }
       setLoading(false);
     }
   };

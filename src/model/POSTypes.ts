@@ -2,7 +2,7 @@
 // 🔹 POS-SPECIFIC TYPES
 // ================================
 
-import { Timestamp } from "firebase/firestore";
+import type { Timestamp } from "./Timestamp";
 
 export interface POSCartItem {
   itemId: string;

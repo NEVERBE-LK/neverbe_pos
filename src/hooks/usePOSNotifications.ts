@@ -1,15 +1,7 @@
 import { useEffect, useState, useRef, useCallback } from "react";
-import { db, auth } from "@/firebase/firebaseClient";
-import {
-  collection,
-  query,
-  orderBy,
-  limit,
-  onSnapshot,
-  doc,
-  updateDoc,
-} from "firebase/firestore";
 import toast from "react-hot-toast";
+import api from "@/lib/api";
+import { usePOSAuth } from "@/context/POSAuthContext";
 import { playNotificationChime } from "@/utils/audioChime";
 
 export interface POSNotification {
@@ -94,21 +86,72 @@ export const isOrderAlertEligible = (n: Partial<POSNotification>) => {
   return isCod || isPaid;
 };
 
-export const usePOSNotifications = (onNewOrderAlert?: (item: POSNotification) => void) => {
+const POLL_INTERVAL_MS = 15000;
+
+export const usePOSNotifications = (
+  onNewOrderAlert?: (item: POSNotification) => void,
+) => {
+  const { currentUser } = usePOSAuth();
   const [notifications, setNotifications] = useState<POSNotification[]>([]);
   const [unreadCount, setUnreadCount] = useState(0);
   const initialLoadRef = useRef(true);
+  const seenIdsRef = useRef<Set<string>>(new Set());
+
+  const fetchNotifications = useCallback(async () => {
+    if (!currentUser || !navigator.onLine) return;
+    try {
+      const res = await api.get("/api/v1/erp/notifications?limit=30");
+      const rawDocs: POSNotification[] = Array.isArray(res.data) ? res.data : [];
+      const eligible = rawDocs.filter(isOrderAlertEligible);
+
+      if (!initialLoadRef.current) {
+        for (const item of eligible) {
+          if (!seenIdsRef.current.has(item.id) && !item.read) {
+            playNotificationChime();
+
+            const paymentLabel =
+              (item.metadata?.paymentMethod || "").toLowerCase().includes("cod") ||
+              (item.metadata?.paymentMethodId || "") === "PM-001"
+                ? "COD"
+                : "Paid Online";
+
+            toast.success(
+              `${item.title} (${paymentLabel}): ${item.message}`,
+              {
+                icon: "🔔",
+                duration: 6000,
+              },
+            );
+
+            onNewOrderAlert?.(item);
+          }
+        }
+      } else {
+        initialLoadRef.current = false;
+      }
+
+      for (const item of eligible) {
+        seenIdsRef.current.add(item.id);
+      }
+
+      setNotifications(eligible);
+      setUnreadCount(eligible.filter((n) => !n.read).length);
+    } catch (err: any) {
+      console.warn(
+        "[usePOSNotifications] Failed to poll notifications:",
+        err?.message || err,
+      );
+    }
+  }, [currentUser, onNewOrderAlert]);
 
   // Mark single notification as read
   const markAsRead = useCallback(async (id: string) => {
     try {
       setNotifications((prev) =>
-        prev.map((n) => (n.id === id ? { ...n, read: true } : n))
+        prev.map((n) => (n.id === id ? { ...n, read: true } : n)),
       );
       setUnreadCount((prev) => Math.max(0, prev - 1));
-
-      const notifRef = doc(db, "erp_notifications", id);
-      await updateDoc(notifRef, { read: true });
+      await api.patch("/api/v1/erp/notifications", { id });
     } catch (err) {
       console.debug("[usePOSNotifications] Failed to update read status:", err);
     }
@@ -117,87 +160,33 @@ export const usePOSNotifications = (onNewOrderAlert?: (item: POSNotification) =>
   // Mark all notifications as read
   const markAllAsRead = useCallback(async () => {
     try {
-      const unreadList = notifications.filter((n) => !n.read);
       setNotifications((prev) => prev.map((n) => ({ ...n, read: true })));
       setUnreadCount(0);
-
-      await Promise.allSettled(
-        unreadList.map((n) => {
-          const notifRef = doc(db, "erp_notifications", n.id);
-          return updateDoc(notifRef, { read: true });
-        })
-      );
+      await api.patch("/api/v1/erp/notifications", { all: true });
       toast.success("All notifications marked as read");
     } catch (err) {
       console.debug("[usePOSNotifications] Failed to mark all as read:", err);
     }
-  }, [notifications]);
+  }, []);
 
   useEffect(() => {
-    if (!db) return;
+    if (!currentUser) {
+      setNotifications([]);
+      setUnreadCount(0);
+      initialLoadRef.current = true;
+      seenIdsRef.current.clear();
+      return;
+    }
 
-    const q = query(
-      collection(db, "erp_notifications"),
-      orderBy("createdAt", "desc"),
-      limit(30)
-    );
-
-    const unsubscribe = onSnapshot(
-      q,
-      (snapshot) => {
-        if (!initialLoadRef.current) {
-          snapshot.docChanges().forEach((change) => {
-            if (change.type === "added") {
-              const item = {
-                id: change.doc.id,
-                ...change.doc.data(),
-              } as POSNotification;
-
-              if (isOrderAlertEligible(item)) {
-                // Play notification chime
-                playNotificationChime();
-
-                // Surface toast notification
-                const paymentLabel =
-                  (item.metadata?.paymentMethod || "").toLowerCase().includes("cod") ||
-                  (item.metadata?.paymentMethodId || "") === "PM-001"
-                    ? "COD"
-                    : "Paid Online";
-
-                toast.success(
-                  `${item.title} (${paymentLabel}): ${item.message}`,
-                  {
-                    icon: "🔔",
-                    duration: 6000,
-                  }
-                );
-
-                if (onNewOrderAlert) {
-                  onNewOrderAlert(item);
-                }
-              }
-            }
-          });
-        } else {
-          initialLoadRef.current = false;
-        }
-
-        const rawDocs = snapshot.docs.map((d) => ({
-          id: d.id,
-          ...d.data(),
-        })) as POSNotification[];
-
-        const eligible = rawDocs.filter(isOrderAlertEligible);
-        setNotifications(eligible);
-        setUnreadCount(eligible.filter((n) => !n.read).length);
-      },
-      (error) => {
-        console.warn("[usePOSNotifications] Firestore listener error:", error.message || error);
+    void fetchNotifications();
+    const timer = window.setInterval(() => {
+      if (document.visibilityState === "visible") {
+        void fetchNotifications();
       }
-    );
+    }, POLL_INTERVAL_MS);
 
-    return () => unsubscribe();
-  }, [onNewOrderAlert]);
+    return () => window.clearInterval(timer);
+  }, [currentUser, fetchNotifications]);
 
   return {
     notifications,

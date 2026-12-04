@@ -1,5 +1,5 @@
 import axios from "axios";
-import { auth } from "@/firebase/firebaseClient";
+import { clearPOSAuth, getPOSToken } from "@/lib/authToken";
 
 const API_BASE_URL = import.meta.env.PROD
   ? "https://api.neverbe.lk"
@@ -9,21 +9,21 @@ const api = axios.create({
   baseURL: API_BASE_URL,
 });
 
-// Request interceptor — auto-inject Firebase auth token & set Content-Type
+// Request interceptor — auto-inject Go JWT bearer token & set Content-Type
 api.interceptors.request.use(
   async (config) => {
-    const user = auth.currentUser;
-    if (user) {
-      const token = await user.getIdToken();
+    const token = getPOSToken();
+    if (token) {
       config.headers.Authorization = `Bearer ${token}`;
     }
 
     // Let the browser set the correct Content-Type for FormData (multipart/form-data with boundary)
-    const isFormData = config.data instanceof FormData || (config.data && typeof config.data.append === 'function');
+    const isFormData =
+      config.data instanceof FormData ||
+      (config.data && typeof config.data.append === "function");
     if (!isFormData) {
       config.headers["Content-Type"] = "application/json";
     } else {
-      // Ensure Content-Type is NOT set for FormData so the browser/axios sets it with boundary
       delete config.headers["Content-Type"];
     }
 
@@ -37,6 +37,14 @@ api.interceptors.response.use(
   (response) => response,
   (error) => {
     const status = error.response?.status;
+    const url = String(error.config?.url || "");
+    const isAuthAttempt = url.includes("/auth/login") || url.includes("/auth/verify");
+
+    if (status === 401 && !isAuthAttempt) {
+      clearPOSAuth();
+      window.dispatchEvent(new CustomEvent("neverbe-pos-unauthorized"));
+    }
+
     const message =
       error.response?.data?.message ||
       error.response?.data?.error ||

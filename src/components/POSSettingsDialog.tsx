@@ -9,10 +9,9 @@ import {
   IconChevronRight,
 } from "@tabler/icons-react";
 import { usePOS } from "../context/POSContext";
+import { usePOSAuth } from "@/context/POSAuthContext";
 import { useNavigate } from "react-router-dom";
 import toast from "react-hot-toast";
-import { signOut } from "firebase/auth";
-import { auth } from "@/firebase/firebaseClient";
 import POSCredentialVerifyAndRequestAuthorizeForm from "./POSCredentialVerifyAndRequestAuthorizeForm";
 
 interface POSSettingsDialogProps {
@@ -25,6 +24,7 @@ export default function POSSettingsDialog({
   onClose,
 }: POSSettingsDialogProps) {
   const navigate = useNavigate();
+  const { currentUser, logout } = usePOSAuth();
   const { selectedStockId, stocks, openStockDialog, loadCart, loadProducts } =
     usePOS();
 
@@ -53,12 +53,7 @@ export default function POSSettingsDialog({
 
   const handleLogout = async () => {
     try {
-      await signOut(auth);
-      if (typeof window !== "undefined") {
-        window.localStorage.removeItem("neverbePOSStockId");
-        window.localStorage.removeItem("posInvoiceId");
-        window.localStorage.removeItem("nvrUser");
-      }
+      await logout();
       navigate("/", { replace: true });
       toast.success("Logged out successfully");
     } catch (error) {
@@ -108,7 +103,7 @@ export default function POSSettingsDialog({
                 Active Operator
               </p>
               <p className="text-xs font-bold text-neutral-900 truncate">
-                {auth.currentUser?.email || "Unknown"}
+                {currentUser?.email || "Unknown"}
               </p>
             </div>
           </div>

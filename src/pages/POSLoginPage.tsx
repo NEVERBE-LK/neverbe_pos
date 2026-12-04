@@ -1,18 +1,11 @@
 import React, { useState, useEffect, useRef } from "react";
-import {
-  signInWithEmailAndPassword,
-  signInWithPopup,
-  GoogleAuthProvider,
-  signOut,
-} from "firebase/auth";
-import { auth } from "@/firebase/firebaseClient";
-import api from "@/lib/api";
 import { IconArrowRight, IconEye, IconEyeOff } from "@tabler/icons-react";
-import { FcGoogle } from "react-icons/fc";
 import toast from "react-hot-toast";
 import BrandLogo from "@/components/BrandLogo";
+import { usePOSAuth } from "@/context/POSAuthContext";
 
 export default function POSLoginPage() {
+  const { loginWithCredentials } = usePOSAuth();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -33,35 +26,7 @@ export default function POSLoginPage() {
 
     setSubmitting(true);
     try {
-      const userCredential = await signInWithEmailAndPassword(auth, email, password);
-      const user = userCredential.user;
-
-      // Verify POS authorization with backend
-      const token = await user.getIdToken();
-      const formData = new FormData();
-      formData.append("data", JSON.stringify({ uid: user.uid }));
-
-      const res = await api.post("/api/v1/auth/login", formData, {
-        headers: { Authorization: `Bearer ${token}` },
-      });
-
-      const userData = res.data;
-      const role = (userData?.role || "").toLowerCase();
-      const permissions: string[] = userData?.permissions || [];
-      const hasPosAccess = role === "admin" || permissions.includes("access_pos");
-
-      if (!hasPosAccess) {
-        await signOut(auth);
-        localStorage.removeItem("neverbePOSUserRole");
-        localStorage.removeItem("neverbePOSUserPermissions");
-        localStorage.removeItem("neverbePOSStockId");
-        localStorage.removeItem("neverbePOSCachedStocks");
-        toast.error("Access Denied: This account is not authorized to access the POS terminal.");
-        return;
-      }
-
-      localStorage.setItem("neverbePOSUserRole", role);
-      localStorage.setItem("neverbePOSUserPermissions", JSON.stringify(permissions));
+      await loginWithCredentials(email, password);
 
       try {
         const msgUint8 = new TextEncoder().encode(password);
@@ -76,75 +41,7 @@ export default function POSLoginPage() {
       toast.success("Login successful!");
     } catch (error: any) {
       console.error("Login Error:", error);
-      const status = error?.status || error?.response?.status;
-      if (
-        status === 401 ||
-        status === 403 ||
-        error?.message?.includes("401") ||
-        error?.message?.includes("403") ||
-        error?.message?.toLowerCase().includes("unauthorized") ||
-        error?.message?.toLowerCase().includes("forbidden")
-      ) {
-        await signOut(auth).catch(() => {});
-        toast.error("Access Denied: This account is not authorized to access POS.");
-      } else {
-        toast.error(error.message || "Failed to login. Please check credentials.");
-      }
-    } finally {
-      setSubmitting(false);
-    }
-  };
-
-  const handleGoogleLogin = async () => {
-    setSubmitting(true);
-    try {
-      const provider = new GoogleAuthProvider();
-      const result = await signInWithPopup(auth, provider);
-      const user = result.user;
-
-      // Verify POS authorization with backend
-      const token = await user.getIdToken();
-      const formData = new FormData();
-      formData.append("data", JSON.stringify({ uid: user.uid }));
-
-      const res = await api.post("/api/v1/auth/login", formData, {
-        headers: { Authorization: `Bearer ${token}` },
-      });
-
-      const userData = res.data;
-      const role = (userData?.role || "").toLowerCase();
-      const permissions: string[] = userData?.permissions || [];
-      const hasPosAccess = role === "admin" || permissions.includes("access_pos");
-
-      if (!hasPosAccess) {
-        await signOut(auth);
-        localStorage.removeItem("neverbePOSUserRole");
-        localStorage.removeItem("neverbePOSUserPermissions");
-        localStorage.removeItem("neverbePOSStockId");
-        localStorage.removeItem("neverbePOSCachedStocks");
-        toast.error("Access Denied: This Google account is not authorized to access the POS terminal.");
-        return;
-      }
-
-      localStorage.setItem("neverbePOSUserRole", role);
-      localStorage.setItem("neverbePOSUserPermissions", JSON.stringify(permissions));
-      toast.success("Login successful!");
-    } catch (error: any) {
-      console.error("Google Login Error:", error);
-      const status = error?.status || error?.response?.status;
-      if (
-        status === 401 ||
-        status === 403 ||
-        error?.message?.includes("401") ||
-        error?.message?.includes("403") ||
-        error?.message?.toLowerCase().includes("unauthorized") ||
-        error?.message?.toLowerCase().includes("forbidden")
-      ) {
-        await signOut(auth).catch(() => {});
-        toast.error("Access Denied: This account is not authorized to access POS.");
-      } else {
-        toast.error(error.message || "Failed to login with Google.");
-      }
+      toast.error(error?.message || "Failed to login. Please check credentials.");
     } finally {
       setSubmitting(false);
     }
@@ -214,26 +111,6 @@ export default function POSLoginPage() {
           <p className="text-xs sm:text-sm text-neutral-500 mb-8 leading-relaxed">
             Sign in with authorized staff credentials to open your terminal session.
           </p>
-
-          {/* Google OAuth Button */}
-          <button
-            type="button"
-            onClick={handleGoogleLogin}
-            disabled={submitting}
-            className="w-full min-h-[50px] rounded-full border border-neutral-300 bg-white hover:bg-neutral-50 text-neutral-800 text-[13px] font-semibold flex items-center justify-center gap-3 transition-all cursor-pointer disabled:opacity-50 shadow-xs"
-          >
-            <FcGoogle size={20} />
-            <span>Continue with Google</span>
-          </button>
-
-          {/* Divider */}
-          <div className="flex items-center gap-3 my-6">
-            <div className="flex-1 h-px bg-neutral-200" />
-            <span className="text-[10px] font-bold text-neutral-400 uppercase tracking-widest font-mono">
-              or sign in with email
-            </span>
-            <div className="flex-1 h-px bg-neutral-200" />
-          </div>
 
           {/* Login Form */}
           <form onSubmit={handleLogin} className="space-y-4">

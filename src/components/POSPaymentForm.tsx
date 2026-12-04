@@ -2,15 +2,16 @@ import React, { useState, useEffect, useMemo } from "react";
 import { Modal, Button, Select, Input, InputNumber, Table, Spin, Switch } from "antd";
 import { IconX, IconPlus, IconTrash, IconPrinter, IconSend } from "@tabler/icons-react";
 import { usePOS } from "../context/POSContext";
+import { usePOSAuth } from "@/context/POSAuthContext";
 import { POSPayment, POSPaymentMethod } from "@/model/POSTypes";
 import toast from "react-hot-toast";
-import { auth } from "@/firebase/firebaseClient";
 import api from "@/lib/api";
 import { pdf } from "@react-pdf/renderer";
 import POSInvoicePDF from "./POSInvoicePDF";
 import { Order } from "@/model/Order";
 
 export default function POSPaymentForm() {
+  const { currentUser } = usePOSAuth();
   const {
     items,
     invoiceId,
@@ -156,13 +157,13 @@ export default function POSPaymentForm() {
   };
 
   useEffect(() => {
-    if (showPaymentDialog && auth.currentUser) {
+    if (showPaymentDialog && currentUser) {
       fetchPaymentMethods();
     }
     return () => {
       if (invoiceUrl) URL.revokeObjectURL(invoiceUrl);
     };
-  }, [showPaymentDialog]);
+  }, [showPaymentDialog, currentUser]);
 
   useEffect(() => {
     return () => {

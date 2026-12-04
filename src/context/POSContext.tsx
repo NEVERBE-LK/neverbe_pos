@@ -6,9 +6,8 @@ import React, {
   ReactNode,
   useCallback,
 } from "react";
-import { onAuthStateChanged } from "firebase/auth";
 import { POSCartItem, POSProduct, POSStock, POSOrder } from "@/model/POSTypes";
-import { auth } from "@/firebase/firebaseClient";
+import { usePOSAuth } from "@/context/POSAuthContext";
 import api from "@/lib/api";
 import toast from "react-hot-toast";
 
@@ -155,6 +154,7 @@ const generateInvoiceId = () => {
 const POSContext = createContext<POSContextType | undefined>(undefined);
 
 export const POSProvider = ({ children }: { children: ReactNode }) => {
+  const { currentUser } = usePOSAuth();
   const [state, dispatch] = useReducer(posReducer, initialState);
 
   // ================================
@@ -164,7 +164,7 @@ export const POSProvider = ({ children }: { children: ReactNode }) => {
   const loadStocks = useCallback(async () => {
     dispatch({ type: "SET_STOCKS_LOADING", payload: true });
     try {
-      if (navigator.onLine && auth.currentUser) {
+      if (navigator.onLine && currentUser) {
         const { data } = await api.get("/api/v1/pos/stocks");
         dispatch({ type: "SET_STOCKS", payload: data });
         localStorage.setItem("neverbePOSCachedStocks", JSON.stringify(data));
@@ -199,12 +199,12 @@ export const POSProvider = ({ children }: { children: ReactNode }) => {
     } finally {
       dispatch({ type: "SET_STOCKS_LOADING", payload: false });
     }
-  }, []);
+  }, [currentUser]);
 
   const loadProducts = useCallback(async (stockId: string) => {
     dispatch({ type: "SET_PRODUCTS_LOADING", payload: true });
     try {
-      if (navigator.onLine && auth.currentUser) {
+      if (navigator.onLine && currentUser) {
         const { data } = await api.get("/api/v1/pos/products", {
           params: { stockId, size: 10000 },
         });
@@ -229,14 +229,14 @@ export const POSProvider = ({ children }: { children: ReactNode }) => {
     } finally {
       dispatch({ type: "SET_PRODUCTS_LOADING", payload: false });
     }
-  }, []);
+  }, [currentUser]);
 
   const searchProducts = useCallback(
     async (query: string) => {
       if (!state.selectedStockId) return;
       dispatch({ type: "SET_PRODUCTS_LOADING", payload: true });
       try {
-        if (navigator.onLine && auth.currentUser) {
+        if (navigator.onLine && currentUser) {
           const { data } = await api.get("/api/v1/pos/products", {
             params: { stockId: state.selectedStockId, query },
           });
@@ -303,7 +303,7 @@ export const POSProvider = ({ children }: { children: ReactNode }) => {
       const items = localCart ? JSON.parse(localCart) : [];
       dispatch({ type: "SET_ITEMS", payload: items });
 
-      if (navigator.onLine && auth.currentUser) {
+      if (navigator.onLine && currentUser) {
         try {
           const { data } = await api.get("/api/v1/pos/cart", {
             params: { stockId: targetStockId },
@@ -317,7 +317,7 @@ export const POSProvider = ({ children }: { children: ReactNode }) => {
         }
       }
     },
-    [state.selectedStockId],
+    [state.selectedStockId, currentUser],
   );
 
   const addItemToCart = useCallback(
@@ -341,7 +341,7 @@ export const POSProvider = ({ children }: { children: ReactNode }) => {
       localStorage.setItem(`neverbePOSCart_${targetStockId}`, JSON.stringify(items));
       dispatch({ type: "SET_ITEMS", payload: items });
 
-      if (navigator.onLine && auth.currentUser) {
+      if (navigator.onLine && currentUser) {
         try {
           const formData = new FormData();
           formData.append("data", JSON.stringify(item));
@@ -351,7 +351,7 @@ export const POSProvider = ({ children }: { children: ReactNode }) => {
         }
       }
     },
-    [state.selectedStockId],
+    [state.selectedStockId, currentUser],
   );
 
   const removeItemFromCart = useCallback(
@@ -373,7 +373,7 @@ export const POSProvider = ({ children }: { children: ReactNode }) => {
       localStorage.setItem(`neverbePOSCart_${targetStockId}`, JSON.stringify(items));
       dispatch({ type: "SET_ITEMS", payload: items });
 
-      if (navigator.onLine && auth.currentUser) {
+      if (navigator.onLine && currentUser) {
         try {
           const formData = new FormData();
           formData.append("data", JSON.stringify(item));
@@ -383,13 +383,13 @@ export const POSProvider = ({ children }: { children: ReactNode }) => {
         }
       }
     },
-    [state.selectedStockId],
+    [state.selectedStockId, currentUser],
   );
 
   const fetchTodayOrdersCount = useCallback(async (stockId: string) => {
     if (!stockId) return;
     try {
-      if (navigator.onLine && auth.currentUser) {
+      if (navigator.onLine && currentUser) {
         const { data } = await api.get("/api/v1/pos/orders/today-count", {
           params: { stockId },
         });
@@ -428,7 +428,7 @@ export const POSProvider = ({ children }: { children: ReactNode }) => {
   // ================================
 
   const syncOfflineQueue = useCallback(async () => {
-    if (!navigator.onLine || !auth.currentUser) return;
+    if (!navigator.onLine || !currentUser) return;
     const queueStr = localStorage.getItem("neverbePOSOfflineQueue");
     if (!queueStr) return;
     const queue: any[] = JSON.parse(queueStr);
@@ -465,7 +465,7 @@ export const POSProvider = ({ children }: { children: ReactNode }) => {
 
   const placePOSOrder = useCallback(
     async (order: any) => {
-      if (navigator.onLine && auth.currentUser) {
+      if (navigator.onLine && currentUser) {
         const formData = new FormData();
         formData.append("data", JSON.stringify(order));
         const { data } = await api.post("/api/v1/pos/orders", formData);
@@ -565,46 +565,45 @@ export const POSProvider = ({ children }: { children: ReactNode }) => {
 
     dispatch({ type: "SET_ONLINE", payload: navigator.onLine });
 
-    const unsubscribe = onAuthStateChanged(auth, async (user) => {
-      if (user) {
-        let invId = localStorage.getItem("posInvoiceId");
-        if (!invId) {
-          invId = generateInvoiceId();
-          localStorage.setItem("posInvoiceId", invId);
-        }
-        dispatch({ type: "SET_INVOICE_ID", payload: invId });
-
-        const queueStr = localStorage.getItem("neverbePOSOfflineQueue");
-        const queue = queueStr ? JSON.parse(queueStr) : [];
-        dispatch({ type: "SET_OFFLINE_QUEUE", payload: queue });
-
-        loadStocks();
-
-        const stockId = localStorage.getItem("neverbePOSStockId");
-        if (stockId) {
-          dispatch({ type: "SET_SELECTED_STOCK_ID", payload: stockId });
-          loadProducts(stockId);
-          loadCart(stockId);
-          fetchTodayOrdersCount(stockId);
-        } else {
-          dispatch({ type: "SET_SHOW_STOCK_DIALOG", payload: true });
-        }
-
-        if (navigator.onLine) {
-          syncOfflineQueue();
-        }
-      } else {
-        dispatch({ type: "CLEAR_ITEMS" });
-        dispatch({ type: "SET_PRODUCTS", payload: [] });
-      }
-    });
-
     return () => {
-      unsubscribe();
       window.removeEventListener("online", handleOnline);
       window.removeEventListener("offline", handleOffline);
     };
-  }, [loadStocks, loadProducts, loadCart, syncOfflineQueue, fetchTodayOrdersCount]);
+  }, [syncOfflineQueue]);
+
+  useEffect(() => {
+    if (currentUser) {
+      let invId = localStorage.getItem("posInvoiceId");
+      if (!invId) {
+        invId = generateInvoiceId();
+        localStorage.setItem("posInvoiceId", invId);
+      }
+      dispatch({ type: "SET_INVOICE_ID", payload: invId });
+
+      const queueStr = localStorage.getItem("neverbePOSOfflineQueue");
+      const queue = queueStr ? JSON.parse(queueStr) : [];
+      dispatch({ type: "SET_OFFLINE_QUEUE", payload: queue });
+
+      loadStocks();
+
+      const stockId = localStorage.getItem("neverbePOSStockId");
+      if (stockId) {
+        dispatch({ type: "SET_SELECTED_STOCK_ID", payload: stockId });
+        loadProducts(stockId);
+        loadCart(stockId);
+        fetchTodayOrdersCount(stockId);
+      } else {
+        dispatch({ type: "SET_SHOW_STOCK_DIALOG", payload: true });
+      }
+
+      if (navigator.onLine) {
+        syncOfflineQueue();
+      }
+    } else {
+      dispatch({ type: "CLEAR_ITEMS" });
+      dispatch({ type: "SET_PRODUCTS", payload: [] });
+    }
+  }, [currentUser, loadStocks, loadProducts, loadCart, syncOfflineQueue, fetchTodayOrdersCount]);
 
   // UI Actions
   const openPaymentDialog = useCallback(

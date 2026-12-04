@@ -19,9 +19,7 @@ import POSPettyCashDialog from "./POSPettyCashDialog";
 import POSOnlineOrdersDialog from "./POSOnlineOrdersDialog";
 import POSNotificationDrawer from "./POSNotificationDrawer";
 import { usePOSNotifications } from "../hooks/usePOSNotifications";
-import { signOut } from "firebase/auth";
-import { auth, db } from "@/firebase/firebaseClient";
-import { collection, query as firestoreQuery, where, onSnapshot } from "firebase/firestore";
+import { usePOSAuth } from "@/context/POSAuthContext";
 import api from "@/lib/api";
 import toast from "react-hot-toast";
 import POSCredentialVerifyAndRequestAuthorizeForm from "./POSCredentialVerifyAndRequestAuthorizeForm";
@@ -38,6 +36,7 @@ export default function POSHero() {
     offlineQueue,
   } = usePOS();
 
+  const { currentUser, logout } = usePOSAuth();
   const currentStock = stocks?.find?.((s) => s.id === selectedStockId);
 
   const [query, setQuery] = useState("");
@@ -75,36 +74,14 @@ export default function POSHero() {
   });
 
   useEffect(() => {
+    if (!currentUser) return;
     fetchProcessingOrdersCount();
     const interval = setInterval(fetchProcessingOrdersCount, 30000);
 
-    let unsubscribe = () => {};
-    try {
-      if (db) {
-        const q = firestoreQuery(
-          collection(db, "orders"),
-          where("from", "==", "Website"),
-          where("status", "==", "Processing")
-        );
-        unsubscribe = onSnapshot(
-          q,
-          (snap) => {
-            setProcessingOrdersCount(snap.size);
-          },
-          (err) => {
-            console.debug("[POSHero] Firestore orders listener fallback to polling:", err.message);
-          }
-        );
-      }
-    } catch (err) {
-      console.debug("[POSHero] Firestore setup error:", err);
-    }
-
     return () => {
       clearInterval(interval);
-      unsubscribe();
     };
-  }, [fetchProcessingOrdersCount]);
+  }, [currentUser, fetchProcessingOrdersCount]);
 
   const handleOpenOrderFromNotification = (orderId: string) => {
     setTargetOrderId(orderId);
@@ -198,7 +175,7 @@ export default function POSHero() {
 
   const handleLogout = async () => {
     try {
-      await signOut(auth);
+      await logout();
       toast.success("Logged out successfully");
     } catch (error) {
       console.error("Logout Error:", error);

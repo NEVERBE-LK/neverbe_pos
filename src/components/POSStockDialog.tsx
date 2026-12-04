@@ -1,14 +1,12 @@
-"use client";
-
 import React, { useEffect, useState } from "react";
 import { Modal, Select, Spin, Button } from "antd";
 import { usePOS } from "../context/POSContext";
+import { usePOSAuth } from "@/context/POSAuthContext";
 import toast from "react-hot-toast";
-import { signOut } from "firebase/auth";
-import { auth } from "@/firebase/firebaseClient";
 import { IconLogout, IconAlertTriangle, IconRefresh, IconBuilding } from "@tabler/icons-react";
 
 export default function POSStockDialog() {
+  const { logout } = usePOSAuth();
   const {
     stocks,
     selectedStockId,
@@ -30,13 +28,7 @@ export default function POSStockDialog() {
   const handleLogout = async () => {
     setLoggingOut(true);
     try {
-      await signOut(auth);
-      if (typeof window !== "undefined") {
-        window.localStorage.removeItem("neverbePOSStockId");
-        window.localStorage.removeItem("neverbePOSUserRole");
-        window.localStorage.removeItem("neverbePOSUserPermissions");
-        window.localStorage.removeItem("neverbePOSCachedStocks");
-      }
+      await logout();
       closeStockDialog();
       toast.success("Logged out successfully");
     } catch (err: any) {

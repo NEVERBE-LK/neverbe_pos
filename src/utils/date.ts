@@ -1,12 +1,12 @@
 export const parseSLDate = (val: any): Date => {
   if (!val) return new Date();
 
-  // If Firebase Timestamp-like
+  // If serialized timestamp object
   if (val && typeof val.toDate === "function") {
     return val.toDate();
   }
 
-  // If Firebase Timestamp raw object
+  // If raw timestamp object
   if (val && typeof val === "object" && ("_seconds" in val || "seconds" in val)) {
     const s = val._seconds ?? val.seconds;
     const ns = val._nanoseconds ?? val.nanoseconds ?? 0;
