@@ -20,10 +20,12 @@ export default function POSStockDialog() {
 
   const [loggingOut, setLoggingOut] = useState(false);
 
-  // Fetch stocks on mount
+  // Fetch stocks if dialog is opened and list is empty
   useEffect(() => {
-    loadStocks();
-  }, [loadStocks]);
+    if (showStockDialog && stocks.length === 0 && !isStocksLoading) {
+      loadStocks();
+    }
+  }, [showStockDialog, stocks.length, isStocksLoading, loadStocks]);
 
   const handleLogout = async () => {
     setLoggingOut(true);

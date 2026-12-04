@@ -161,46 +161,6 @@ export const POSProvider = ({ children }: { children: ReactNode }) => {
   // Async Actions (with Local Caching & Offline support)
   // ================================
 
-  const loadStocks = useCallback(async () => {
-    dispatch({ type: "SET_STOCKS_LOADING", payload: true });
-    try {
-      if (navigator.onLine && currentUser) {
-        const { data } = await api.get("/api/v1/pos/stocks");
-        dispatch({ type: "SET_STOCKS", payload: data });
-        localStorage.setItem("neverbePOSCachedStocks", JSON.stringify(data));
-      } else {
-        const cached = localStorage.getItem("neverbePOSCachedStocks");
-        if (cached) {
-          dispatch({ type: "SET_STOCKS", payload: JSON.parse(cached) });
-        }
-      }
-    } catch (error: any) {
-      console.error("Load Stocks Error:", error);
-      const status = error?.status || error?.response?.status;
-      if (
-        status === 401 ||
-        status === 403 ||
-        error?.message?.includes("401") ||
-        error?.message?.includes("403") ||
-        error?.message?.toLowerCase().includes("unauthorized") ||
-        error?.message?.toLowerCase().includes("forbidden")
-      ) {
-        localStorage.removeItem("neverbePOSCachedStocks");
-        dispatch({ type: "SET_STOCKS", payload: [] });
-        toast.error("Unauthorized: Your account lacks permission to access POS stocks.");
-      } else {
-        const cached = localStorage.getItem("neverbePOSCachedStocks");
-        if (cached) {
-          dispatch({ type: "SET_STOCKS", payload: JSON.parse(cached) });
-        } else {
-          toast.error("Failed to load stocks");
-        }
-      }
-    } finally {
-      dispatch({ type: "SET_STOCKS_LOADING", payload: false });
-    }
-  }, [currentUser]);
-
   const loadProducts = useCallback(async (stockId: string) => {
     dispatch({ type: "SET_PRODUCTS_LOADING", payload: true });
     try {
@@ -405,7 +365,7 @@ export const POSProvider = ({ children }: { children: ReactNode }) => {
       const cached = localStorage.getItem(`neverbePOSTodayOrdersCount_${stockId}`);
       dispatch({ type: "SET_TODAY_ORDERS_COUNT", payload: cached ? Number(cached) : 0 });
     }
-  }, []);
+  }, [currentUser]);
 
   const selectStock = useCallback((stockId: string) => {
     dispatch({ type: "SET_SELECTED_STOCK_ID", payload: stockId });
@@ -416,6 +376,70 @@ export const POSProvider = ({ children }: { children: ReactNode }) => {
     loadCart(stockId);
     fetchTodayOrdersCount(stockId);
   }, [loadProducts, loadCart, fetchTodayOrdersCount]);
+
+  const loadStocks = useCallback(async () => {
+    dispatch({ type: "SET_STOCKS_LOADING", payload: true });
+    let loadedStocks: POSStock[] | null = null;
+    try {
+      if (navigator.onLine && currentUser) {
+        const { data } = await api.get("/api/v1/pos/stocks");
+        loadedStocks = Array.isArray(data) ? data : [];
+        dispatch({ type: "SET_STOCKS", payload: loadedStocks });
+        localStorage.setItem("neverbePOSCachedStocks", JSON.stringify(loadedStocks));
+      } else {
+        const cached = localStorage.getItem("neverbePOSCachedStocks");
+        if (cached) {
+          loadedStocks = JSON.parse(cached);
+          dispatch({ type: "SET_STOCKS", payload: loadedStocks || [] });
+        }
+      }
+    } catch (error: any) {
+      console.error("Load Stocks Error:", error);
+      const status = error?.status || error?.response?.status;
+      if (
+        status === 401 ||
+        status === 403 ||
+        error?.message?.includes("401") ||
+        error?.message?.includes("403") ||
+        error?.message?.toLowerCase().includes("unauthorized") ||
+        error?.message?.toLowerCase().includes("forbidden")
+      ) {
+        localStorage.removeItem("neverbePOSCachedStocks");
+        dispatch({ type: "SET_STOCKS", payload: [] });
+        toast.error("Unauthorized: Your account lacks permission to access POS stocks.");
+      } else {
+        const cached = localStorage.getItem("neverbePOSCachedStocks");
+        if (cached) {
+          loadedStocks = JSON.parse(cached);
+          dispatch({ type: "SET_STOCKS", payload: loadedStocks || [] });
+        } else {
+          toast.error("Failed to load stocks");
+        }
+      }
+    } finally {
+      dispatch({ type: "SET_STOCKS_LOADING", payload: false });
+    }
+
+    if (loadedStocks && loadedStocks.length > 0) {
+      const savedStockId = localStorage.getItem("neverbePOSStockId");
+      const hasValidSaved = Boolean(
+        savedStockId && loadedStocks.some((s) => s.id === savedStockId),
+      );
+      if (!hasValidSaved) {
+        if (savedStockId) {
+          localStorage.removeItem("neverbePOSStockId");
+        }
+        if (loadedStocks.length === 1) {
+          selectStock(loadedStocks[0].id);
+        } else {
+          dispatch({ type: "SET_SELECTED_STOCK_ID", payload: null });
+          dispatch({ type: "SET_SHOW_STOCK_DIALOG", payload: true });
+        }
+      }
+    } else if (!localStorage.getItem("neverbePOSStockId")) {
+      dispatch({ type: "SET_SHOW_STOCK_DIALOG", payload: true });
+    }
+  }, [currentUser, selectStock]);
 
   const regenerateInvoiceId = useCallback(() => {
     const newId = generateInvoiceId();
@@ -584,17 +608,15 @@ export const POSProvider = ({ children }: { children: ReactNode }) => {
       const queue = queueStr ? JSON.parse(queueStr) : [];
       dispatch({ type: "SET_OFFLINE_QUEUE", payload: queue });
 
-      loadStocks();
-
       const stockId = localStorage.getItem("neverbePOSStockId");
       if (stockId) {
         dispatch({ type: "SET_SELECTED_STOCK_ID", payload: stockId });
         loadProducts(stockId);
         loadCart(stockId);
         fetchTodayOrdersCount(stockId);
-      } else {
-        dispatch({ type: "SET_SHOW_STOCK_DIALOG", payload: true });
       }
+
+      loadStocks();
 
       if (navigator.onLine) {
         syncOfflineQueue();

@@ -53,8 +53,6 @@ export function clearPOSAuth(): void {
     window.localStorage.removeItem("neverbePOSUserRole");
     window.localStorage.removeItem("neverbePOSUserPermissions");
     window.localStorage.removeItem("neverbePOSUserPassHash");
-    window.localStorage.removeItem("neverbePOSStockId");
-    window.localStorage.removeItem("neverbePOSCachedStocks");
     window.localStorage.removeItem("posInvoiceId");
     window.localStorage.removeItem("nvrUser");
   } catch {
