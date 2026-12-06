@@ -45,16 +45,25 @@ api.interceptors.response.use(
       window.dispatchEvent(new CustomEvent("neverbe-pos-unauthorized"));
     }
 
-    const message =
+    const retryAfterRaw = error.response?.headers?.["retry-after"];
+    const retryAfterSec = retryAfterRaw ? parseInt(String(retryAfterRaw), 10) : NaN;
+    const baseMessage =
       error.response?.data?.message ||
       error.response?.data?.error ||
       error.message ||
       "Network error";
+    const message =
+      status === 429 && Number.isFinite(retryAfterSec) && retryAfterSec > 0
+        ? `${baseMessage} (Retry in ${retryAfterSec}s)`
+        : baseMessage;
     console.error(`[API Error${status ? ` ${status}` : ""}]`, message);
 
     const enhancedError = new Error(message) as any;
     enhancedError.response = error.response;
     enhancedError.status = status;
+    if (Number.isFinite(retryAfterSec) && retryAfterSec > 0) {
+      enhancedError.retryAfter = retryAfterSec;
+    }
     return Promise.reject(enhancedError);
   },
 );
