@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Drawer, Empty, Tag, Button, Tooltip } from "antd";
+import { Drawer, Empty, Tag, Button, Tooltip, Popconfirm } from "antd";
 import {
   IconBell,
   IconCheck,
@@ -9,6 +9,7 @@ import {
   IconClock,
   IconCash,
   IconCreditCard,
+  IconTrash,
 } from "@tabler/icons-react";
 import { POSNotification } from "@/hooks/usePOSNotifications";
 import { formatSLDate } from "@/utils/date";
@@ -20,6 +21,8 @@ interface POSNotificationDrawerProps {
   unreadCount: number;
   onMarkAsRead: (id: string) => void;
   onMarkAllAsRead: () => void;
+  onDelete: (id: string) => void;
+  onClearAll: () => void;
   onOpenOrder: (orderId: string) => void;
 }
 
@@ -30,6 +33,8 @@ export default function POSNotificationDrawer({
   unreadCount,
   onMarkAsRead,
   onMarkAllAsRead,
+  onDelete,
+  onClearAll,
   onOpenOrder,
 }: POSNotificationDrawerProps) {
   const [filter, setFilter] = useState<"ALL" | "COD" | "PAID">("ALL");
@@ -83,17 +88,38 @@ export default function POSNotificationDrawer({
                 </span>
               </div>
             </div>
-            {unreadCount > 0 && (
-              <Button
-                type="text"
-                size="small"
-                icon={<IconCheck size={14} />}
-                onClick={onMarkAllAsRead}
-                className="text-neutral-900 font-extrabold text-[10px] uppercase tracking-wider hover:bg-neutral-100 rounded-lg px-2.5 font-mono"
-              >
-                Mark all
-              </Button>
-            )}
+            <div className="flex items-center gap-1">
+              {unreadCount > 0 && (
+                <Button
+                  type="text"
+                  size="small"
+                  icon={<IconCheck size={14} />}
+                  onClick={onMarkAllAsRead}
+                  className="text-neutral-900 font-extrabold text-[10px] uppercase tracking-wider hover:bg-neutral-100 rounded-lg px-2.5 font-mono"
+                >
+                  Mark all
+                </Button>
+              )}
+              {notifications.length > 0 && (
+                <Popconfirm
+                  title="Clear all notifications?"
+                  description="This will permanently remove all order alerts."
+                  onConfirm={onClearAll}
+                  okText="Clear"
+                  okButtonProps={{ danger: true }}
+                  placement="bottomRight"
+                >
+                  <Button
+                    type="text"
+                    size="small"
+                    icon={<IconTrash size={14} />}
+                    className="text-red-500 hover:text-red-600 font-extrabold text-[10px] uppercase tracking-wider hover:bg-red-50 rounded-lg px-2.5 font-mono"
+                  >
+                    Clear all
+                  </Button>
+                </Popconfirm>
+              )}
+            </div>
           </div>
 
           <div className="flex items-center gap-1.5 bg-neutral-100 p-1 rounded-xl">
@@ -223,7 +249,7 @@ export default function POSNotificationDrawer({
                   )}
 
                   {/* Action buttons */}
-                  <div className="mt-2 pt-2.5 border-t border-neutral-100 flex items-center justify-between">
+                  <div className="mt-2 pt-2.5 border-t border-neutral-100 flex items-center justify-between gap-2">
                     <button
                       type="button"
                       onClick={() => handleProcessOrder(item)}
@@ -232,15 +258,27 @@ export default function POSNotificationDrawer({
                       <IconTruck size={13} />
                       Process Order
                     </button>
-                    {!item.read && (
-                      <button
-                        type="button"
-                        onClick={() => onMarkAsRead(item.id)}
-                        className="text-[9px] font-extrabold uppercase tracking-wider text-neutral-400 hover:text-black font-mono cursor-pointer"
-                      >
-                        Mark as Read
-                      </button>
-                    )}
+                    <div className="flex items-center gap-2">
+                      {!item.read && (
+                        <button
+                          type="button"
+                          onClick={() => onMarkAsRead(item.id)}
+                          className="text-[9px] font-extrabold uppercase tracking-wider text-neutral-400 hover:text-black font-mono cursor-pointer"
+                        >
+                          Mark as Read
+                        </button>
+                      )}
+                      <Tooltip title="Delete notification">
+                        <button
+                          type="button"
+                          aria-label="Delete notification"
+                          onClick={() => onDelete(item.id)}
+                          className="w-7 h-7 inline-flex items-center justify-center rounded-lg text-neutral-400 hover:text-red-600 hover:bg-red-50 transition-colors cursor-pointer"
+                        >
+                          <IconTrash size={14} />
+                        </button>
+                      </Tooltip>
+                    </div>
                   </div>
                 </div>
               </div>

@@ -69,7 +69,14 @@ export default function POSHero() {
     }
   }, []);
 
-  const { notifications, unreadCount, markAsRead, markAllAsRead } = usePOSNotifications(() => {
+  const {
+    notifications,
+    unreadCount,
+    markAsRead,
+    markAllAsRead,
+    deleteNotification,
+    clearAllNotifications,
+  } = usePOSNotifications(() => {
     fetchProcessingOrdersCount();
   });
 
@@ -356,6 +363,8 @@ export default function POSHero() {
         unreadCount={unreadCount}
         onMarkAsRead={markAsRead}
         onMarkAllAsRead={markAllAsRead}
+        onDelete={deleteNotification}
+        onClearAll={clearAllNotifications}
         onOpenOrder={handleOpenOrderFromNotification}
       />
       <POSInvoiceDialog open={showInvoicesForm} onClose={() => setShowInvoicesForm(false)} />

@@ -93,9 +93,9 @@ export const usePOSNotifications = (
 ) => {
   const { currentUser } = usePOSAuth();
   const [notifications, setNotifications] = useState<POSNotification[]>([]);
-  const [unreadCount, setUnreadCount] = useState(0);
   const initialLoadRef = useRef(true);
   const seenIdsRef = useRef<Set<string>>(new Set());
+  const unreadCount = notifications.filter((n) => !n.read).length;
 
   const fetchNotifications = useCallback(async () => {
     if (!currentUser || !navigator.onLine) return;
@@ -135,7 +135,6 @@ export const usePOSNotifications = (
       }
 
       setNotifications(eligible);
-      setUnreadCount(eligible.filter((n) => !n.read).length);
     } catch (err: any) {
       console.warn(
         "[usePOSNotifications] Failed to poll notifications:",
@@ -150,29 +149,55 @@ export const usePOSNotifications = (
       setNotifications((prev) =>
         prev.map((n) => (n.id === id ? { ...n, read: true } : n)),
       );
-      setUnreadCount((prev) => Math.max(0, prev - 1));
       await api.patch("/api/v1/erp/notifications", { id });
     } catch (err) {
       console.debug("[usePOSNotifications] Failed to update read status:", err);
+      void fetchNotifications();
     }
-  }, []);
+  }, [fetchNotifications]);
 
   // Mark all notifications as read
   const markAllAsRead = useCallback(async () => {
     try {
       setNotifications((prev) => prev.map((n) => ({ ...n, read: true })));
-      setUnreadCount(0);
       await api.patch("/api/v1/erp/notifications", { all: true });
       toast.success("All notifications marked as read");
     } catch (err) {
       console.debug("[usePOSNotifications] Failed to mark all as read:", err);
+      void fetchNotifications();
     }
-  }, []);
+  }, [fetchNotifications]);
+
+  // Delete single notification
+  const deleteNotification = useCallback(async (id: string) => {
+    setNotifications((prev) => prev.filter((n) => n.id !== id));
+    seenIdsRef.current.delete(id);
+    try {
+      await api.delete(`/api/v1/erp/notifications/${encodeURIComponent(id)}`);
+    } catch (err) {
+      console.debug("[usePOSNotifications] Failed to delete notification:", err);
+      toast.error("Failed to delete notification");
+      void fetchNotifications();
+    }
+  }, [fetchNotifications]);
+
+  // Clear all notifications
+  const clearAllNotifications = useCallback(async () => {
+    setNotifications([]);
+    seenIdsRef.current.clear();
+    try {
+      await api.delete("/api/v1/erp/notifications", { params: { all: true } });
+      toast.success("All notifications cleared");
+    } catch (err) {
+      console.debug("[usePOSNotifications] Failed to clear notifications:", err);
+      toast.error("Failed to clear notifications");
+      void fetchNotifications();
+    }
+  }, [fetchNotifications]);
 
   useEffect(() => {
     if (!currentUser) {
       setNotifications([]);
-      setUnreadCount(0);
       initialLoadRef.current = true;
       seenIdsRef.current.clear();
       return;
@@ -193,5 +218,7 @@ export const usePOSNotifications = (
     unreadCount,
     markAsRead,
     markAllAsRead,
+    deleteNotification,
+    clearAllNotifications,
   };
 };
