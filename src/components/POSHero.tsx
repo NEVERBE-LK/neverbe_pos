@@ -143,7 +143,7 @@ export default function POSHero() {
 
   const handlePettyCashClick = () => {
     requestVerify(
-      "create_pos_pretty_cash",
+      "create_pos_petty_cash",
       "Verify Petty Cash Access",
       "Accessing petty cash management requires security clearance. Please enter your password.",
       () => setShowPettyCashDialog(true)
