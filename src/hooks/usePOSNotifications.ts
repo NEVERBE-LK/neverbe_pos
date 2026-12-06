@@ -92,13 +92,21 @@ export const usePOSNotifications = (
   onNewOrderAlert?: (item: POSNotification) => void,
 ) => {
   const { currentUser } = usePOSAuth();
+  const userId = currentUser?.userId || "";
   const [notifications, setNotifications] = useState<POSNotification[]>([]);
   const initialLoadRef = useRef(true);
   const seenIdsRef = useRef<Set<string>>(new Set());
+  const inFlightRef = useRef(false);
+  const onNewOrderAlertRef = useRef(onNewOrderAlert);
   const unreadCount = notifications.filter((n) => !n.read).length;
 
+  useEffect(() => {
+    onNewOrderAlertRef.current = onNewOrderAlert;
+  }, [onNewOrderAlert]);
+
   const fetchNotifications = useCallback(async () => {
-    if (!currentUser || !navigator.onLine) return;
+    if (!userId || !navigator.onLine || inFlightRef.current) return;
+    inFlightRef.current = true;
     try {
       const res = await api.get("/api/v1/erp/notifications?limit=30");
       const rawDocs: POSNotification[] = Array.isArray(res.data) ? res.data : [];
@@ -123,7 +131,7 @@ export const usePOSNotifications = (
               },
             );
 
-            onNewOrderAlert?.(item);
+            onNewOrderAlertRef.current?.(item);
           }
         }
       } else {
@@ -140,8 +148,10 @@ export const usePOSNotifications = (
         "[usePOSNotifications] Failed to poll notifications:",
         err?.message || err,
       );
+    } finally {
+      inFlightRef.current = false;
     }
-  }, [currentUser, onNewOrderAlert]);
+  }, [userId]);
 
   // Mark single notification as read
   const markAsRead = useCallback(async (id: string) => {
@@ -196,7 +206,7 @@ export const usePOSNotifications = (
   }, [fetchNotifications]);
 
   useEffect(() => {
-    if (!currentUser) {
+    if (!userId) {
       setNotifications([]);
       initialLoadRef.current = true;
       seenIdsRef.current.clear();
@@ -211,7 +221,7 @@ export const usePOSNotifications = (
     }, POLL_INTERVAL_MS);
 
     return () => window.clearInterval(timer);
-  }, [currentUser, fetchNotifications]);
+  }, [userId, fetchNotifications]);
 
   return {
     notifications,

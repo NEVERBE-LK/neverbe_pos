@@ -120,7 +120,7 @@ export default function POSLoginPage() {
       </div>
 
       <p className="text-[11px] text-neutral-400 mt-5 mb-0 font-mono">
-        &copy; {new Date().getFullYear()} NEVERBE POS
+        &copy; {new Date().getFullYear()} NEVERBE POS &middot; v{__APP_VERSION__}
       </p>
     </div>
   );
