@@ -370,57 +370,59 @@ export default function POSInvoiceDialog({
     <Modal
       open={open}
       onCancel={handleClose}
-      width={selectedOrder ? "min(980px, 95vw)" : "min(1160px, 95vw)"}
+      width={selectedOrder ? "min(960px, calc(100vw - 16px))" : "min(1120px, calc(100vw - 16px))"}
       footer={
-        <div className="flex justify-end gap-3 p-4 border-t border-neutral-100 bg-neutral-50/50 shrink-0">
+        <div className="flex flex-wrap justify-end gap-2 p-3 sm:p-4 border-t border-neutral-100 bg-neutral-50/50 shrink-0">
           {footerButtons}
         </div>
       }
       closeIcon={null}
       centered
       styles={{ body: { padding: 0 } }}
-      className="[&_.ant-modal-content]:!rounded-3xl [&_.ant-modal-content]:!border-0 [&_.ant-modal-content]:!shadow-2xl [&_.ant-modal-content]:!p-0 overflow-hidden"
+      className="pos-modal"
     >
       {/* Header */}
-      <div className="flex justify-between items-center px-7 py-5 border-b border-neutral-100 bg-neutral-900 text-white shrink-0">
-        <div className="flex items-center gap-3">
+      <div className="flex justify-between items-center gap-3 px-4 py-3.5 sm:px-6 sm:py-5 border-b border-neutral-800 bg-neutral-900 text-white shrink-0">
+        <div className="flex items-center gap-2.5 min-w-0">
           {selectedOrder && receiptMode !== "choice" && (
             <button
+              type="button"
               onClick={() => {
                 setReceiptMode("choice");
                 setInvoiceUrl(null);
               }}
-              className="text-neutral-400 hover:text-white mr-1 transition-all"
+              className="text-neutral-400 hover:text-white mr-1 transition-all border-none bg-transparent cursor-pointer shrink-0"
             >
               <IconArrowLeft size={20} />
             </button>
           )}
-          <div>
-            <span className="text-[10px] font-black uppercase tracking-[0.2em] text-neutral-400 block mb-0.5">
-              ORDER REPRINT & ARCHIVE
+          <div className="min-w-0">
+            <span className="text-[10px] font-black uppercase tracking-[0.2em] text-neutral-400 block mb-0.5 truncate">
+              ORDER REPRINT &amp; ARCHIVE
             </span>
-            <h2 className="text-xl font-black text-white tracking-tight leading-tight">
+            <h2 className="text-base sm:text-xl font-black text-white tracking-tight leading-tight m-0 truncate">
               {selectedOrder ? "Receipt Dispatch" : "Search Invoices"}
             </h2>
           </div>
         </div>
         <button
+          type="button"
           onClick={handleClose}
-          className="flex items-center justify-center w-8 h-8 rounded-full text-neutral-400 hover:text-white hover:bg-neutral-800 transition-all cursor-pointer"
+          className="flex items-center justify-center w-8 h-8 rounded-full text-neutral-400 hover:text-white hover:bg-neutral-800 transition-all cursor-pointer shrink-0 border-none bg-transparent"
         >
           <IconX size={20} />
         </button>
       </div>
 
       {/* Content With Internal Scroll */}
-      <div className="p-0 max-h-[calc(85vh-140px)] min-h-[460px] overflow-y-auto bg-neutral-50/30">
+      <div className="p-0 max-h-[76dvh] min-h-0 sm:min-h-[420px] overflow-y-auto bg-neutral-50/30">
         {selectedOrder ? (
-          <div className="flex flex-col items-center p-6 bg-white min-h-[450px]">
-            <div className="text-center w-full bg-neutral-950 text-white border border-neutral-800 rounded-2xl p-6 mb-6">
+          <div className="flex flex-col items-center p-3.5 sm:p-6 bg-white min-h-0 sm:min-h-[420px]">
+            <div className="text-center w-full bg-neutral-950 text-white border border-neutral-800 rounded-2xl p-4 sm:p-6 mb-4 sm:mb-6">
               <span className="text-[10px] font-black uppercase tracking-[0.2em] text-neutral-400 block mb-1">
                 ARCHIVED TRANSACTION
               </span>
-              <h3 className="text-white font-black text-2xl tracking-tight mb-1">
+              <h3 className="text-white font-black text-lg sm:text-2xl tracking-tight mb-1 break-all">
                 Invoice #{selectedOrder.orderId?.toUpperCase()}
               </h3>
               <p className="text-neutral-400 text-xs font-semibold uppercase tracking-wider">
@@ -445,13 +447,14 @@ export default function POSInvoiceDialog({
             </div>
 
             {receiptMode === "choice" && (
-              <div className="flex flex-wrap gap-4 w-full justify-center px-4 py-4 max-w-3xl">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 w-full max-w-2xl px-0 sm:px-4 py-2 sm:py-4">
                 <button
+                  type="button"
                   onClick={generatePhysicalBill}
-                  className="group flex flex-col items-center justify-center p-6 rounded-2xl border-2 border-neutral-200 bg-white hover:border-black hover:shadow-xl transition-all duration-300 w-full sm:w-52 gap-3"
+                  className="group flex flex-col items-center justify-center p-4 sm:p-5 rounded-2xl border-2 border-neutral-200 bg-white hover:border-black hover:shadow-xl transition-all duration-300 w-full gap-2.5 cursor-pointer"
                 >
-                  <div className="w-14 h-14 rounded-xl bg-neutral-100 flex items-center justify-center text-neutral-900 group-hover:bg-black group-hover:text-white transition-all">
-                    <IconPrinter size={28} />
+                  <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-xl bg-neutral-100 flex items-center justify-center text-neutral-900 group-hover:bg-black group-hover:text-white transition-all">
+                    <IconPrinter size={26} />
                   </div>
                   <div className="flex flex-col items-center">
                     <span className="font-black text-xs text-neutral-900 uppercase">PRINT THERMAL</span>
@@ -460,11 +463,12 @@ export default function POSInvoiceDialog({
                 </button>
 
                 <button
+                  type="button"
                   onClick={() => setReceiptMode("ebill")}
-                  className="group flex flex-col items-center justify-center p-6 rounded-2xl border-2 border-neutral-200 bg-white hover:border-black hover:shadow-xl transition-all duration-300 w-full sm:w-52 gap-3"
+                  className="group flex flex-col items-center justify-center p-4 sm:p-5 rounded-2xl border-2 border-neutral-200 bg-white hover:border-black hover:shadow-xl transition-all duration-300 w-full gap-2.5 cursor-pointer"
                 >
-                  <div className="w-14 h-14 rounded-xl bg-neutral-100 flex items-center justify-center text-neutral-900 group-hover:bg-black group-hover:text-white transition-all">
-                    <IconSend size={28} />
+                  <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-xl bg-neutral-100 flex items-center justify-center text-neutral-900 group-hover:bg-black group-hover:text-white transition-all">
+                    <IconSend size={26} />
                   </div>
                   <div className="flex flex-col items-center">
                     <span className="font-black text-xs text-neutral-900 uppercase">SEND eBILL SMS</span>
@@ -474,11 +478,12 @@ export default function POSInvoiceDialog({
 
                 {selectedOrder.allowedActions?.includes("return") && (
                   <button
+                    type="button"
                     onClick={() => setReceiptMode("return")}
-                    className="group flex flex-col items-center justify-center p-6 rounded-2xl border-2 border-amber-200 bg-amber-50/40 hover:border-amber-600 hover:shadow-xl transition-all duration-300 w-full sm:w-52 gap-3"
+                    className="group flex flex-col items-center justify-center p-4 sm:p-5 rounded-2xl border-2 border-amber-200 bg-amber-50/40 hover:border-amber-600 hover:shadow-xl transition-all duration-300 w-full gap-2.5 cursor-pointer"
                   >
-                    <div className="w-14 h-14 rounded-xl bg-amber-100 flex items-center justify-center text-amber-700 group-hover:bg-amber-600 group-hover:text-white transition-all">
-                      <IconRotate size={28} />
+                    <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-xl bg-amber-100 flex items-center justify-center text-amber-700 group-hover:bg-amber-600 group-hover:text-white transition-all">
+                      <IconRotate size={26} />
                     </div>
                     <div className="flex flex-col items-center">
                       <span className="font-black text-xs text-amber-900 uppercase">RETURN / CREDIT</span>
@@ -489,11 +494,12 @@ export default function POSInvoiceDialog({
 
                 {selectedOrder.allowedActions?.includes("void") && (
                   <button
+                    type="button"
                     onClick={() => setReceiptMode("void")}
-                    className="group flex flex-col items-center justify-center p-6 rounded-2xl border-2 border-rose-200 bg-rose-50/40 hover:border-rose-600 hover:shadow-xl transition-all duration-300 w-full sm:w-52 gap-3"
+                    className="group flex flex-col items-center justify-center p-4 sm:p-5 rounded-2xl border-2 border-rose-200 bg-rose-50/40 hover:border-rose-600 hover:shadow-xl transition-all duration-300 w-full gap-2.5 cursor-pointer"
                   >
-                    <div className="w-14 h-14 rounded-xl bg-rose-100 flex items-center justify-center text-rose-700 group-hover:bg-rose-600 group-hover:text-white transition-all">
-                      <IconCircleX size={28} />
+                    <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-xl bg-rose-100 flex items-center justify-center text-rose-700 group-hover:bg-rose-600 group-hover:text-white transition-all">
+                      <IconCircleX size={26} />
                     </div>
                     <div className="flex flex-col items-center">
                       <span className="font-black text-xs text-rose-900 uppercase">SAME-DAY VOID</span>
@@ -505,16 +511,16 @@ export default function POSInvoiceDialog({
             )}
 
             {receiptMode === "return" && (
-              <div className="w-full max-w-2xl border border-neutral-200 rounded-2xl p-5 space-y-4">
-                <h4 className="font-black text-sm uppercase">Process POS Return & Credit Note</h4>
+              <div className="w-full max-w-2xl border border-neutral-200 rounded-2xl p-3.5 sm:p-5 space-y-4">
+                <h4 className="font-black text-sm uppercase">Process POS Return &amp; Credit Note</h4>
                 <div className="divide-y divide-neutral-100 border border-neutral-200 rounded-xl">
                   {returnItemsState.map((it, idx) => (
-                    <div key={`${it.itemId}-${it.size}-${idx}`} className="p-3 flex items-center justify-between gap-2 text-xs">
-                      <div>
-                        <div className="font-bold">{it.name}</div>
+                    <div key={`${it.itemId}-${it.size}-${idx}`} className="p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+                      <div className="min-w-0">
+                        <div className="font-bold break-words">{it.name}</div>
                         <div className="text-neutral-500">Size: {it.size} • Max: {it.maxQty}</div>
                       </div>
-                      <div className="flex items-center gap-2">
+                      <div className="flex flex-wrap items-center gap-2 shrink-0">
                         <InputNumber
                           min={0}
                           max={it.maxQty}
@@ -666,9 +672,9 @@ export default function POSInvoiceDialog({
             )}
           </div>
         ) : (
-          <div className="flex flex-col gap-4 p-6">
+          <div className="flex flex-col gap-4 p-3.5 sm:p-6">
             {/* Search Bar */}
-            <div className="flex gap-2">
+            <div className="flex flex-col sm:flex-row gap-2">
               <Input
                 size="large"
                 placeholder="Enter invoice ID (e.g. inv_...)"
@@ -683,8 +689,7 @@ export default function POSInvoiceDialog({
                 size="large"
                 onClick={handleSearch}
                 loading={loading}
-                className="rounded-xl font-black text-xs uppercase tracking-wider shadow-md text-white !bg-black hover:!bg-neutral-800"
-                style={{ minWidth: 100 }}
+                className="rounded-xl font-black text-xs uppercase tracking-wider shadow-md text-white !bg-black hover:!bg-neutral-800 w-full sm:w-auto sm:min-w-[100px]"
               >
                 Search
               </Button>
@@ -700,13 +705,52 @@ export default function POSInvoiceDialog({
                 <p className="text-gray-500">No invoices found</p>
               </div>
             ) : invoices.length > 0 ? (
-              <Table
-                dataSource={invoices}
-                columns={columns}
-                rowKey="orderId"
-                size="small"
-                pagination={false}
-              />
+              <>
+                <div className="hidden sm:block">
+                  <Table
+                    dataSource={invoices}
+                    columns={columns}
+                    rowKey="orderId"
+                    size="small"
+                    pagination={false}
+                    scroll={{ x: 520 }}
+                  />
+                </div>
+                <div className="sm:hidden space-y-2.5">
+                  {invoices.map((record: any) => (
+                    <div
+                      key={record.orderId}
+                      className="bg-white border border-neutral-200 rounded-2xl p-3.5 shadow-xs space-y-2"
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="font-mono font-black text-xs text-neutral-900">
+                          #{record.orderId}
+                        </span>
+                        <Tag color={statusTagColor(record.status)} className="m-0">
+                          {record.status}
+                        </Tag>
+                      </div>
+                      <div className="flex items-center justify-between text-xs text-neutral-500 font-mono">
+                        <span>
+                          {formatSLDateOnly(record.createdAt)} • {record.items?.length || 0} items
+                        </span>
+                        <span className="font-black text-neutral-900">
+                          Rs. {record.total?.toLocaleString()}
+                        </span>
+                      </div>
+                      <Button
+                        type="primary"
+                        size="small"
+                        icon={<IconEye size={14} />}
+                        onClick={() => handleViewInvoice(record)}
+                        className="w-full h-9 rounded-xl font-bold text-xs !bg-black text-white border-none"
+                      >
+                        Open Invoice
+                      </Button>
+                    </div>
+                  ))}
+                </div>
+              </>
             ) : null}
           </div>
         )}

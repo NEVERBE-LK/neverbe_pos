@@ -124,30 +124,30 @@ export default function POSCredentialVerifyAndRequestAuthorizeForm({
         onCancel();
       }}
       footer={null}
-      width="min(500px, 95vw)"
+      width="min(480px, calc(100vw - 16px))"
       centered
       title={null}
       zIndex={3000}
       styles={{ body: { padding: 0 } }}
-      className="[&_.ant-modal-content]:!rounded-3xl [&_.ant-modal-content]:!border-0 [&_.ant-modal-content]:!p-0 overflow-hidden shadow-2xl"
+      className="pos-modal shadow-2xl"
     >
-      <div className="border-b border-neutral-800 bg-neutral-950 text-white px-6 py-5 rounded-t-3xl">
+      <div className="border-b border-neutral-800 bg-neutral-950 text-white px-4 py-4 sm:px-6 sm:py-5">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 bg-neutral-800 rounded-xl flex items-center justify-center text-white">
-            <IconLock size={20} />
+          <div className="w-9 h-9 sm:w-10 sm:h-10 bg-neutral-800 rounded-xl flex items-center justify-center text-white shrink-0">
+            <IconLock size={19} />
           </div>
-          <div>
+          <div className="min-w-0">
             <span className="text-[10px] font-black uppercase tracking-[0.2em] text-neutral-400 block mb-0.5 font-mono">
               CLEARANCE OVERRIDE
             </span>
-            <h3 className="text-lg font-black text-white leading-tight">
+            <h3 className="text-base sm:text-lg font-black text-white leading-tight m-0 truncate">
               {title}
             </h3>
           </div>
         </div>
       </div>
 
-      <div className="p-6 space-y-4 max-h-[calc(86vh-120px)] overflow-y-auto">
+      <div className="p-4 sm:p-6 space-y-4 max-h-[75dvh] overflow-y-auto">
         <p className="text-xs text-neutral-500 font-medium leading-relaxed">
           {description}
         </p>
@@ -183,13 +183,13 @@ export default function POSCredentialVerifyAndRequestAuthorizeForm({
           />
         </div>
 
-        <div className="flex justify-end gap-3 pt-3 border-t border-neutral-100">
+        <div className="flex flex-col-reverse sm:flex-row justify-end gap-2 pt-3 border-t border-neutral-100">
           <Button
             onClick={() => {
               setPassword("");
               onCancel();
             }}
-            className="h-11 px-6 rounded-xl hover:bg-neutral-100 border-transparent text-neutral-600 font-bold text-xs uppercase tracking-wider"
+            className="h-10 sm:h-11 px-6 rounded-xl hover:bg-neutral-100 border-transparent text-neutral-600 font-bold text-xs uppercase tracking-wider w-full sm:w-auto"
           >
             Cancel
           </Button>
@@ -197,7 +197,7 @@ export default function POSCredentialVerifyAndRequestAuthorizeForm({
             type="primary"
             loading={loading}
             onClick={handleVerify}
-            className="h-11 px-8 rounded-xl font-black text-xs uppercase tracking-widest text-white !bg-black hover:!bg-neutral-800 border-none shadow-md"
+            className="h-10 sm:h-11 px-8 rounded-xl font-black text-xs uppercase tracking-widest text-white !bg-black hover:!bg-neutral-800 border-none shadow-md w-full sm:w-auto"
           >
             Authorize
           </Button>

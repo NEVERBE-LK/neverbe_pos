@@ -304,7 +304,7 @@ export default function POSProducts() {
         </div>
       )}
 
-      <div className="flex-1 overflow-y-auto overflow-x-hidden bg-neutral-100/50 p-3 sm:p-4 rounded-2xl border border-neutral-200/70 shadow-inner mt-1">
+      <div className="flex-1 overflow-y-auto overflow-x-hidden bg-neutral-100/50 p-2 sm:p-4 rounded-2xl border border-neutral-200/70 shadow-inner mt-1">
         {displayedItems.length === 0 ? (
           <div className="flex-1 flex flex-col justify-center items-center py-16 text-center">
             <IconPackageOff size={40} className="text-zinc-300 mb-2" />
@@ -313,7 +313,7 @@ export default function POSProducts() {
             </p>
           </div>
         ) : (
-          <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-3 sm:gap-4">
+          <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-2 sm:gap-4">
             {displayedItems.map((item) => (
               <div
                 key={item.key}
@@ -329,17 +329,17 @@ export default function POSProducts() {
                         ? `${item.name} - ${item.variantName}`
                         : item.name
                     }
-                    className="absolute inset-0 w-full h-full object-contain p-3.5 transition-transform duration-300 group-hover:scale-108"
+                    className="absolute inset-0 w-full h-full object-contain p-2 sm:p-3.5 transition-transform duration-300 group-hover:scale-108"
                     loading="lazy"
                   />
                   {item.discount > 0 && (
-                    <div className="absolute top-2.5 left-2.5 bg-neutral-950 text-white px-2 py-0.5 text-[9px] font-black uppercase tracking-wider rounded-md shadow-xs z-10">
+                    <div className="absolute top-2 left-2 bg-neutral-950 text-white px-1.5 sm:px-2 py-0.5 text-[9px] font-black uppercase tracking-wider rounded-md shadow-xs z-10">
                       -{item.discount}%
                     </div>
                   )}
                   {item.variantName && (
                     <div
-                      className="absolute bottom-2.5 right-2.5 bg-neutral-950/90 backdrop-blur-md text-white px-2.5 py-0.5 text-[9px] font-black tracking-wider uppercase rounded-md shadow-xs border border-neutral-800 z-10 max-w-[130px] truncate"
+                      className="absolute bottom-2 right-2 bg-neutral-950/90 backdrop-blur-md text-white px-2 py-0.5 text-[9px] font-black tracking-wider uppercase rounded-md shadow-xs border border-neutral-800 z-10 max-w-[90px] sm:max-w-[130px] truncate"
                       title={item.variantName}
                     >
                       {item.variantName}
@@ -355,14 +355,14 @@ export default function POSProducts() {
                 </div>
 
                 {/* Info Section */}
-                <div className="p-3.5 flex flex-col flex-1 border-t border-neutral-100 bg-white">
+                <div className="p-2.5 sm:p-3.5 flex flex-col flex-1 border-t border-neutral-100 bg-white">
                   <div className="flex items-center justify-between gap-1 mb-1">
                     <span className="block text-zinc-400 font-extrabold text-[9px] tracking-widest uppercase truncate">
                       {item.brand || "NEVERBE"}
                     </span>
                     {item.variantName && (
                       <span
-                        className="text-[9px] font-bold text-neutral-600 uppercase tracking-wider bg-neutral-100 px-1.5 py-0.5 rounded border border-neutral-200/80 truncate max-w-[110px]"
+                        className="text-[9px] font-bold text-neutral-600 uppercase tracking-wider bg-neutral-100 px-1.5 py-0.5 rounded border border-neutral-200/80 truncate max-w-[80px] sm:max-w-[110px]"
                         title={item.variantName}
                       >
                         {item.variantName}
@@ -404,7 +404,7 @@ export default function POSProducts() {
                   {/* Price Row */}
                   <div className="mt-auto pt-2 border-t border-neutral-100 flex items-baseline justify-between gap-1 flex-wrap">
                     <div className="flex items-baseline gap-1.5 flex-wrap">
-                      <span className="font-black text-sm sm:text-base text-neutral-950 leading-none">
+                      <span className="font-black text-xs sm:text-base text-neutral-950 leading-none">
                         Rs. {item.finalPrice.toLocaleString()}
                       </span>
                       {item.discount > 0 && (

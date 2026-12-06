@@ -398,21 +398,21 @@ export default function POSPaymentForm() {
     <Modal
       open={showPaymentDialog}
       onCancel={handleClose}
-      width={completedOrder ? "min(900px, 95vw)" : "min(1020px, 95vw)"}
+      width={completedOrder ? "min(860px, calc(100vw - 16px))" : "min(1000px, calc(100vw - 16px))"}
       centered
       footer={null}
       closeIcon={null}
       styles={{ body: { padding: 0 } }}
-      className="[&_.ant-modal-content]:!rounded-3xl [&_.ant-modal-content]:!border-0 [&_.ant-modal-content]:!shadow-2xl [&_.ant-modal-content]:!p-0 overflow-hidden"
+      className="pos-modal"
     >
       {/* Header */}
-      <div className="flex justify-between items-center px-6 py-5 border-b border-neutral-800 bg-neutral-950 text-white rounded-t-3xl">
-        <div className="flex items-center gap-3">
-          <div className="w-9 h-9 rounded-xl bg-neutral-800 flex items-center justify-center font-black text-xs text-white">
+      <div className="flex justify-between items-center gap-3 px-4 py-3.5 sm:px-6 sm:py-5 border-b border-neutral-800 bg-neutral-950 text-white">
+        <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
+          <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-neutral-800 flex items-center justify-center font-black text-xs text-white shrink-0">
             Rs
           </div>
-          <div>
-            <div className="flex items-center gap-2">
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-1.5">
               <span className="text-[10px] font-black uppercase tracking-[0.2em] text-neutral-400">
                 PAYMENT TENDER
               </span>
@@ -422,21 +422,22 @@ export default function POSPaymentForm() {
                 </span>
               )}
             </div>
-            <h2 className="text-lg font-black text-white tracking-tight leading-tight">
+            <h2 className="text-base sm:text-lg font-black text-white tracking-tight leading-tight m-0 truncate">
               {completedOrder ? "Order Receipt Dispatch" : "Complete Transaction"}
             </h2>
           </div>
         </div>
         <button
+          type="button"
           onClick={handleClose}
-          className="flex items-center justify-center w-8 h-8 rounded-full text-neutral-400 hover:text-white hover:bg-neutral-800 transition-all cursor-pointer"
+          className="flex items-center justify-center w-8 h-8 rounded-full text-neutral-400 hover:text-white hover:bg-neutral-800 transition-all cursor-pointer shrink-0 border-none bg-transparent"
         >
           <IconX size={20} />
         </button>
       </div>
 
       {/* Content */}
-      <div className="p-6 max-h-[calc(86vh-140px)] min-h-[440px] overflow-y-auto">
+      <div className="p-3.5 sm:p-6 max-h-[76dvh] min-h-0 sm:min-h-[420px] overflow-y-auto">
         {loading ? (
           <div className="flex justify-center items-center py-24">
             <Spin size="large" />
@@ -457,10 +458,11 @@ export default function POSPaymentForm() {
             </div>
 
             {receiptMode === "choice" && (
-              <div className="flex flex-col sm:flex-row gap-4 w-full justify-center px-2 py-4 max-w-2xl">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 w-full px-0 sm:px-2 py-2 sm:py-4 max-w-xl">
                 <button
+                  type="button"
                   onClick={generatePhysicalBill}
-                  className="group flex flex-col items-center justify-center p-6 rounded-2xl border-2 border-neutral-200 bg-white hover:border-black hover:shadow-xl hover:shadow-black/5 hover:-translate-y-1 transition-all duration-300 w-full sm:w-60 gap-3"
+                  className="group flex flex-col items-center justify-center p-5 rounded-2xl border-2 border-neutral-200 bg-white hover:border-black hover:shadow-xl hover:shadow-black/5 hover:-translate-y-1 transition-all duration-300 w-full gap-2.5 cursor-pointer"
                 >
                   <div className="w-16 h-16 rounded-xl bg-neutral-100 flex items-center justify-center text-neutral-900 group-hover:bg-black group-hover:text-white transition-all duration-300">
                     <IconPrinter size={32} className="group-hover:scale-110 transition-transform duration-300" />
@@ -542,14 +544,57 @@ export default function POSPaymentForm() {
                     {payments.length} {payments.length === 1 ? "entry" : "entries"}
                   </span>
                 </div>
-                <Table
-                  dataSource={payments}
-                  columns={paymentColumns}
-                  rowKey="id"
-                  size="small"
-                  pagination={false}
-                  locale={{ emptyText: "No payments added yet" }}
-                />
+                <div className="hidden sm:block">
+                  <Table
+                    dataSource={payments}
+                    columns={paymentColumns}
+                    rowKey="id"
+                    size="small"
+                    pagination={false}
+                    locale={{ emptyText: "No payments added yet" }}
+                  />
+                </div>
+                <div className="sm:hidden">
+                  {payments.length === 0 ? (
+                    <div className="p-4 text-center text-xs text-neutral-400">
+                      No payments added yet
+                    </div>
+                  ) : (
+                    <div className="divide-y divide-neutral-100">
+                      {payments.map((record) => (
+                        <div
+                          key={record.id}
+                          className="p-3 flex items-center justify-between gap-2 text-xs"
+                        >
+                          <div className="min-w-0">
+                            <span className="font-bold uppercase block">
+                              {record.paymentMethod}
+                            </span>
+                            <span className="text-[11px] font-mono text-neutral-500">
+                              {record.referenceId
+                                ? record.referenceId
+                                : record.cardNumber && record.cardNumber !== "None"
+                                  ? `•••• ${record.cardNumber}`
+                                  : `#${record.id}`}
+                            </span>
+                          </div>
+                          <div className="flex items-center gap-2 shrink-0">
+                            <span className="font-mono font-bold">
+                              Rs. {record.amount.toLocaleString()}
+                            </span>
+                            <button
+                              type="button"
+                              onClick={() => handleRemovePayment(record.id)}
+                              className="text-gray-400 hover:text-red-500 p-1 bg-transparent border-none cursor-pointer"
+                            >
+                              <IconTrash size={15} />
+                            </button>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
               </div>
 
               {/* Add Payment Form */}
@@ -700,7 +745,7 @@ export default function POSPaymentForm() {
 
             {/* Right: Summary Card (5 cols) */}
             <div className="lg:col-span-5 flex flex-col gap-4">
-              <div className="p-5 rounded-2xl border border-neutral-200/80 bg-neutral-50/70 shadow-xs flex flex-col justify-between">
+              <div className="p-3.5 sm:p-5 rounded-2xl border border-neutral-200/80 bg-neutral-50/70 shadow-xs flex flex-col justify-between">
                 <div>
                   <span className="text-[10px] font-black uppercase tracking-[0.2em] text-neutral-400 block mb-3 font-mono">
                     TRANSACTION SUMMARY
@@ -735,7 +780,7 @@ export default function POSPaymentForm() {
                       {pendingDue > 0 ? "Due Amount:" : "Change Due:"}
                     </span>
                     <span
-                      className={`font-black text-3xl tracking-tight font-mono ${
+                      className={`font-black text-2xl sm:text-3xl tracking-tight font-mono ${
                         pendingDue > 0 ? "text-red-500" : "text-emerald-600"
                       }`}
                     >
@@ -755,10 +800,10 @@ export default function POSPaymentForm() {
       </div>
 
       {/* Footer */}
-      <div className="flex justify-end gap-3 p-5 border-t border-neutral-100 bg-neutral-50/50 rounded-b-2xl">
+      <div className="flex flex-col-reverse sm:flex-row justify-end gap-2 sm:gap-3 p-3.5 sm:p-5 border-t border-neutral-100 bg-neutral-50/50">
         <Button
           onClick={handleClose}
-          className="h-12 px-6 rounded-xl font-bold text-xs uppercase tracking-wider text-neutral-600 hover:bg-neutral-200/70 border-transparent"
+          className="h-11 sm:h-12 px-6 rounded-xl font-bold text-xs uppercase tracking-wider text-neutral-600 hover:bg-neutral-200/70 border-transparent w-full sm:w-auto"
         >
           {completedOrder ? "CLOSE" : "CANCEL"}
         </Button>
@@ -768,7 +813,7 @@ export default function POSPaymentForm() {
             onClick={handlePlaceOrder}
             disabled={paymentsTotal < subtotal || loading}
             icon={<IconPrinter size={18} />}
-            className="h-12 px-8 rounded-xl font-black shadow-lg text-xs uppercase tracking-widest text-white !bg-black hover:!bg-neutral-800 disabled:!bg-neutral-300 transition-all"
+            className="h-11 sm:h-12 px-8 rounded-xl font-black shadow-lg text-xs uppercase tracking-widest text-white !bg-black hover:!bg-neutral-800 disabled:!bg-neutral-300 transition-all w-full sm:w-auto"
           >
             COMPLETE ORDER
           </Button>
@@ -778,7 +823,7 @@ export default function POSPaymentForm() {
             type="primary"
             onClick={() => window.open(invoiceUrl, "_blank")}
             icon={<IconPrinter size={18} />}
-            className="h-12 px-8 rounded-xl font-black shadow-lg text-xs uppercase tracking-widest text-white !bg-black hover:!bg-neutral-800 transition-all"
+            className="h-11 sm:h-12 px-8 rounded-xl font-black shadow-lg text-xs uppercase tracking-widest text-white !bg-black hover:!bg-neutral-800 transition-all w-full sm:w-auto"
           >
             OPEN PDF
           </Button>

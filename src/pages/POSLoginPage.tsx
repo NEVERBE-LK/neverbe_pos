@@ -90,10 +90,10 @@ export default function POSLoginPage() {
       </div>
 
       {/* RIGHT PANEL — Clean, Minimal Web-Aligned Form Panel */}
-      <div className="flex-1 flex flex-col justify-between p-6 sm:p-10 lg:p-14 bg-white min-h-screen">
+      <div className="flex-1 flex flex-col justify-between p-4 sm:p-10 lg:p-14 bg-white min-h-screen">
         {/* Top Header Row */}
-        <div className="flex items-center justify-between">
-          <BrandLogo variant="full" className="h-6 w-auto text-black" />
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <BrandLogo variant="full" className="h-5 sm:h-6 w-auto text-black" />
           <div className="flex items-center gap-2 px-3 py-1 rounded-full bg-neutral-100 border border-neutral-200/80 text-[10px] font-black uppercase tracking-wider text-neutral-700 font-mono">
             <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
             <span>Retail Terminal</span>
@@ -101,11 +101,11 @@ export default function POSLoginPage() {
         </div>
 
         {/* Center Auth Form */}
-        <div className="w-full max-w-[420px] mx-auto py-8">
+        <div className="w-full max-w-[420px] mx-auto py-6 sm:py-8">
           <p className="text-[10px] font-black uppercase tracking-[0.25em] text-neutral-400 font-mono mb-2">
             THE NEXT MOVE IS YOURS
           </p>
-          <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-neutral-950 mb-2">
+          <h1 className="text-2xl sm:text-4xl font-extrabold tracking-tight text-neutral-950 mb-2">
             Good to see you again.
           </h1>
           <p className="text-xs sm:text-sm text-neutral-500 mb-8 leading-relaxed">
@@ -181,7 +181,7 @@ export default function POSLoginPage() {
         </div>
 
         {/* Bottom Bar */}
-        <div className="flex items-center justify-between text-[11px] text-neutral-400 pt-6 border-t border-neutral-100">
+        <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-neutral-400 pt-6 border-t border-neutral-100">
           <span>Flagship Retail POS</span>
           <span>Encrypted Session</span>
           <span>Sri Lanka · LKR</span>

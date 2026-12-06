@@ -66,26 +66,26 @@ export default function POSStockDialog() {
     <>
       <Modal
         open={showStockDialog}
-        width="min(640px, 95vw)"
+        width="min(620px, calc(100vw - 16px))"
         centered
         closable={false}
         mask={{ closable: false }}
         keyboard={false}
         footer={null}
         styles={{ body: { padding: 0 } }}
-        className="[&_.ant-modal-content]:!rounded-3xl [&_.ant-modal-content]:!border-0 [&_.ant-modal-content]:!shadow-2xl [&_.ant-modal-content]:!p-0 overflow-hidden"
+        className="pos-modal"
       >
         {/* Header */}
-        <div className="border-b border-neutral-800 bg-neutral-950 text-white px-6 py-5 rounded-t-3xl">
-          <div className="flex items-start justify-between gap-4">
-            <div>
+        <div className="border-b border-neutral-800 bg-neutral-950 text-white px-4 py-4 sm:px-6 sm:py-5">
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div className="min-w-0">
               <span className="text-[10px] font-black uppercase tracking-[0.2em] text-neutral-400 block mb-1 font-mono">
                 LOCATION CHECKPOINT
               </span>
-              <h2 className="text-xl font-black text-white tracking-tight leading-tight">
+              <h2 className="text-lg sm:text-xl font-black text-white tracking-tight leading-tight m-0">
                 Select Stock Location
               </h2>
-              <p className="text-xs text-neutral-400 mt-1 font-medium">
+              <p className="text-xs text-neutral-400 mt-1 font-medium m-0">
                 Choose the store or warehouse terminal to load inventory from.
               </p>
             </div>
@@ -103,7 +103,7 @@ export default function POSStockDialog() {
         </div>
 
         {/* Content */}
-        <div className="p-6 max-h-[calc(86vh-130px)] overflow-y-auto">
+        <div className="p-4 sm:p-6 max-h-[70dvh] overflow-y-auto">
           {isStocksLoading ? (
             <div className="flex flex-col justify-center items-center py-16">
               <Spin size="large" />
@@ -198,22 +198,22 @@ export default function POSStockDialog() {
         </div>
 
         {/* Footer */}
-        <div className="flex justify-between items-center px-6 py-4 border-t border-neutral-100 bg-neutral-50/50 rounded-b-3xl">
+        <div className="flex flex-col-reverse sm:flex-row justify-between sm:items-center gap-2.5 px-4 py-3.5 sm:px-6 sm:py-4 border-t border-neutral-100 bg-neutral-50/50">
           <Button
             type="text"
             danger
             icon={<IconLogout size={15} />}
             onClick={handleLogout}
             loading={loggingOut}
-            className="font-black text-[11px] uppercase tracking-wider rounded-xl hover:bg-red-50 text-red-600"
+            className="font-black text-[11px] uppercase tracking-wider rounded-xl hover:bg-red-50 text-red-600 w-full sm:w-auto"
           >
             Log Out
           </Button>
-          <div className="flex items-center gap-2.5">
+          <div className="flex flex-col-reverse sm:flex-row items-stretch sm:items-center gap-2">
             {selectedStockId && (
               <Button
                 onClick={closeStockDialog}
-                className="font-bold h-11 px-6 rounded-xl hover:bg-neutral-200/70 border-transparent text-neutral-600 text-xs uppercase tracking-wider"
+                className="font-bold h-10 sm:h-11 px-5 rounded-xl hover:bg-neutral-200/70 border-transparent text-neutral-600 text-xs uppercase tracking-wider w-full sm:w-auto"
               >
                 Cancel
               </Button>
@@ -222,7 +222,7 @@ export default function POSStockDialog() {
               type="primary"
               onClick={handleConfirm}
               disabled={!selectedStockId || isStocksLoading || stocks.length === 0}
-              className="font-black h-11 px-8 rounded-xl shadow-md text-xs uppercase tracking-widest text-white !bg-black hover:!bg-neutral-800 disabled:!bg-neutral-300 transition-all"
+              className="font-black h-10 sm:h-11 px-6 rounded-xl shadow-md text-xs uppercase tracking-widest text-white !bg-black hover:!bg-neutral-800 disabled:!bg-neutral-300 transition-all w-full sm:w-auto"
             >
               Confirm Location
             </Button>

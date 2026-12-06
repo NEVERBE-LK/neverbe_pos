@@ -124,12 +124,39 @@
 }
 
 .ant-modal-content {
-  border-radius: 24px !important;
-  padding: 24px !important;
+  border-radius: 20px !important;
   box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.15) !important;
 }
-.ant-modal-header {
-  margin-bottom: 20px !important;
+@media (min-width: 640px) {
+  .ant-modal-content {
+    border-radius: 24px !important;
+  }
+}
+.pos-modal .ant-modal-content {
+  padding: 0 !important;
+  overflow: hidden !important;
+}
+.pos-modal .ant-modal-body {
+  padding: 0 !important;
+}
+.pos-modal .ant-modal-footer {
+  margin-top: 0 !important;
+}
+.pos-drawer .ant-drawer-header {
+  padding: 12px 14px !important;
+}
+@media (min-width: 640px) {
+  .pos-drawer .ant-drawer-header {
+    padding: 16px 20px !important;
+  }
+}
+.pos-drawer .ant-drawer-header-title {
+  width: 100% !important;
+  min-width: 0 !important;
+}
+.pos-drawer .ant-drawer-title {
+  width: 100% !important;
+  min-width: 0 !important;
 }
 
 /* POS Search Input & Placeholder Polish */

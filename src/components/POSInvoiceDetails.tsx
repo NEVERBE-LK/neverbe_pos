@@ -57,9 +57,9 @@ export default function POSInvoiceDetails() {
   };
 
   return (
-    <div className="flex-1 flex flex-col rounded-2xl shadow-sm border border-neutral-200/80 overflow-hidden bg-white mt-1 lg:mt-0">
+    <div id="pos-cart-section" className="flex-1 flex flex-col rounded-2xl shadow-sm border border-neutral-200/80 overflow-hidden bg-white mt-1 lg:mt-0">
       {/* Sportswear Terminal Header */}
-      <div className="px-4 py-3.5 lg:px-5 lg:py-4 bg-neutral-950 text-white flex justify-between items-center rounded-t-2xl border-b border-neutral-800 shrink-0 gap-3">
+      <div className="px-3.5 py-3 sm:px-5 sm:py-4 bg-neutral-950 text-white flex justify-between items-center rounded-t-2xl border-b border-neutral-800 shrink-0 gap-2">
         <div className="flex items-center gap-3 min-w-0">
           <div className="w-9 h-9 rounded-xl bg-neutral-800 flex items-center justify-center text-white shrink-0">
             <IconReceipt size={18} />
@@ -84,7 +84,7 @@ export default function POSInvoiceDetails() {
       </div>
 
       {/* Items List */}
-      <div className="flex-1 overflow-y-auto p-3.5 lg:p-4 bg-neutral-50/60">
+      <div className="flex-1 overflow-y-auto p-3 sm:p-4 bg-neutral-50/60">
         {isInvoiceLoading ? (
           <div className="flex justify-center items-center h-full min-h-[220px]">
             <Spin size="large" />
@@ -154,7 +154,7 @@ export default function POSInvoiceDetails() {
                   </div>
 
                   {/* Pricing row with ample space */}
-                  <div className="flex items-center justify-between pt-2 border-t border-dashed border-neutral-100 mt-0.5">
+                  <div className="flex flex-wrap items-center justify-between gap-1.5 pt-2 border-t border-dashed border-neutral-100 mt-0.5">
                     <div className="flex items-center gap-2">
                       <span className="text-[10px] font-bold text-neutral-600 bg-neutral-100 px-2 py-0.5 rounded-md font-mono border border-neutral-200/60">
                         Rs. {item.price.toLocaleString()} × {item.quantity}

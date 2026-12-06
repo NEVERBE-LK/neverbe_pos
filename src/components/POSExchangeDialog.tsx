@@ -535,38 +535,39 @@ export default function POSExchangeDialog({
     <Modal
       open={open}
       onCancel={handleClose}
-      width="min(1240px, 96vw)"
+      width="min(1200px, calc(100vw - 16px))"
       footer={null}
       closeIcon={null}
       centered
       styles={{ body: { padding: 0 } }}
-      className="[&_.ant-modal-content]:!rounded-3xl [&_.ant-modal-content]:!border-0 [&_.ant-modal-content]:!shadow-2xl [&_.ant-modal-content]:!p-0 overflow-hidden"
+      className="pos-modal"
     >
       {/* Header */}
-      <div className="flex justify-between items-center px-7 py-5 border-b border-neutral-100 bg-neutral-900 text-white shrink-0">
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-neutral-800 flex items-center justify-center text-white shrink-0">
-            <IconArrowsExchange size={22} />
+      <div className="flex justify-between items-center gap-3 px-4 py-3.5 sm:px-6 sm:py-5 border-b border-neutral-800 bg-neutral-900 text-white shrink-0">
+        <div className="flex items-center gap-3 min-w-0">
+          <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-neutral-800 flex items-center justify-center text-white shrink-0">
+            <IconArrowsExchange size={20} />
           </div>
-          <div>
-            <span className="text-[10px] font-black uppercase tracking-[0.2em] text-neutral-400 block mb-0.5">
-              RETURN & EXCHANGE PROTOCOL
+          <div className="min-w-0">
+            <span className="text-[10px] font-black uppercase tracking-[0.2em] text-neutral-400 block mb-0.5 truncate">
+              RETURN &amp; EXCHANGE PROTOCOL
             </span>
-            <h2 className="text-xl font-black text-white tracking-tight leading-tight">Item Exchange</h2>
+            <h2 className="text-base sm:text-xl font-black text-white tracking-tight leading-tight m-0 truncate">
+              Item Exchange
+            </h2>
           </div>
         </div>
         <button
+          type="button"
           onClick={handleClose}
-          className="flex items-center justify-center w-8 h-8 rounded-full text-neutral-400 hover:text-white hover:bg-neutral-800 transition-all cursor-pointer"
+          className="flex items-center justify-center w-8 h-8 rounded-full text-neutral-400 hover:text-white hover:bg-neutral-800 transition-all cursor-pointer shrink-0 border-none bg-transparent"
         >
           <IconX size={20} />
         </button>
       </div>
 
       {/* Content With Internal Scroll */}
-      <div
-        className="p-6 overflow-y-auto max-h-[calc(86vh-90px)] min-h-[480px] bg-neutral-50/20"
-      >
+      <div className="p-3.5 sm:p-6 overflow-y-auto max-h-[76dvh] min-h-0 sm:min-h-[440px] bg-neutral-50/20">
         {success ? (
           <div className="text-center py-8">
             <div className="w-16 h-16 rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 flex items-center justify-center mx-auto mb-3">
@@ -600,12 +601,12 @@ export default function POSExchangeDialog({
                 </p>
               </div>
             )}
-            <div className="flex justify-center gap-3 mt-6">
+            <div className="flex flex-col-reverse sm:flex-row justify-center gap-2.5 mt-6">
               {completedExchange && (
                 <Button
                   icon={<IconPrinter size={16} />}
                   onClick={handlePrintExchangeReceipt}
-                  className="h-12 px-6 rounded-xl font-black text-xs uppercase tracking-wider border-black text-black"
+                  className="h-11 sm:h-12 px-6 rounded-xl font-black text-xs uppercase tracking-wider border-black text-black w-full sm:w-auto"
                 >
                   Print Exchange Receipt
                 </Button>
@@ -613,7 +614,7 @@ export default function POSExchangeDialog({
               <Button
                 type="primary"
                 onClick={handleClose}
-                className="h-12 px-8 rounded-xl font-black text-xs uppercase tracking-widest text-white !bg-black hover:!bg-neutral-800"
+                className="h-11 sm:h-12 px-8 rounded-xl font-black text-xs uppercase tracking-widest text-white !bg-black hover:!bg-neutral-800 w-full sm:w-auto"
               >
                 Close
               </Button>
@@ -624,7 +625,7 @@ export default function POSExchangeDialog({
             <p className="text-xs font-semibold text-neutral-500 mb-3 uppercase tracking-wider">
               Enter the order ID to look up and verify eligibility (within 14 working days)
             </p>
-            <div className="flex gap-2">
+            <div className="flex flex-col sm:flex-row gap-2">
               <Input
                 size="large"
                 placeholder="Enter Order ID (e.g., ORD-001)"
@@ -639,10 +640,7 @@ export default function POSExchangeDialog({
                 onClick={handleSearchOrder}
                 loading={loading}
                 disabled={!orderId.trim()}
-                className="rounded-xl font-black text-xs uppercase tracking-wider shadow-md text-white !bg-black hover:!bg-neutral-800"
-                style={{
-                  minWidth: 100,
-                }}
+                className="rounded-xl font-black text-xs uppercase tracking-wider shadow-md text-white !bg-black hover:!bg-neutral-800 w-full sm:w-auto sm:min-w-[100px]"
               >
                 <IconSearch size={20} />
               </Button>
@@ -665,14 +663,14 @@ export default function POSExchangeDialog({
         ) : (
           <div className="flex flex-col gap-4">
             {/* Order Info */}
-            <div className="p-3 border border-gray-200 flex justify-between items-center">
+            <div className="p-3.5 border border-gray-200 rounded-xl bg-white flex flex-col sm:flex-row sm:items-center justify-between gap-2">
               <div>
-                <p className="text-xs text-gray-500 uppercase">Order</p>
-                <p className="text-lg font-extrabold">{orderData.orderId}</p>
+                <p className="text-[10px] font-bold text-gray-500 uppercase m-0">Order</p>
+                <p className="text-base sm:text-lg font-extrabold m-0 font-mono">{orderData.orderId}</p>
               </div>
-              <div className="text-right">
-                <Tag color="green">{workingDays} working days ago</Tag>
-                <p className="text-sm mt-1">
+              <div className="sm:text-right">
+                <Tag color="green" className="m-0">{workingDays} working days ago</Tag>
+                <p className="text-sm font-bold mt-1 m-0 font-mono">
                   Total: Rs. {orderData.total?.toLocaleString()}
                 </p>
               </div>
@@ -683,26 +681,99 @@ export default function POSExchangeDialog({
             {/* Two Column Layout */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {/* Left: Items to Return */}
-              <div>
+              <div className="min-w-0">
                 <p className="text-xs font-bold uppercase mb-2">
                   Items to Return
                 </p>
-                <Table
-                  dataSource={orderData.items}
-                  columns={returnColumns}
-                  rowKey={(record, idx) =>
-                    `${record.itemId}-${record.variantId}-${record.size}-${idx}`
-                  }
-                  size="small"
-                  pagination={false}
-                />
-                <p className="font-bold mt-2">
+                <div className="hidden md:block">
+                  <Table
+                    dataSource={orderData.items}
+                    columns={returnColumns}
+                    rowKey={(record, idx) =>
+                      `${record.itemId}-${record.variantId}-${record.size}-${idx}`
+                    }
+                    size="small"
+                    pagination={false}
+                    scroll={{ x: 480 }}
+                  />
+                </div>
+                <div className="md:hidden space-y-2">
+                  {orderData.items.map((record: any, idx: number) => {
+                    const retIdx = returnedItems.findIndex(
+                      (r) =>
+                        r.itemId === record.itemId &&
+                        r.variantId === record.variantId &&
+                        r.size === record.size,
+                    );
+                    const returned = retIdx >= 0 ? returnedItems[retIdx] : null;
+                    const limit = record.maxQuantity ?? record.quantity;
+                    const unitDiscount = (record.discount || 0) / (record.quantity || 1);
+                    const soldPrice = (record.price || 0) - unitDiscount;
+
+                    return (
+                      <div
+                        key={`${record.itemId}-${record.variantId}-${record.size}-${idx}`}
+                        className="p-3 bg-white border border-neutral-200 rounded-xl space-y-2 text-xs"
+                      >
+                        <div className="flex items-start justify-between gap-2">
+                          <div className="min-w-0">
+                            <p className="font-bold text-neutral-900 m-0 break-words">{record.name}</p>
+                            <p className="text-[11px] text-neutral-500 font-mono m-0">
+                              Size: {record.size || "-"} • Rs. {soldPrice.toLocaleString()}
+                            </p>
+                          </div>
+                          <div className="flex items-center gap-1.5 shrink-0">
+                            <button
+                              type="button"
+                              onClick={() => returned && removeFromReturn(returned)}
+                              disabled={!returned}
+                              className="w-7 h-7 rounded-lg border border-neutral-200 flex items-center justify-center text-green-600 disabled:text-gray-300 bg-white cursor-pointer"
+                            >
+                              <IconMinus size={14} />
+                            </button>
+                            <span className="font-mono font-bold text-xs min-w-[36px] text-center">
+                              {returned?.quantity || 0}/{limit}
+                            </span>
+                            <button
+                              type="button"
+                              onClick={() => addToReturn(record)}
+                              disabled={(returned?.quantity || 0) >= limit}
+                              className="w-7 h-7 rounded-lg border border-neutral-200 flex items-center justify-center text-green-600 disabled:text-gray-300 bg-white cursor-pointer"
+                            >
+                              <IconPlus size={14} />
+                            </button>
+                          </div>
+                        </div>
+                        {returned && (
+                          <Segmented
+                            size="small"
+                            block
+                            value={returned.condition || "RESTOCKABLE"}
+                            options={[
+                              { label: "Restockable", value: "RESTOCKABLE" },
+                              { label: "Damaged", value: "DAMAGED" },
+                            ]}
+                            onChange={(val) => {
+                              const next = [...returnedItems];
+                              next[retIdx] = {
+                                ...next[retIdx],
+                                condition: val as "RESTOCKABLE" | "DAMAGED",
+                              };
+                              setReturnedItems(next);
+                            }}
+                          />
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+                <p className="font-bold mt-2 font-mono text-xs sm:text-sm">
                   Return Value: Rs. {returnTotal.toLocaleString()}
                 </p>
               </div>
 
               {/* Right: Replacement Items */}
-              <div>
+              <div className="min-w-0">
                 <p className="text-xs font-bold uppercase mb-2">
                   Replacement Items
                 </p>
@@ -720,22 +791,22 @@ export default function POSExchangeDialog({
                     type="primary"
                     htmlType="submit"
                     loading={searching}
-                    className="rounded-xl font-black text-xs uppercase tracking-wider shadow-md text-white !bg-black hover:!bg-neutral-800"
+                    className="rounded-xl font-black text-xs uppercase tracking-wider shadow-md text-white !bg-black hover:!bg-neutral-800 shrink-0"
                   >
                     <IconSearch size={18} />
                   </Button>
                 </form>
 
                 {searchResults.length > 0 && (
-                  <div className="max-h-48 overflow-y-auto border border-neutral-200 rounded-xl mb-3 overflow-hidden">
+                  <div className="max-h-48 overflow-y-auto border border-neutral-200 rounded-xl mb-3 overflow-hidden bg-white">
                     {searchResults.map((prod) => (
                       <div
                         key={prod.id}
                         onClick={() => handleSelectProduct(prod)}
-                        className="p-2.5 cursor-pointer hover:bg-neutral-100 flex justify-between border-b border-neutral-100 last:border-b-0 transition-colors"
+                        className="p-2.5 cursor-pointer hover:bg-neutral-100 flex justify-between gap-2 border-b border-neutral-100 last:border-b-0 transition-colors"
                       >
-                        <p className="font-bold text-sm text-neutral-900">{prod.name}</p>
-                        <p className="text-sm font-black text-neutral-900">
+                        <p className="font-bold text-xs sm:text-sm text-neutral-900 m-0 break-words">{prod.name}</p>
+                        <p className="text-xs sm:text-sm font-black text-neutral-900 m-0 shrink-0 font-mono">
                           Rs. {prod.sellingPrice?.toLocaleString()}
                         </p>
                       </div>
@@ -744,15 +815,46 @@ export default function POSExchangeDialog({
                 )}
 
                 {replacementItems.length > 0 ? (
-                  <Table
-                    dataSource={replacementItems}
-                    columns={replacementColumns}
-                    rowKey={(record, idx) =>
-                      `${record.itemId}-${record.variantId}-${record.size}-${idx}`
-                    }
-                    size="small"
-                    pagination={false}
-                  />
+                  <>
+                    <div className="hidden md:block">
+                      <Table
+                        dataSource={replacementItems}
+                        columns={replacementColumns}
+                        rowKey={(record, idx) =>
+                          `${record.itemId}-${record.variantId}-${record.size}-${idx}`
+                        }
+                        size="small"
+                        pagination={false}
+                        scroll={{ x: 420 }}
+                      />
+                    </div>
+                    <div className="md:hidden space-y-2">
+                      {replacementItems.map((record, idx) => {
+                        const unitDiscount = (record.discount || 0) / (record.quantity || 1);
+                        const soldPrice = (record.price || 0) - unitDiscount;
+                        return (
+                          <div
+                            key={`${record.itemId}-${record.variantId}-${record.size}-${idx}`}
+                            className="p-3 bg-white border border-neutral-200 rounded-xl flex items-center justify-between gap-2 text-xs"
+                          >
+                            <div className="min-w-0">
+                              <p className="font-bold text-neutral-900 m-0 break-words">{record.name}</p>
+                              <p className="text-[11px] text-neutral-500 font-mono m-0">
+                                Size: {record.size} • Qty: {record.quantity} • Rs. {soldPrice.toLocaleString()}
+                              </p>
+                            </div>
+                            <button
+                              type="button"
+                              onClick={() => removeFromReplacement(record)}
+                              className="w-7 h-7 rounded-lg border border-red-200 flex items-center justify-center text-red-500 bg-white cursor-pointer shrink-0"
+                            >
+                              <IconMinus size={14} />
+                            </button>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </>
                 ) : (
                   <Alert
                     message="Select products to add as replacements"
@@ -776,7 +878,7 @@ export default function POSExchangeDialog({
             {/* Price Difference Summary */}
             <div className="border-t border-neutral-100 pt-4 mt-2">
               <div
-                className={`p-5 rounded-2xl border flex justify-between items-center shadow-sm ${
+                className={`p-3.5 sm:p-5 rounded-2xl border flex flex-col sm:flex-row sm:items-center justify-between gap-2 shadow-sm ${
                   priceDifference < 0
                     ? "bg-emerald-50 border-emerald-300"
                     : priceDifference > 0
@@ -891,10 +993,10 @@ export default function POSExchangeDialog({
 
       {/* Footer */}
       {orderData && !success && (
-        <div className="flex justify-end gap-3 p-5 border-t border-neutral-100 bg-neutral-50/50 rounded-b-3xl">
+        <div className="flex flex-col-reverse sm:flex-row justify-end gap-2 sm:gap-3 p-3.5 sm:p-5 border-t border-neutral-100 bg-neutral-50/50">
           <Button
             onClick={handleClose}
-            className="h-12 px-6 rounded-xl font-bold text-xs uppercase tracking-wider text-neutral-600 hover:bg-neutral-200/70 border-transparent"
+            className="h-11 sm:h-12 px-6 rounded-xl font-bold text-xs uppercase tracking-wider text-neutral-600 hover:bg-neutral-200/70 border-transparent w-full sm:w-auto"
           >
             Cancel
           </Button>
@@ -906,10 +1008,7 @@ export default function POSExchangeDialog({
               returnedItems.length === 0 ||
               (priceDifference > 0 && !paymentMethod)
             }
-            className="h-12 px-8 rounded-xl font-black text-xs uppercase tracking-widest text-white shadow-md !bg-black hover:!bg-neutral-800 disabled:!bg-neutral-300 transition-all"
-            style={{
-              minWidth: 160,
-            }}
+            className="h-11 sm:h-12 px-8 rounded-xl font-black text-xs uppercase tracking-widest text-white shadow-md !bg-black hover:!bg-neutral-800 disabled:!bg-neutral-300 transition-all w-full sm:w-auto"
           >
             PROCESS EXCHANGE
           </Button>

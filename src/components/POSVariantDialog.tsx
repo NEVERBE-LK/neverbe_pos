@@ -285,16 +285,16 @@ export default function POSVariantDialog({
     <Modal
       open={open}
       onCancel={onClose}
-      width="min(840px, 95vw)"
+      width="min(820px, calc(100vw - 16px))"
       centered
       footer={null}
       closeIcon={null}
       styles={{ body: { padding: 0 } }}
-      className="[&_.ant-modal-content]:!rounded-3xl [&_.ant-modal-content]:!border-0 [&_.ant-modal-content]:!shadow-2xl [&_.ant-modal-content]:!p-0 overflow-hidden"
+      className="pos-modal"
     >
       {/* Header */}
-      <div className="flex justify-between items-start px-6 py-5 border-b border-neutral-800 bg-neutral-950 text-white rounded-t-3xl">
-        <div>
+      <div className="flex justify-between items-start gap-3 px-4 py-3.5 sm:px-6 sm:py-5 border-b border-neutral-800 bg-neutral-950 text-white">
+        <div className="min-w-0">
           <div className="flex items-center gap-2 mb-1">
             <span className="text-[10px] font-black uppercase tracking-[0.2em] text-neutral-400">
               ITEM CONFIGURATOR
@@ -305,8 +305,8 @@ export default function POSVariantDialog({
               </span>
             )}
           </div>
-          <div className="flex items-center gap-2.5 flex-wrap">
-            <h2 className="text-xl font-black text-white tracking-tight leading-tight">
+          <div className="flex items-center gap-2 flex-wrap">
+            <h2 className="text-lg sm:text-xl font-black text-white tracking-tight leading-tight m-0 break-words">
               {product.name}
             </h2>
             {selectedVariant && formatVariantName(selectedVariant) && formatVariantName(selectedVariant) !== "Standard" && (
@@ -316,7 +316,7 @@ export default function POSVariantDialog({
             )}
           </div>
           <div className="flex items-center gap-2 mt-1">
-            <span className="text-base text-neutral-200 font-extrabold tracking-tight">
+            <span className="text-sm sm:text-base text-neutral-200 font-extrabold tracking-tight">
               Rs. {roundedPrice.toLocaleString()}
             </span>
             {discountPercent > 0 && (
@@ -327,15 +327,16 @@ export default function POSVariantDialog({
           </div>
         </div>
         <button
+          type="button"
           onClick={onClose}
-          className="flex items-center justify-center w-8 h-8 rounded-full text-neutral-400 hover:text-white hover:bg-neutral-800 transition-all cursor-pointer"
+          className="flex items-center justify-center w-8 h-8 rounded-full text-neutral-400 hover:text-white hover:bg-neutral-800 transition-all cursor-pointer shrink-0 border-none bg-transparent"
         >
           <IconX size={20} />
         </button>
       </div>
 
       {/* Content */}
-      <div className="p-6 max-h-[calc(86vh-140px)] min-h-[440px] overflow-y-auto">
+      <div className="p-3.5 sm:p-6 max-h-[76dvh] min-h-0 sm:min-h-[400px] overflow-y-auto">
         {loading ? (
           <div className="flex justify-center py-16">
             <Spin size="large" />
@@ -499,7 +500,7 @@ export default function POSVariantDialog({
                 <p className="text-[11px] font-black uppercase tracking-[0.15em] text-neutral-500 mb-2.5 font-mono">
                   Quantity
                 </p>
-                <div className="flex items-center gap-0">
+                <div className="flex flex-wrap items-center gap-y-2">
                   <button
                     onClick={() => setQuantity(Math.max(1, quantity - 1))}
                     className="w-10 h-10 border border-neutral-300 flex items-center justify-center text-neutral-700 hover:text-black hover:bg-neutral-100 rounded-l-xl transition-all active:scale-95 cursor-pointer"
@@ -522,7 +523,7 @@ export default function POSVariantDialog({
                     <IconPlus size={16} />
                   </button>
                   {hasSizes && (
-                    <span className="ml-4 text-xs text-neutral-500 font-bold uppercase tracking-wider">
+                    <span className="ml-3 text-xs text-neutral-500 font-bold uppercase tracking-wider">
                       Stock: <strong className="text-black">{getSelectedStock()}</strong>
                     </span>
                   )}
@@ -582,10 +583,10 @@ export default function POSVariantDialog({
       </div>
 
       {/* Footer */}
-      <div className="flex justify-end gap-3 px-6 py-4 border-t border-neutral-100 bg-neutral-50/50 rounded-b-3xl">
+      <div className="flex flex-col-reverse sm:flex-row justify-end gap-2 sm:gap-3 px-4 py-3 sm:px-6 sm:py-4 border-t border-neutral-100 bg-neutral-50/50">
         <Button
           onClick={onClose}
-          className="h-11 px-6 rounded-xl font-bold text-xs uppercase tracking-wider text-neutral-600 hover:bg-neutral-200/70 border-transparent cursor-pointer"
+          className="h-10 sm:h-11 px-6 rounded-xl font-bold text-xs uppercase tracking-wider text-neutral-600 hover:bg-neutral-200/70 border-transparent cursor-pointer w-full sm:w-auto"
         >
           {onAddToCart ? "CANCEL" : "DONE"}
         </Button>
@@ -594,8 +595,7 @@ export default function POSVariantDialog({
           onClick={handleAddToCart}
           disabled={!selectedVariant || (hasSizes && !selectedSize) || adding || loading}
           loading={adding}
-          className="h-11 px-8 rounded-xl font-black shadow-md text-xs uppercase tracking-widest text-white !bg-black hover:!bg-neutral-800 disabled:!bg-neutral-300 transition-all"
-          style={{ minWidth: 160 }}
+          className="h-10 sm:h-11 px-8 rounded-xl font-black shadow-md text-xs uppercase tracking-widest text-white !bg-black hover:!bg-neutral-800 disabled:!bg-neutral-300 transition-all w-full sm:w-auto"
         >
           {onAddToCart ? "ADD TO EXCHANGE" : "ADD TO CART"}
         </Button>
