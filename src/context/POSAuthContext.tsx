@@ -187,9 +187,9 @@ export const POSAuthProvider = ({
 
   if (isLoading) {
     return (
-      <div className="flex h-screen flex-col items-center justify-center bg-[#080908] text-white">
+      <div className="fixed inset-0 z-[9999] flex flex-col items-center justify-center bg-white/60 backdrop-blur-xl saturate-150 text-neutral-900">
         <Spin size="large" />
-        <p className="mt-4 text-[11px] font-bold uppercase tracking-widest text-neutral-400 font-mono">
+        <p className="mt-4 text-[11px] font-bold uppercase tracking-widest text-neutral-500 font-mono">
           Verifying POS Security Clearance...
         </p>
       </div>
