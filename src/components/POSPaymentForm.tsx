@@ -200,7 +200,7 @@ export default function POSPaymentForm() {
       return;
     }
 
-    const method = paymentMethods.find(
+    const method = availableMethods.find(
       (m) => m.name.toLowerCase() === selectedPaymentMethod,
     );
 

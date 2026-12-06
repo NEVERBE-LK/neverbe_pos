@@ -7,6 +7,7 @@ export interface OrderItem {
   variantName: string;
   size: string;
   quantity: number;
+  maxQuantity?: number;
   thumbnail: string;
   price: number;
   bPrice: number;
@@ -37,14 +38,24 @@ export interface Order {
   paymentMethod: string;
   paymentMethodId: string;
   total: number;
+  paidAmount?: number;
+  refundedAmount?: number;
+  netTotal?: number;
+  balanceDue?: number;
+  invoiceLocked?: boolean;
   status: string;
   shippingFee: number;
   transactionFeeCharge: number;
   fee: number;
   customer?: Customer;
+  deliveryInstructions?: string;
   discount: number;
   from: string;
   stockId?: string;
+  allowedActions?: string[];
+  returns?: any[];
+  creditNotes?: any[];
+  exchanges?: any[];
   deliveryAddress?: {
     address?: string;
     city?: string;

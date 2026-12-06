@@ -66,10 +66,12 @@ export default function POSOnlineOrdersDialog({
     try {
       // Solely fetch and display website orders
       const params: any = {
-        limit: 50,
+        size: 50,
         from: "Website",
       };
-      if (activeTab !== "ALL") {
+      if (activeTab === "Payment Pending") {
+        params.payment = "Pending";
+      } else if (activeTab !== "ALL") {
         params.status = activeTab;
       }
 
@@ -104,37 +106,52 @@ export default function POSOnlineOrdersDialog({
     }
   };
 
-  const handleProcessOrder = async (order: Order) => {
+  const handleConfirmOrder = async (order: Order) => {
     setProcessingId(order.orderId);
     try {
-      const payload: any = {
-        status: "Completed",
-        courier: courier || order.courier || "Domex",
-        trackingNumber: trackingNumber.trim() || order.trackingNumber || "",
+      await api.post(`/api/v1/erp/orders/${order.orderId}/confirm`, {
+        overrideHighRisk: false,
         sendNotification: true,
-      };
+      });
+      toast.success(`Order #${order.orderId} confirmed for Processing!`);
+      fetchOrders();
+      onOrderProcessed?.();
+    } catch (err: any) {
+      toast.error(err?.response?.data?.message || "Failed to confirm order");
+    } finally {
+      setProcessingId(null);
+    }
+  };
 
-      // Try ERP tracking update, then order update (Processing -> Completed)
-      try {
-        await api.patch(`/api/v1/erp/orders/${order.orderId}/tracking`, payload);
-      } catch {
-        await api.put(`/api/v1/erp/orders/${order.orderId}`, payload);
-      }
+  const handleProcessOrder = async (order: Order) => {
+    const tn = trackingNumber.trim() || order.trackingNumber || "";
+    if (!tn) {
+      toast.error("Waybill / Tracking Number is required to ship an order");
+      return;
+    }
+    setProcessingId(order.orderId);
+    try {
+      const selectedCourier = courier || order.courier || "Domex";
+      await api.post(`/api/v1/erp/orders/${order.orderId}/ship`, {
+        courier: selectedCourier,
+        trackingNumber: tn,
+        sendNotification: true,
+      });
 
-      toast.success(`Order #${order.orderId} processed to Completed!`);
+      toast.success(`Order #${order.orderId} dispatched & marked Shipped!`);
       if (selectedOrder?.orderId === order.orderId) {
         setSelectedOrder({
           ...selectedOrder,
-          status: "Completed",
-          courier: payload.courier,
-          trackingNumber: payload.trackingNumber,
+          status: "Shipped",
+          courier: selectedCourier,
+          trackingNumber: tn,
         });
       }
       fetchOrders();
       onOrderProcessed?.();
     } catch (err: any) {
       console.error("Process order error:", err);
-      toast.error(err.response?.data?.message || `Failed to process order`);
+      toast.error(err.response?.data?.message || `Failed to ship order`);
     } finally {
       setProcessingId(null);
     }
@@ -238,7 +255,7 @@ export default function POSOnlineOrdersDialog({
           {/* Status Tabs & Search */}
           <div className="p-4 border-b border-neutral-200/80 space-y-3">
             <div className="flex gap-1.5 overflow-x-auto pb-1 scrollbar-hide">
-              {["Processing", "Payment Pending", "Completed", "ALL"].map((tab) => (
+              {["Processing", "Pending", "Shipped", "Payment Pending", "Completed", "ALL"].map((tab) => (
                 <button
                   key={tab}
                   onClick={() => setActiveTab(tab)}
@@ -508,10 +525,10 @@ export default function POSOnlineOrdersDialog({
 
                       <div className="space-y-1.5">
                         <label className="text-[10px] font-black uppercase tracking-wider text-neutral-500 block">
-                          Courier Tracking Reference (Optional)
+                          Courier Tracking Reference <span className="text-red-500">*</span>
                         </label>
                         <Input
-                          placeholder="e.g. PRN-984321..."
+                          placeholder="e.g. DMX-984321..."
                           value={trackingNumber}
                           onChange={(e) => setTrackingNumber(e.target.value)}
                           className="rounded-xl h-11 font-mono font-bold text-xs"
@@ -520,15 +537,28 @@ export default function POSOnlineOrdersDialog({
                     </div>
 
                     <div className="flex flex-wrap gap-2.5 pt-1">
-                      <Button
-                        type="primary"
-                        loading={processingId === selectedOrder.orderId}
-                        onClick={() => handleProcessOrder(selectedOrder)}
-                        icon={<IconCheck size={18} />}
-                        className="flex-1 h-12 rounded-xl font-black text-xs uppercase tracking-widest text-white !bg-black hover:!bg-neutral-800 border-none shadow-md flex items-center justify-center gap-2"
-                      >
-                        CONFIRM & PROCESS ORDER
-                      </Button>
+                      {selectedOrder.status?.toLowerCase() === "pending" && (
+                        <Button
+                          type="primary"
+                          loading={processingId === selectedOrder.orderId}
+                          onClick={() => handleConfirmOrder(selectedOrder)}
+                          icon={<IconCheck size={18} />}
+                          className="flex-1 h-12 rounded-xl font-black text-xs uppercase tracking-widest text-white !bg-blue-600 hover:!bg-blue-700 border-none shadow-md flex items-center justify-center gap-2"
+                        >
+                          CONFIRM ORDER
+                        </Button>
+                      )}
+                      {selectedOrder.status?.toLowerCase() === "processing" && (
+                        <Button
+                          type="primary"
+                          loading={processingId === selectedOrder.orderId}
+                          onClick={() => handleProcessOrder(selectedOrder)}
+                          icon={<IconTruck size={18} />}
+                          className="flex-1 h-12 rounded-xl font-black text-xs uppercase tracking-widest text-white !bg-black hover:!bg-neutral-800 border-none shadow-md flex items-center justify-center gap-2"
+                        >
+                          DISPATCH &amp; MARK SHIPPED
+                        </Button>
+                      )}
                       <Button
                         onClick={() => handlePrintSlip(selectedOrder)}
                         icon={<IconPrinter size={18} />}

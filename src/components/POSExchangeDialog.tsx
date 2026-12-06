@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { Modal, Input, Button, Table, Alert, Spin, Tag } from "antd";
+import { Modal, Input, Button, Table, Alert, Spin, Tag, Segmented, Checkbox } from "antd";
 import {
   IconX,
   IconSearch,
@@ -8,10 +8,13 @@ import {
   IconMinus,
   IconCheck,
   IconAlertCircle,
+  IconPrinter,
 } from "@tabler/icons-react";
 import api from "@/lib/api";
 import { usePOS } from "../context/POSContext";
 import POSVariantDialog from "./POSVariantDialog";
+import POSExchangeReceiptPDF from "./POSExchangeReceiptPDF";
+import { pdf } from "@react-pdf/renderer";
 import toast from "react-hot-toast";
 
 /* ================= TYPES ================= */
@@ -26,6 +29,7 @@ interface ExchangeItem {
   price: number;
   discount: number;
   maxQuantity?: number;
+  condition?: "RESTOCKABLE" | "DAMAGED";
 }
 
 interface OrderData {
@@ -63,6 +67,10 @@ export default function POSExchangeDialog({
   const [success, setSuccess] = useState(false);
   const [paymentMethods, setPaymentMethods] = useState<any[]>([]);
   const [paymentMethod, setPaymentMethod] = useState("");
+  const [refundMethod, setRefundMethod] = useState<"STORE_CREDIT" | "CASH" | "BANK_TRANSFER">("STORE_CREDIT");
+  const [sendNotification, setSendNotification] = useState(true);
+  const [completedExchange, setCompletedExchange] = useState<any>(null);
+  const [completedCreditNote, setCompletedCreditNote] = useState<any>(null);
   const [notes, setNotes] = useState("");
 
   const [searchQuery, setSearchQuery] = useState("");
@@ -243,7 +251,8 @@ export default function POSExchangeDialog({
     );
 
     if (existing) {
-      if (existing.quantity < item.quantity) {
+      const limit = item.maxQuantity ?? item.quantity;
+      if (existing.quantity < limit) {
         existing.quantity += 1;
         if (item.discount) {
           existing.discount =
@@ -252,6 +261,8 @@ export default function POSExchangeDialog({
         setReturnedItems([...returnedItems]);
       }
     } else {
+      const limit = item.maxQuantity ?? item.quantity;
+      if (limit <= 0) return;
       setReturnedItems([
         ...returnedItems,
         {
@@ -263,7 +274,8 @@ export default function POSExchangeDialog({
           quantity: 1,
           price: item.price,
           discount: item.discount ? item.discount / item.quantity : 0,
-          maxQuantity: item.quantity,
+          maxQuantity: limit,
+          condition: "RESTOCKABLE",
         },
       ]);
     }
@@ -321,27 +333,46 @@ export default function POSExchangeDialog({
 
     setProcessing(true);
     try {
-      const formData = new FormData();
-      formData.append(
-        "data",
-        JSON.stringify({
-          originalOrderId: orderData?.orderId,
-          stockId: selectedStockId,
-          returnedItems,
-          replacementItems,
-          notes,
-          paymentMethod: priceDifference > 0 ? paymentMethod : "STORE_CREDIT",
-        }),
-      );
+      const payload = {
+        originalOrderId: orderData?.orderId,
+        stockId: selectedStockId,
+        returnedItems: returnedItems.map((r) => ({
+          ...r,
+          condition: r.condition || "RESTOCKABLE",
+        })),
+        replacementItems,
+        notes,
+        paymentMethod: priceDifference > 0 ? paymentMethod : undefined,
+        paymentReceived: priceDifference > 0 ? priceDifference : 0,
+        refundMethod: priceDifference < 0 ? refundMethod : undefined,
+        sendNotification,
+      };
 
-      const { data } = await api.post("/api/v1/pos/exchange", formData);
+      const { data } = await api.post("/api/v1/pos/exchange", payload);
 
-      if (data.success) setSuccess(true);
-      else setError(data.message || "Exchange failed");
+      if (data.success) {
+        setCompletedExchange(data.exchange || null);
+        setCompletedCreditNote(data.creditNote || null);
+        setSuccess(true);
+      } else {
+        setError(data.message || "Exchange failed");
+      }
     } catch (err: any) {
-      setError(err.message);
+      setError(err?.response?.data?.message || err.message);
     } finally {
       setProcessing(false);
+    }
+  };
+
+  const handlePrintExchangeReceipt = async () => {
+    if (!completedExchange) return;
+    try {
+      const blob = await pdf(
+        <POSExchangeReceiptPDF exchange={completedExchange} creditNote={completedCreditNote} />
+      ).toBlob();
+      window.open(URL.createObjectURL(blob), "_blank");
+    } catch {
+      toast.error("Failed to generate exchange receipt PDF");
     }
   };
 
@@ -355,6 +386,9 @@ export default function POSExchangeDialog({
     setSearchQuery("");
     setSearchResults([]);
     setSuccess(false);
+    setCompletedExchange(null);
+    setCompletedCreditNote(null);
+    setRefundMethod("STORE_CREDIT");
     setNotes("");
     onClose();
   };
@@ -393,7 +427,36 @@ export default function POSExchangeDialog({
             r.variantId === record.variantId &&
             r.size === record.size,
         );
-        return `${returned?.quantity || 0} / ${record.quantity}`;
+        const limit = record.maxQuantity ?? record.quantity;
+        return `${returned?.quantity || 0} / ${limit}`;
+      },
+    },
+    {
+      title: "Condition",
+      key: "condition",
+      render: (_: any, record: any) => {
+        const idx = returnedItems.findIndex(
+          (r) =>
+            r.itemId === record.itemId &&
+            r.variantId === record.variantId &&
+            r.size === record.size,
+        );
+        if (idx < 0) return <span className="text-[10px] text-gray-400">—</span>;
+        return (
+          <Segmented
+            size="small"
+            value={returnedItems[idx].condition || "RESTOCKABLE"}
+            options={[
+              { label: "Restock", value: "RESTOCKABLE" },
+              { label: "Damaged", value: "DAMAGED" },
+            ]}
+            onChange={(val) => {
+              const next = [...returnedItems];
+              next[idx] = { ...next[idx], condition: val as "RESTOCKABLE" | "DAMAGED" };
+              setReturnedItems(next);
+            }}
+          />
+        );
       },
     },
     {
@@ -406,6 +469,7 @@ export default function POSExchangeDialog({
             r.variantId === record.variantId &&
             r.size === record.size,
         );
+        const limit = record.maxQuantity ?? record.quantity;
         return (
           <div className="flex gap-1">
             <button
@@ -417,7 +481,7 @@ export default function POSExchangeDialog({
             </button>
             <button
               onClick={() => addToReturn(record)}
-              disabled={(returned?.quantity || 0) >= record.quantity}
+              disabled={(returned?.quantity || 0) >= limit}
               className="p-1 text-green-600 hover:text-green-800 disabled:text-gray-300"
             >
               <IconPlus size={16} />
@@ -515,16 +579,18 @@ export default function POSExchangeDialog({
             {priceDifference < 0 ? (
               <div className="mt-5 p-5 rounded-2xl border border-emerald-300 bg-emerald-50 inline-block shadow-sm">
                 <p className="font-black text-emerald-800 text-base">
-                  STORE CREDIT CREATED: Rs. {Math.abs(priceDifference).toLocaleString()}
+                  {refundMethod === "STORE_CREDIT" ? "STORE CREDIT ISSUED" : `REFUND ISSUED (${refundMethod})`}: Rs.{" "}
+                  {Math.abs(priceDifference).toLocaleString()}
                 </p>
                 <p className="text-xs text-emerald-600 font-mono mt-0.5">
-                  Order #{orderData?.orderId} • Store credit registered
+                  Order #{orderData?.orderId} • Exchange {completedExchange?.id}
+                  {completedCreditNote?.id ? ` • Credit Note ${completedCreditNote.id}` : ""}
                 </p>
               </div>
             ) : priceDifference > 0 ? (
               <div className="mt-5 p-5 rounded-2xl border border-amber-300 bg-amber-50 inline-block shadow-sm">
                 <p className="font-black text-amber-900 text-base">
-                  CUSTOMER OWES: Rs. {priceDifference.toLocaleString()} ({paymentMethod})
+                  CUSTOMER PAID: Rs. {priceDifference.toLocaleString()} ({paymentMethod})
                 </p>
               </div>
             ) : (
@@ -534,13 +600,24 @@ export default function POSExchangeDialog({
                 </p>
               </div>
             )}
-            <Button
-              type="primary"
-              onClick={handleClose}
-              className="mt-6 h-12 px-8 rounded-xl font-black text-xs uppercase tracking-widest text-white !bg-black hover:!bg-neutral-800 block mx-auto"
-            >
-              Close
-            </Button>
+            <div className="flex justify-center gap-3 mt-6">
+              {completedExchange && (
+                <Button
+                  icon={<IconPrinter size={16} />}
+                  onClick={handlePrintExchangeReceipt}
+                  className="h-12 px-6 rounded-xl font-black text-xs uppercase tracking-wider border-black text-black"
+                >
+                  Print Exchange Receipt
+                </Button>
+              )}
+              <Button
+                type="primary"
+                onClick={handleClose}
+                className="h-12 px-8 rounded-xl font-black text-xs uppercase tracking-widest text-white !bg-black hover:!bg-neutral-800"
+              >
+                Close
+              </Button>
+            </div>
           </div>
         ) : !orderData ? (
           <div>
@@ -742,6 +819,43 @@ export default function POSExchangeDialog({
                 </p>
               </div>
             </div>
+
+            {/* Refund/Credit Method Selection for Negative Price Difference */}
+            {isRefundRequired && (
+              <div className="p-4 border border-emerald-200 rounded-2xl bg-emerald-50/60">
+                <p className="text-[10px] font-black uppercase tracking-[0.15em] mb-2.5 text-emerald-800">
+                  Select Refund / Credit Settlement Method (Rs. {Math.abs(priceDifference).toLocaleString()})
+                </p>
+                <div className="flex gap-2 flex-wrap">
+                  {[
+                    { value: "STORE_CREDIT", label: "Store Credit" },
+                    { value: "CASH", label: "Cash Refund" },
+                    { value: "BANK_TRANSFER", label: "Bank Transfer" },
+                  ].map((opt) => (
+                    <button
+                      key={opt.value}
+                      type="button"
+                      onClick={() => setRefundMethod(opt.value as any)}
+                      className={`px-4 py-2 border-2 rounded-xl font-black text-xs uppercase tracking-wider transition-all ${
+                        refundMethod === opt.value
+                          ? "border-black bg-black text-white shadow-md"
+                          : "border-neutral-300 hover:border-black text-neutral-800 bg-white"
+                      }`}
+                    >
+                      {opt.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            <Checkbox
+              checked={sendNotification}
+              onChange={(e) => setSendNotification(e.target.checked)}
+              className="text-xs font-bold text-neutral-700"
+            >
+              Send Exchange & Credit Note SMS if customer phone is on file
+            </Checkbox>
 
             {/* Payment Method Selection for Outstanding Balance */}
             {priceDifference > 0 && (

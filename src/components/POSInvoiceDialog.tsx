@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { Modal, Input, Button, Table, Spin, Tag } from "antd";
+import { Modal, Input, Button, Table, Spin, Tag, Select, InputNumber, Segmented, Alert } from "antd";
 import {
   IconSearch,
   IconX,
@@ -7,6 +7,8 @@ import {
   IconPrinter,
   IconArrowLeft,
   IconSend,
+  IconRotate,
+  IconCircleX,
 } from "@tabler/icons-react";
 import toast from "react-hot-toast";
 import api from "@/lib/api";
@@ -34,7 +36,13 @@ export default function POSInvoiceDialog({
   const [eBillPhone, setEBillPhone] = useState("");
   const [eBillSending, setEBillSending] = useState(false);
   const [eBillSent, setEBillSent] = useState(false);
-  const [receiptMode, setReceiptMode] = useState<"choice" | "physical" | "ebill">("choice");
+  const [receiptMode, setReceiptMode] = useState<"choice" | "physical" | "ebill" | "return" | "void">("choice");
+  const [actionLoading, setActionLoading] = useState(false);
+  const [voidReason, setVoidReason] = useState("CASHIER_ERROR");
+  const [voidRefundMethod, setVoidRefundMethod] = useState("CASH");
+  const [returnReason, setReturnReason] = useState("WRONG_SIZE_FIT");
+  const [returnRefundMethod, setReturnRefundMethod] = useState("CASH");
+  const [returnItemsState, setReturnItemsState] = useState<Array<{ itemId: string; variantId: string; name: string; size: string; maxQty: number; qty: number; condition: "RESTOCKABLE" | "DAMAGED" }>>([]);
 
   useEffect(() => {
     return () => {
@@ -103,6 +111,17 @@ export default function POSInvoiceDialog({
       setEBillSent(false);
       setReceiptMode("choice");
       setInvoiceUrl(null);
+      setReturnItemsState(
+        (order.items || []).map((it: any) => ({
+          itemId: it.itemId,
+          variantId: it.variantId || "",
+          name: it.name,
+          size: it.size || "",
+          maxQty: it.quantity || 1,
+          qty: 0,
+          condition: "RESTOCKABLE" as const,
+        }))
+      );
     } catch (err) {
       console.error("Failed to select invoice", err);
     }
@@ -160,6 +179,87 @@ export default function POSInvoiceDialog({
     }
   };
 
+  const handleProcessReturn = async () => {
+    if (!selectedOrder) return;
+    const itemsToReturn = returnItemsState.filter((i) => i.qty > 0);
+    if (itemsToReturn.length === 0) {
+      toast.error("Select at least one item quantity to return");
+      return;
+    }
+    setActionLoading(true);
+    try {
+      const { data } = await api.post(`/api/v1/pos/orders/${selectedOrder.orderId}/return`, {
+        reason: returnReason,
+        refundMethod: returnRefundMethod,
+        stockId: selectedOrder.stockId,
+        items: itemsToReturn.map((i) => ({
+          itemId: i.itemId,
+          variantId: i.variantId,
+          size: i.size,
+          quantity: i.qty,
+          condition: i.condition,
+        })),
+      });
+      toast.success(
+        data?.creditNote?.id
+          ? `Return ${data.return?.id} & Credit Note ${data.creditNote.id} issued!`
+          : "POS Return processed!"
+      );
+      if (data?.order) setSelectedOrder(data.order);
+      setReceiptMode("choice");
+    } catch (err: any) {
+      toast.error(err?.response?.data?.message || "Failed to process POS return");
+    } finally {
+      setActionLoading(false);
+    }
+  };
+
+  const handleVoidOrder = async () => {
+    if (!selectedOrder) return;
+    setActionLoading(true);
+    try {
+      const { data } = await api.post(`/api/v1/pos/orders/${selectedOrder.orderId}/void`, {
+        reason: voidReason,
+        refundMethod: voidRefundMethod,
+        restock: true,
+        isVoid: true,
+      });
+      toast.success(
+        data?.creditNote?.id
+          ? `Order #${selectedOrder.orderId} voided & Credit Note ${data.creditNote.id} issued!`
+          : `Order #${selectedOrder.orderId} voided!`
+      );
+      if (data?.order) setSelectedOrder(data.order);
+      setReceiptMode("choice");
+    } catch (err: any) {
+      toast.error(err?.response?.data?.message || "Failed to void POS order");
+    } finally {
+      setActionLoading(false);
+    }
+  };
+
+  const statusTagColor = (status: string) => {
+    switch ((status || "").toLowerCase()) {
+      case "completed":
+        return "green";
+      case "delivered":
+        return "cyan";
+      case "shipped":
+        return "geekblue";
+      case "processing":
+        return "blue";
+      case "pending":
+        return "orange";
+      case "returned":
+        return "purple";
+      case "cancelled":
+      case "refused (rto)":
+        return "red";
+      default:
+        return "default";
+    }
+  };
+
   const columns = [
     {
       title: "Invoice ID",
@@ -191,7 +291,7 @@ export default function POSInvoiceDialog({
       dataIndex: "status",
       key: "status",
       render: (status: string) => (
-        <Tag color={status === "Completed" ? "green" : "orange"}>{status}</Tag>
+        <Tag color={statusTagColor(status)}>{status}</Tag>
       ),
     },
     {
@@ -324,37 +424,193 @@ export default function POSInvoiceDialog({
                 Invoice #{selectedOrder.orderId?.toUpperCase()}
               </h3>
               <p className="text-neutral-400 text-xs font-semibold uppercase tracking-wider">
-                Select dispatch format for customer receipt
+                Status: {selectedOrder.status} ({selectedOrder.paymentStatus}) • Net: Rs.{" "}
+                {(selectedOrder.netTotal ?? selectedOrder.total ?? 0).toLocaleString()}
               </p>
+              {((selectedOrder.creditNotes && selectedOrder.creditNotes.length > 0) ||
+                (selectedOrder.exchanges && selectedOrder.exchanges.length > 0)) && (
+                <div className="mt-2 flex flex-wrap justify-center gap-1.5">
+                  {(selectedOrder.exchanges || []).map((ex: any) => (
+                    <Tag key={ex.id} color="blue" className="font-mono text-[10px]">
+                      Exchange {ex.id}
+                    </Tag>
+                  ))}
+                  {(selectedOrder.creditNotes || []).map((cn: any) => (
+                    <Tag key={cn.id} color="purple" className="font-mono text-[10px]">
+                      Credit Note {cn.id}: Rs. {cn.amount?.toLocaleString()} ({cn.refundMethod})
+                    </Tag>
+                  ))}
+                </div>
+              )}
             </div>
 
             {receiptMode === "choice" && (
-              <div className="flex flex-col sm:flex-row gap-4 w-full justify-center px-4 py-8 max-w-2xl">
+              <div className="flex flex-wrap gap-4 w-full justify-center px-4 py-4 max-w-3xl">
                 <button
                   onClick={generatePhysicalBill}
-                  className="group flex flex-col items-center justify-center p-8 rounded-2xl border-2 border-neutral-200 bg-white hover:border-black hover:shadow-xl hover:shadow-black/5 hover:-translate-y-1 transition-all duration-300 w-full sm:w-64 gap-4"
+                  className="group flex flex-col items-center justify-center p-6 rounded-2xl border-2 border-neutral-200 bg-white hover:border-black hover:shadow-xl transition-all duration-300 w-full sm:w-52 gap-3"
                 >
-                  <div className="w-18 h-18 rounded-2xl bg-neutral-100 flex items-center justify-center text-neutral-900 group-hover:bg-black group-hover:text-white transition-all duration-300">
-                    <IconPrinter size={36} className="group-hover:scale-110 transition-transform duration-300" />
+                  <div className="w-14 h-14 rounded-xl bg-neutral-100 flex items-center justify-center text-neutral-900 group-hover:bg-black group-hover:text-white transition-all">
+                    <IconPrinter size={28} />
                   </div>
                   <div className="flex flex-col items-center">
-                    <span className="font-black text-sm text-neutral-900 tracking-tight uppercase">PRINT THERMAL</span>
-                    <span className="text-[10px] font-bold uppercase tracking-wider text-neutral-400 mt-1">Receipt Printer</span>
+                    <span className="font-black text-xs text-neutral-900 uppercase">PRINT THERMAL</span>
+                    <span className="text-[10px] font-bold uppercase text-neutral-400 mt-0.5">Receipt Printer</span>
                   </div>
                 </button>
-                
+
                 <button
                   onClick={() => setReceiptMode("ebill")}
-                  className="group flex flex-col items-center justify-center p-8 rounded-2xl border-2 border-neutral-200 bg-white hover:border-black hover:shadow-xl hover:shadow-black/5 hover:-translate-y-1 transition-all duration-300 w-full sm:w-64 gap-4"
+                  className="group flex flex-col items-center justify-center p-6 rounded-2xl border-2 border-neutral-200 bg-white hover:border-black hover:shadow-xl transition-all duration-300 w-full sm:w-52 gap-3"
                 >
-                  <div className="w-18 h-18 rounded-2xl bg-neutral-100 flex items-center justify-center text-neutral-900 group-hover:bg-black group-hover:text-white transition-all duration-300">
-                    <IconSend size={36} className="group-hover:scale-110 transition-transform duration-300" />
+                  <div className="w-14 h-14 rounded-xl bg-neutral-100 flex items-center justify-center text-neutral-900 group-hover:bg-black group-hover:text-white transition-all">
+                    <IconSend size={28} />
                   </div>
                   <div className="flex flex-col items-center">
-                    <span className="font-black text-sm text-neutral-900 tracking-tight uppercase">SEND eBILL SMS</span>
-                    <span className="text-[10px] font-bold uppercase tracking-wider text-neutral-400 mt-1">Instant Digital Receipt</span>
+                    <span className="font-black text-xs text-neutral-900 uppercase">SEND eBILL SMS</span>
+                    <span className="text-[10px] font-bold uppercase text-neutral-400 mt-0.5">Digital Receipt</span>
                   </div>
                 </button>
+
+                {selectedOrder.allowedActions?.includes("return") && (
+                  <button
+                    onClick={() => setReceiptMode("return")}
+                    className="group flex flex-col items-center justify-center p-6 rounded-2xl border-2 border-amber-200 bg-amber-50/40 hover:border-amber-600 hover:shadow-xl transition-all duration-300 w-full sm:w-52 gap-3"
+                  >
+                    <div className="w-14 h-14 rounded-xl bg-amber-100 flex items-center justify-center text-amber-700 group-hover:bg-amber-600 group-hover:text-white transition-all">
+                      <IconRotate size={28} />
+                    </div>
+                    <div className="flex flex-col items-center">
+                      <span className="font-black text-xs text-amber-900 uppercase">RETURN / CREDIT</span>
+                      <span className="text-[10px] font-bold uppercase text-amber-600 mt-0.5">Issue Credit Note</span>
+                    </div>
+                  </button>
+                )}
+
+                {selectedOrder.allowedActions?.includes("void") && (
+                  <button
+                    onClick={() => setReceiptMode("void")}
+                    className="group flex flex-col items-center justify-center p-6 rounded-2xl border-2 border-rose-200 bg-rose-50/40 hover:border-rose-600 hover:shadow-xl transition-all duration-300 w-full sm:w-52 gap-3"
+                  >
+                    <div className="w-14 h-14 rounded-xl bg-rose-100 flex items-center justify-center text-rose-700 group-hover:bg-rose-600 group-hover:text-white transition-all">
+                      <IconCircleX size={28} />
+                    </div>
+                    <div className="flex flex-col items-center">
+                      <span className="font-black text-xs text-rose-900 uppercase">SAME-DAY VOID</span>
+                      <span className="text-[10px] font-bold uppercase text-rose-600 mt-0.5">Manager Void</span>
+                    </div>
+                  </button>
+                )}
+              </div>
+            )}
+
+            {receiptMode === "return" && (
+              <div className="w-full max-w-2xl border border-neutral-200 rounded-2xl p-5 space-y-4">
+                <h4 className="font-black text-sm uppercase">Process POS Return & Credit Note</h4>
+                <div className="divide-y divide-neutral-100 border border-neutral-200 rounded-xl">
+                  {returnItemsState.map((it, idx) => (
+                    <div key={`${it.itemId}-${it.size}-${idx}`} className="p-3 flex items-center justify-between gap-2 text-xs">
+                      <div>
+                        <div className="font-bold">{it.name}</div>
+                        <div className="text-neutral-500">Size: {it.size} • Max: {it.maxQty}</div>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <InputNumber
+                          min={0}
+                          max={it.maxQty}
+                          value={it.qty}
+                          onChange={(val) => {
+                            const next = [...returnItemsState];
+                            next[idx] = { ...next[idx], qty: Number(val || 0) };
+                            setReturnItemsState(next);
+                          }}
+                          className="w-16"
+                        />
+                        <Segmented
+                          size="small"
+                          value={it.condition}
+                          options={[
+                            { label: "Restock", value: "RESTOCKABLE" },
+                            { label: "Damaged", value: "DAMAGED" },
+                          ]}
+                          onChange={(val) => {
+                            const next = [...returnItemsState];
+                            next[idx] = { ...next[idx], condition: val as "RESTOCKABLE" | "DAMAGED" };
+                            setReturnItemsState(next);
+                          }}
+                        />
+                      </div>
+                    </div>
+                  ))}
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <Select
+                    value={returnReason}
+                    onChange={setReturnReason}
+                    options={[
+                      { value: "WRONG_SIZE_FIT", label: "Wrong Size / Fit" },
+                      { value: "DEFECTIVE", label: "Defective / Damaged" },
+                      { value: "CUSTOMER_CHANGED_MIND", label: "Customer Changed Mind" },
+                    ]}
+                  />
+                  <Select
+                    value={returnRefundMethod}
+                    onChange={setReturnRefundMethod}
+                    options={[
+                      { value: "CASH", label: "Cash Refund" },
+                      { value: "STORE_CREDIT", label: "Store Credit" },
+                      { value: "BANK_TRANSFER", label: "Bank Transfer" },
+                    ]}
+                  />
+                </div>
+                <Button
+                  type="primary"
+                  loading={actionLoading}
+                  onClick={handleProcessReturn}
+                  className="w-full h-11 rounded-xl font-black text-xs uppercase !bg-amber-600 text-white border-none"
+                >
+                  Confirm Return & Issue Credit Note
+                </Button>
+              </div>
+            )}
+
+            {receiptMode === "void" && (
+              <div className="w-full max-w-lg border border-rose-200 bg-rose-50/30 rounded-2xl p-5 space-y-4">
+                <Alert
+                  type="error"
+                  showIcon
+                  message="Same-Day Manager Void"
+                  description="Voiding restores all items to inventory and issues a Credit Note. Only permitted on the same business day (Manager/Admin role required)."
+                />
+                <Select
+                  value={voidReason}
+                  onChange={setVoidReason}
+                  className="w-full"
+                  options={[
+                    { value: "CASHIER_ERROR", label: "Cashier Entry Mistake" },
+                    { value: "CUSTOMER_REQUEST", label: "Customer Cancelled Immediately" },
+                    { value: "PAYMENT_ISSUE", label: "Payment Terminal Issue" },
+                  ]}
+                />
+                <Select
+                  value={voidRefundMethod}
+                  onChange={setVoidRefundMethod}
+                  className="w-full"
+                  options={[
+                    { value: "CASH", label: "Cash Refund" },
+                    { value: "BANK_TRANSFER", label: "Bank Transfer" },
+                    { value: "CARD_IPG", label: "Card Reversal" },
+                  ]}
+                />
+                <Button
+                  danger
+                  type="primary"
+                  loading={actionLoading}
+                  onClick={handleVoidOrder}
+                  className="w-full h-11 rounded-xl font-black text-xs uppercase"
+                >
+                  Confirm Same-Day Void
+                </Button>
               </div>
             )}
 
