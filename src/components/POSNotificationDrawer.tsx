@@ -76,7 +76,7 @@ export default function POSNotificationDrawer({
           {/* Row 1: Title + Custom Close Button */}
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2.5 min-w-0">
-              <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-black text-white flex items-center justify-center font-black shadow-xs shrink-0">
+              <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-[#183d2b] text-white flex items-center justify-center font-bold shadow-xs shrink-0">
                 <IconBell size={17} />
               </div>
               <div className="flex flex-col min-w-0">
@@ -147,10 +147,10 @@ export default function POSNotificationDrawer({
                 key={t.key}
                 type="button"
                 onClick={() => setFilter(t.key)}
-                className={`text-[10px] font-black uppercase tracking-wider h-8 rounded-lg transition-all font-mono cursor-pointer truncate border-none ${
+                className={`text-[10px] font-bold uppercase tracking-wider h-8 rounded-lg transition-colors font-mono cursor-pointer truncate border-none ${
                   filter === t.key
-                    ? "bg-black text-white shadow-xs"
-                    : "bg-transparent text-neutral-500 hover:text-black"
+                    ? "bg-[#183d2b] text-white shadow-xs"
+                    : "bg-transparent text-neutral-500 hover:text-[#111210]"
                 }`}
               >
                 {t.label}
@@ -198,7 +198,7 @@ export default function POSNotificationDrawer({
                 }`}
               >
                 {!item.read && (
-                  <div className="absolute top-0 left-0 w-1.5 h-full bg-black" />
+                  <div className="absolute top-0 left-0 w-1.5 h-full bg-[#183d2b]" />
                 )}
 
                 <div className="flex flex-col gap-2 min-w-0">
@@ -272,7 +272,7 @@ export default function POSNotificationDrawer({
                     <button
                       type="button"
                       onClick={() => handleProcessOrder(item)}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-black hover:bg-neutral-800 text-white font-extrabold text-[10px] uppercase tracking-wider rounded-xl transition-all shadow-xs cursor-pointer font-mono border-none"
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#183d2b] hover:bg-[#112c1f] text-white font-bold text-[10px] uppercase tracking-wider rounded-[10px] transition-colors shadow-xs cursor-pointer font-mono border-none"
                     >
                       <IconTruck size={13} />
                       Process Order

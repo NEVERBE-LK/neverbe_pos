@@ -258,10 +258,10 @@ export default function POSOnlineOrdersDialog({
                     key={tab}
                     type="button"
                     onClick={() => setActiveTab(tab)}
-                    className={`px-2.5 py-1.5 rounded-xl font-black text-[10px] uppercase tracking-wider transition-all whitespace-nowrap cursor-pointer border-none ${
+                    className={`px-2.5 py-1.5 rounded-[10px] font-bold text-[10px] uppercase tracking-wider transition-colors whitespace-nowrap cursor-pointer border-none ${
                       activeTab === tab
-                        ? "bg-black text-white shadow-sm"
-                        : "bg-neutral-100 text-neutral-600 hover:bg-neutral-200 hover:text-black"
+                        ? "bg-[#183d2b] text-white shadow-xs"
+                        : "bg-[#f4f3ef] text-[#525049] hover:bg-[#eae7df] hover:text-[#111210]"
                     }`}
                   >
                     {tab}
@@ -275,7 +275,7 @@ export default function POSOnlineOrdersDialog({
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               prefix={<IconSearch size={15} className="text-neutral-400 mr-1" />}
-              className="rounded-xl h-10 font-medium text-xs bg-neutral-50 border-neutral-200 focus:bg-white focus:border-black"
+              className="rounded-[10px] h-10 font-medium text-xs bg-[#f7f6f2] border-[#e3dfd5] focus:bg-white focus:border-[#183d2b]"
               allowClear
             />
           </div>
@@ -309,7 +309,7 @@ export default function POSOnlineOrdersDialog({
                     key={order.orderId}
                     onClick={() => setSelectedOrder(order)}
                     className={`p-3 sm:p-4 cursor-pointer transition-all duration-150 flex flex-col gap-2 hover:bg-neutral-50 ${
-                      isSelected ? "bg-neutral-100/80 border-l-4 border-l-black" : ""
+                      isSelected ? "bg-[#183d2b]/5 border-l-4 border-l-[#183d2b]" : ""
                     }`}
                   >
                     <div className="flex flex-wrap items-center justify-between gap-1.5">
@@ -602,7 +602,7 @@ export default function POSOnlineOrdersDialog({
                             loading={processingId === selectedOrder.orderId}
                             onClick={() => handleProcessOrder(selectedOrder)}
                             icon={<IconTruck size={18} />}
-                            className="w-full sm:flex-1 h-11 sm:h-12 rounded-xl font-black text-xs uppercase tracking-widest text-white !bg-black hover:!bg-neutral-800 border-none shadow-md flex items-center justify-center gap-2"
+                            className="w-full sm:flex-1 h-11 sm:h-12 rounded-[10px] font-bold text-xs uppercase tracking-wider text-white !bg-[#183d2b] hover:!bg-[#112c1f] border-none shadow-sm flex items-center justify-center gap-2"
                           >
                             DISPATCH &amp; MARK SHIPPED
                           </Button>

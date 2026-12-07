@@ -131,10 +131,10 @@ export default function POSSettingsDialog({
           <div className="p-3.5 sm:p-6 space-y-2.5 sm:space-y-3">
             <div
               onClick={handleChangeStock}
-              className="flex items-center justify-between gap-3 p-3 sm:p-4 rounded-2xl border border-neutral-200 bg-white hover:border-black hover:shadow-xs transition-all cursor-pointer group"
+              className="flex items-center justify-between gap-3 p-3 sm:p-4 rounded-2xl border border-[#e3dfd5] bg-white hover:border-[#183d2b] hover:shadow-xs transition-colors cursor-pointer group"
             >
               <div className="flex items-center gap-3 min-w-0">
-                <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-neutral-100 flex items-center justify-center text-neutral-700 group-hover:bg-black group-hover:text-white transition-all shrink-0">
+                <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-[#f4f3ef] flex items-center justify-center text-[#111210] group-hover:bg-[#183d2b] group-hover:text-white transition-colors shrink-0">
                   <IconBuilding size={18} />
                 </div>
                 <div className="min-w-0">
@@ -151,10 +151,10 @@ export default function POSSettingsDialog({
 
             <div
               onClick={handleRefreshData}
-              className="flex items-center justify-between gap-3 p-3 sm:p-4 rounded-2xl border border-neutral-200 bg-white hover:border-black hover:shadow-xs transition-all cursor-pointer group"
+              className="flex items-center justify-between gap-3 p-3 sm:p-4 rounded-2xl border border-[#e3dfd5] bg-white hover:border-[#183d2b] hover:shadow-xs transition-colors cursor-pointer group"
             >
               <div className="flex items-center gap-3 min-w-0">
-                <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-neutral-100 flex items-center justify-center text-neutral-700 group-hover:bg-black group-hover:text-white transition-all shrink-0">
+                <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-[#f4f3ef] flex items-center justify-center text-[#111210] group-hover:bg-[#183d2b] group-hover:text-white transition-colors shrink-0">
                   <IconRefresh size={18} />
                 </div>
                 <div className="min-w-0">

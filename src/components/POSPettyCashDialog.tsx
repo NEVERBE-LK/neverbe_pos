@@ -293,7 +293,7 @@ export default function POSPettyCashDialog({ open, onClose }: POSPettyCashDialog
                   >
                     <Button
                       icon={<IconFileUpload size={18} />}
-                      className="w-full h-10 rounded-xl border-dashed border-neutral-300 hover:border-black hover:text-black transition-all"
+                      className="w-full h-10 rounded-[10px] border-dashed border-[#e3dfd5] hover:border-[#183d2b] hover:text-[#183d2b] transition-colors"
                     >
                       Select Receipt / File
                     </Button>
@@ -305,7 +305,7 @@ export default function POSPettyCashDialog({ open, onClose }: POSPettyCashDialog
                     type="primary"
                     htmlType="submit"
                     loading={loading}
-                    className="w-full h-11 !bg-black hover:!bg-neutral-800 border-none rounded-xl font-black text-xs uppercase tracking-widest text-white flex items-center justify-center gap-2 shadow-md shadow-black/10 transition-all"
+                    className="w-full h-11 !bg-[#183d2b] hover:!bg-[#112c1f] border-none rounded-[10px] font-bold text-xs uppercase tracking-wider text-white flex items-center justify-center gap-2 shadow-sm transition-colors"
                     icon={<IconPlus size={18} />}
                   >
                     Save Transaction

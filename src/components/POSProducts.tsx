@@ -288,10 +288,10 @@ export default function POSProducts() {
                 key={cat}
                 type="button"
                 onClick={() => setSelectedCategory(cat)}
-                className={`px-3.5 py-1.5 rounded-xl font-black text-[10px] uppercase tracking-wider transition-all duration-200 cursor-pointer whitespace-nowrap select-none ${
+                className={`px-3.5 py-1.5 rounded-[10px] font-bold text-[10px] uppercase tracking-wider transition-all duration-200 cursor-pointer whitespace-nowrap select-none ${
                   selectedCategory === cat
-                    ? "bg-black text-white shadow-xs scale-[1.02]"
-                    : "bg-white text-neutral-600 hover:text-black hover:bg-neutral-100 border border-neutral-200/80"
+                    ? "bg-[#183d2b] text-white shadow-xs"
+                    : "bg-white text-[#525049] hover:text-[#111210] hover:bg-[#eae7df] border border-[#e3dfd5]"
                 }`}
               >
                 {cat}
@@ -318,7 +318,7 @@ export default function POSProducts() {
               <div
                 key={item.key}
                 onClick={() => handleCardClick(item)}
-                className="cursor-pointer transition-all duration-200 bg-white rounded-2xl border border-neutral-200/80 shadow-xs hover:shadow-xl hover:border-black hover:-translate-y-1 flex flex-col overflow-hidden group select-none"
+                className="cursor-pointer transition-all duration-200 bg-white rounded-2xl border border-[#e3dfd5] shadow-xs hover:shadow-lg hover:border-[#183d2b] hover:-translate-y-0.5 flex flex-col overflow-hidden group select-none"
               >
                 {/* Variant Thumbnail Section */}
                 <div className="relative pt-[100%] bg-neutral-100/60 overflow-hidden">
@@ -346,9 +346,9 @@ export default function POSProducts() {
                     </div>
                   )}
 
-                  {/* Athletic Quick Select Hover Action */}
-                  <div className="absolute inset-0 bg-black/20 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center pointer-events-none">
-                    <span className="w-9 h-9 rounded-full bg-black text-white flex items-center justify-center shadow-lg transform scale-90 group-hover:scale-100 transition-transform">
+                  {/* Studio Quick Select Hover Action */}
+                  <div className="absolute inset-0 bg-[#183d2b]/15 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center pointer-events-none">
+                    <span className="w-9 h-9 rounded-[10px] bg-[#183d2b] text-white flex items-center justify-center shadow-lg transform scale-90 group-hover:scale-100 transition-transform">
                       <IconPlus size={18} />
                     </span>
                   </div>
@@ -392,7 +392,7 @@ export default function POSProducts() {
                             e.stopPropagation();
                             handleDirectAddSize(item, size);
                           }}
-                          className="px-2 py-0.5 rounded-md bg-neutral-100 hover:bg-black hover:text-white text-neutral-800 text-[10px] font-black border border-neutral-200/80 transition-all cursor-pointer active:scale-95 shadow-2xs"
+                          className="px-2 py-0.5 rounded-md bg-[#f4f3ef] hover:bg-[#183d2b] hover:text-white text-[#111210] text-[10px] font-bold border border-[#e3dfd5] transition-colors cursor-pointer active:scale-95"
                           title={`Add size ${size} to cart`}
                         >
                           {size}

@@ -15,7 +15,7 @@ export default function POSContent() {
   const grandTotal = items.reduce((acc, item) => acc + item.price * item.quantity - (item.discount || 0), 0);
 
   return (
-    <div className="flex flex-col min-h-screen lg:h-screen w-full bg-[#f6f7f6] overflow-auto lg:overflow-hidden select-none font-sans">
+    <div className="flex flex-col min-h-screen lg:h-screen w-full bg-[#f4f3ef] overflow-auto lg:overflow-hidden select-none font-sans">
       {/* Main Grid Layout */}
       <div className="flex-1 flex flex-col lg:flex-row gap-3 sm:gap-3.5 p-2 sm:p-4 lg:p-5 lg:min-h-0 lg:overflow-hidden relative">
         {/* Left Panel - Hero, Search & Catalog Grid */}
@@ -69,15 +69,15 @@ export default function POSContent() {
         </div>
       )}
 
-      {/* Sportswear Minimal Sub-Footer */}
-      <footer className="bg-white border-t border-neutral-200/80 py-2.5 px-5 flex flex-col sm:flex-row justify-between items-center gap-2 text-[10px] font-black text-neutral-400 tracking-widest uppercase z-10 shrink-0">
+      {/* Counter Sub-Footer */}
+      <footer className="bg-[#f7f6f2] border-t border-[#e3dfd5] py-2.5 px-5 flex flex-col sm:flex-row justify-between items-center gap-2 text-[10px] font-bold text-[#757268] tracking-widest uppercase z-10 shrink-0 font-mono">
         <span className="flex items-center gap-2">
           <span>&copy; {new Date().getFullYear()} neverbe. POS</span>
-          <span className="text-neutral-300">·</span>
-          <span className="text-neutral-900 font-black">{storeName}</span>
+          <span className="text-[#d4d0c5]">&middot;</span>
+          <span className="text-[#183d2b] font-bold">{storeName}</span>
         </span>
-        <span className="text-neutral-500 font-bold">
-          Secured Point of Sale Terminal
+        <span className="text-[#525049] font-semibold">
+          Colombo Retail Counter Terminal
         </span>
       </footer>
     </div>

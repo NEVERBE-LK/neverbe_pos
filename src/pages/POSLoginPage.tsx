@@ -48,10 +48,15 @@ export default function POSLoginPage() {
   };
 
   return (
-    <div className="min-h-screen w-full bg-[#f6f7f6] flex flex-col items-center justify-center p-4 sm:p-6 font-sans text-neutral-900 select-none">
-      <div className="w-full max-w-[380px] bg-white rounded-2xl border border-neutral-200/90 shadow-sm p-6 sm:p-8">
+    <div className="min-h-screen w-full bg-[#f4f3ef] flex flex-col items-center justify-center p-4 sm:p-6 font-sans text-[#111210] select-none">
+      <div className="w-full max-w-[380px] bg-white rounded-2xl border border-[#e3dfd5] shadow-sm p-6 sm:p-8">
         <div className="mb-6">
-          <BrandLogo variant="short" className="h-6 w-auto text-black mb-5" />
+          <div className="flex items-center gap-2.5 mb-5">
+            <BrandLogo variant="short" className="h-6 w-auto text-black" />
+            <span className="px-1.5 py-0.5 rounded text-[9px] font-bold uppercase tracking-widest bg-[#183d2b] text-white font-mono">
+              POS · STUDIO
+            </span>
+          </div>
           <h1 className="text-xl font-bold tracking-tight text-neutral-950 m-0">
             POS Sign In
           </h1>
@@ -73,7 +78,7 @@ export default function POSLoginPage() {
               placeholder="cashier@neverbe.lk"
               autoComplete="email"
               required
-              className="w-full h-11 px-3.5 rounded-xl border border-neutral-300 bg-white text-neutral-900 text-sm placeholder:text-neutral-400 focus:outline-none focus:border-black focus:ring-1 focus:ring-black transition-all"
+              className="w-full h-11 px-3.5 rounded-[10px] border border-[#e3dfd5] bg-white text-[#111210] text-sm placeholder:text-[#757268] focus:outline-none focus:border-[#183d2b] focus:ring-1 focus:ring-[#183d2b] transition-all"
             />
           </div>
 
@@ -89,7 +94,7 @@ export default function POSLoginPage() {
                 placeholder="••••••••"
                 autoComplete="current-password"
                 required
-                className="w-full h-11 pl-3.5 pr-11 rounded-xl border border-neutral-300 bg-white text-neutral-900 text-sm placeholder:text-neutral-400 focus:outline-none focus:border-black focus:ring-1 focus:ring-black transition-all"
+                className="w-full h-11 pl-3.5 pr-11 rounded-[10px] border border-[#e3dfd5] bg-white text-[#111210] text-sm placeholder:text-[#757268] focus:outline-none focus:border-[#183d2b] focus:ring-1 focus:ring-[#183d2b] transition-all"
               />
               <button
                 type="button"
@@ -105,7 +110,7 @@ export default function POSLoginPage() {
           <button
             type="submit"
             disabled={submitting}
-            className="w-full h-11 rounded-xl bg-black hover:bg-neutral-800 text-white text-sm font-semibold flex items-center justify-center gap-2 transition-colors cursor-pointer disabled:opacity-50 border-none mt-2"
+            className="w-full h-11 rounded-[10px] bg-[#183d2b] hover:bg-[#112c1f] text-white text-sm font-semibold flex items-center justify-center gap-2 transition-colors cursor-pointer disabled:opacity-50 border-none mt-2"
           >
             {submitting ? (
               <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />

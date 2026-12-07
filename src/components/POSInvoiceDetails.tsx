@@ -209,16 +209,16 @@ export default function POSInvoiceDetails() {
           </span>
         </div>
 
-        {/* High-Impact Athletic Checkout Button */}
+        {/* Botanical Pine Checkout CTA */}
         <Button
           size="large"
           block
           disabled={items.length === 0}
           onClick={handleCheckout}
-          className={`h-12 text-xs lg:text-sm font-black uppercase tracking-[0.16em] rounded-xl transition-all duration-200 ${
+          className={`h-12 text-xs lg:text-sm font-bold uppercase tracking-[0.14em] rounded-xl transition-all duration-200 ${
             items.length > 0
-              ? "!bg-black hover:!bg-neutral-800 active:!scale-99 !text-white !border-none shadow-md hover:shadow-xl cursor-pointer"
-              : "!bg-neutral-200 !text-neutral-400 !border-none cursor-not-allowed"
+              ? "!bg-[#183d2b] hover:!bg-[#112c1f] active:!scale-99 !text-white !border-none shadow-md hover:shadow-lg cursor-pointer"
+              : "!bg-[#eae7df] !text-[#9c988c] !border-none cursor-not-allowed"
           }`}
         >
           Proceed to Payment

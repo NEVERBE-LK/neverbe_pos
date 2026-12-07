@@ -197,7 +197,7 @@ export default function POSCredentialVerifyAndRequestAuthorizeForm({
             type="primary"
             loading={loading}
             onClick={handleVerify}
-            className="h-10 sm:h-11 px-8 rounded-xl font-black text-xs uppercase tracking-widest text-white !bg-black hover:!bg-neutral-800 border-none shadow-md w-full sm:w-auto"
+            className="h-10 sm:h-11 px-8 rounded-[10px] font-bold text-xs uppercase tracking-wider text-white !bg-[#183d2b] hover:!bg-[#112c1f] border-none shadow-sm w-full sm:w-auto"
           >
             Authorize
           </Button>

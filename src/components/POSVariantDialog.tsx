@@ -424,10 +424,10 @@ export default function POSVariantDialog({
                             setSelectedVariant(variant);
                             setSelectedSize("");
                           }}
-                          className={`flex items-center gap-2.5 p-2 border-2 rounded-xl cursor-pointer transition-all ${
+                          className={`flex items-center gap-2.5 p-2 border-2 rounded-xl cursor-pointer transition-colors ${
                             isSelected
-                              ? "border-black bg-neutral-950 text-white shadow-xs"
-                              : "border-neutral-200 hover:border-black bg-white text-neutral-800"
+                              ? "border-[#183d2b] bg-[#183d2b] text-white shadow-xs"
+                              : "border-[#e3dfd5] hover:border-[#183d2b] bg-white text-[#111210]"
                           }`}
                         >
                           <img
@@ -476,12 +476,12 @@ export default function POSVariantDialog({
                         <button
                           key={sizeObj.size}
                           onClick={() => setSelectedSize(sizeObj.size)}
-                          className={`px-3.5 py-2 border-2 font-black text-xs uppercase tracking-wider rounded-xl transition-all cursor-pointer ${
+                          className={`px-3.5 py-2 border-2 font-bold text-xs uppercase tracking-wider rounded-[10px] transition-colors cursor-pointer ${
                             isSelected
-                              ? "border-black bg-black text-white shadow-xs scale-[1.02]"
+                              ? "border-[#183d2b] bg-[#183d2b] text-white shadow-xs"
                               : isOutOfStock
-                                ? "border-neutral-200 text-neutral-400 hover:border-neutral-400 bg-neutral-50"
-                                : "border-neutral-200 text-neutral-800 hover:border-black bg-white"
+                                ? "border-[#e3dfd5] text-neutral-400 hover:border-neutral-400 bg-neutral-50"
+                                : "border-[#e3dfd5] text-[#111210] hover:border-[#183d2b] bg-white"
                           }`}
                         >
                           {sizeObj.size}{" "}
@@ -595,7 +595,7 @@ export default function POSVariantDialog({
           onClick={handleAddToCart}
           disabled={!selectedVariant || (hasSizes && !selectedSize) || adding || loading}
           loading={adding}
-          className="h-10 sm:h-11 px-8 rounded-xl font-black shadow-md text-xs uppercase tracking-widest text-white !bg-black hover:!bg-neutral-800 disabled:!bg-neutral-300 transition-all w-full sm:w-auto"
+          className="h-10 sm:h-11 px-8 rounded-[10px] font-bold shadow-sm text-xs uppercase tracking-wider text-white !bg-[#183d2b] hover:!bg-[#112c1f] disabled:!bg-neutral-300 transition-colors w-full sm:w-auto"
         >
           {onAddToCart ? "ADD TO EXCHANGE" : "ADD TO CART"}
         </Button>
