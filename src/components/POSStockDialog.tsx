@@ -76,16 +76,16 @@ export default function POSStockDialog() {
         className="pos-modal"
       >
         {/* Header */}
-        <div className="border-b border-neutral-800 bg-neutral-950 text-white px-4 py-4 sm:px-6 sm:py-5">
+        <div className="border-b border-[#252925] bg-ink text-[#f7f6f2] px-4 py-4 sm:px-6 sm:py-5">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div className="min-w-0">
-              <span className="text-[10px] font-black uppercase tracking-[0.2em] text-neutral-400 block mb-1 font-mono">
+              <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#b5b2a8] block mb-1 font-mono">
                 LOCATION CHECKPOINT
               </span>
-              <h2 className="text-lg sm:text-xl font-black text-white tracking-tight leading-tight m-0">
+              <h2 className="text-lg sm:text-xl font-bold text-[#f7f6f2] tracking-tight leading-tight m-0 font-display">
                 Select Stock Location
               </h2>
-              <p className="text-xs text-neutral-400 mt-1 font-medium m-0">
+              <p className="text-xs text-[#b5b2a8] mt-1 font-medium m-0">
                 Choose the store or warehouse terminal to load inventory from.
               </p>
             </div>
@@ -93,7 +93,7 @@ export default function POSStockDialog() {
               type="button"
               onClick={handleLogout}
               disabled={loggingOut}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-neutral-800/90 hover:bg-red-600 text-neutral-300 hover:text-white transition-all duration-200 text-[10px] font-black uppercase tracking-wider font-mono cursor-pointer shrink-0 border border-neutral-700/60 hover:border-red-600 shadow-sm"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[10px] bg-ink-surface hover:bg-red-600 text-[#f7f6f2] hover:text-white transition-colors duration-200 text-[10px] font-bold uppercase tracking-wider font-mono cursor-pointer shrink-0 border border-[#2c312c] hover:border-red-600"
               title="Sign out of current account"
             >
               <IconLogout size={14} />
@@ -103,30 +103,30 @@ export default function POSStockDialog() {
         </div>
 
         {/* Content */}
-        <div className="p-4 sm:p-6 max-h-[70dvh] overflow-y-auto">
+        <div className="p-4 sm:p-6 max-h-[70dvh] overflow-y-auto bg-card">
           {isStocksLoading ? (
             <div className="flex flex-col justify-center items-center py-16">
               <Spin size="large" />
-              <p className="mt-3 text-[11px] font-bold uppercase tracking-wider text-neutral-400 font-mono">
+              <p className="mt-3 text-[11px] font-bold uppercase tracking-wider text-text-muted font-mono">
                 Loading Locations...
               </p>
             </div>
           ) : stocks.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-10 px-2 text-center">
-              <div className="w-12 h-12 rounded-2xl bg-red-500/10 text-red-500 flex items-center justify-center mb-3">
+              <div className="w-12 h-12 rounded-2xl bg-red-50 text-red-600 border border-red-200 flex items-center justify-center mb-3">
                 <IconAlertTriangle size={24} />
               </div>
-              <p className="text-xs font-black uppercase tracking-wider text-neutral-900 font-mono">
+              <p className="text-xs font-bold uppercase tracking-wider text-text-main font-mono">
                 No Stock Locations Available
               </p>
-              <p className="text-[11px] text-neutral-500 mt-1 max-w-[280px] leading-relaxed">
+              <p className="text-[11px] text-text-sub mt-1 max-w-[280px] leading-relaxed">
                 Unable to load locations. Your account may not be authorized for POS or session has expired.
               </p>
               <div className="flex items-center gap-2 mt-5 w-full justify-center">
                 <Button
                   icon={<IconRefresh size={14} />}
                   onClick={() => loadStocks()}
-                  className="font-bold text-xs uppercase tracking-wider rounded-xl h-10 px-4"
+                  className="font-bold text-xs uppercase tracking-wider rounded-[10px] h-10 px-4"
                 >
                   Retry
                 </Button>
@@ -136,7 +136,7 @@ export default function POSStockDialog() {
                   icon={<IconLogout size={14} />}
                   onClick={handleLogout}
                   loading={loggingOut}
-                  className="font-black text-xs uppercase tracking-wider rounded-xl h-10 px-5 !bg-red-600 hover:!bg-red-700 shadow-sm"
+                  className="font-bold text-xs uppercase tracking-wider rounded-[10px] h-10 px-5 !bg-red-600 hover:!bg-red-700"
                 >
                   Log Out
                 </Button>
@@ -145,10 +145,10 @@ export default function POSStockDialog() {
           ) : (
             <div className="space-y-4">
               <div className="flex items-center justify-between">
-                <label className="text-[11px] font-black text-neutral-500 uppercase tracking-[0.15em] font-mono">
+                <label className="text-[11px] font-bold text-text-sub uppercase tracking-[0.15em] font-mono">
                   Available Terminal Locations
                 </label>
-                <span className="text-[10px] font-bold text-neutral-400 font-mono">
+                <span className="text-[10px] font-bold text-text-muted font-mono">
                   {stocks.length} {stocks.length === 1 ? "location" : "locations"}
                 </span>
               </div>
@@ -160,30 +160,30 @@ export default function POSStockDialog() {
                     <div
                       key={stock.id}
                       onClick={() => handleChange(stock.id)}
-                      className={`p-4 rounded-2xl border-2 transition-all cursor-pointer flex items-center gap-3.5 ${
+                      className={`p-4 rounded-2xl border-2 transition-colors cursor-pointer flex items-center gap-3.5 ${
                         isSelected
-                          ? "border-black bg-neutral-950 text-white shadow-md shadow-black/10 scale-[1.01]"
-                          : "border-neutral-200 hover:border-black bg-white text-neutral-800"
+                          ? "border-brand bg-brand text-white shadow-sm"
+                          : "border-card-border hover:border-brand bg-card text-text-main"
                       }`}
                     >
                       <div
-                        className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 transition-colors ${
-                          isSelected ? "bg-neutral-800 text-white" : "bg-neutral-100 text-neutral-700"
+                        className={`w-10 h-10 rounded-[10px] flex items-center justify-center shrink-0 transition-colors ${
+                          isSelected ? "bg-brand-hover text-white" : "bg-surface text-text-sub border border-card-border"
                         }`}
                       >
                         <IconBuilding size={20} />
                       </div>
                       <div className="min-w-0">
                         <p
-                          className={`font-black text-xs uppercase tracking-wider truncate ${
-                            isSelected ? "text-white" : "text-neutral-900"
+                          className={`font-bold text-xs uppercase tracking-wider truncate m-0 ${
+                            isSelected ? "text-white" : "text-text-main"
                           }`}
                         >
                           {stock.label || stock.name}
                         </p>
                         <p
-                          className={`text-[10px] font-bold font-mono mt-0.5 truncate ${
-                            isSelected ? "text-neutral-400" : "text-neutral-400"
+                          className={`text-[10px] font-bold font-mono mt-0.5 truncate m-0 ${
+                            isSelected ? "text-emerald-200" : "text-text-muted"
                           }`}
                         >
                           ID: {stock.id}
@@ -198,14 +198,14 @@ export default function POSStockDialog() {
         </div>
 
         {/* Footer */}
-        <div className="flex flex-col-reverse sm:flex-row justify-between sm:items-center gap-2.5 px-4 py-3.5 sm:px-6 sm:py-4 border-t border-neutral-100 bg-neutral-50/50">
+        <div className="flex flex-col-reverse sm:flex-row justify-between sm:items-center gap-2.5 px-4 py-3.5 sm:px-6 sm:py-4 border-t border-card-border bg-surface">
           <Button
             type="text"
             danger
             icon={<IconLogout size={15} />}
             onClick={handleLogout}
             loading={loggingOut}
-            className="font-black text-[11px] uppercase tracking-wider rounded-xl hover:bg-red-50 text-red-600 w-full sm:w-auto"
+            className="font-bold text-[11px] uppercase tracking-wider rounded-[10px] hover:bg-red-50 text-red-600 w-full sm:w-auto"
           >
             Log Out
           </Button>
@@ -213,7 +213,7 @@ export default function POSStockDialog() {
             {selectedStockId && (
               <Button
                 onClick={closeStockDialog}
-                className="font-bold h-10 sm:h-11 px-5 rounded-xl hover:bg-neutral-200/70 border-transparent text-neutral-600 text-xs uppercase tracking-wider w-full sm:w-auto"
+                className="font-bold h-10 sm:h-11 px-5 rounded-[10px] border-border-strong text-text-sub hover:text-text-main hover:bg-panel text-xs uppercase tracking-wider w-full sm:w-auto"
               >
                 Cancel
               </Button>
@@ -222,7 +222,7 @@ export default function POSStockDialog() {
               type="primary"
               onClick={handleConfirm}
               disabled={!selectedStockId || isStocksLoading || stocks.length === 0}
-              className="font-black h-10 sm:h-11 px-6 rounded-xl shadow-md text-xs uppercase tracking-widest text-white !bg-black hover:!bg-neutral-800 disabled:!bg-neutral-300 transition-all w-full sm:w-auto"
+              className="font-bold h-10 sm:h-11 px-6 rounded-[10px] text-xs uppercase tracking-widest text-white !bg-brand hover:!bg-brand-hover disabled:!bg-panel disabled:!text-text-muted transition-colors w-full sm:w-auto font-mono"
             >
               Confirm Location
             </Button>

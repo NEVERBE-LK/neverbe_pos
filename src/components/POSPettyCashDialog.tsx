@@ -126,11 +126,11 @@ export default function POSPettyCashDialog({ open, onClose }: POSPettyCashDialog
             >
               {record.type}
             </Tag>
-            <Text className="font-bold text-gray-900 leading-tight">
+            <Text className="font-bold text-text-main leading-tight">
               {record.note || "No details provided"}
             </Text>
           </div>
-          <Text className="text-[10px] text-gray-400 font-bold uppercase tracking-wider">
+          <Text className="text-[10px] text-text-muted font-bold uppercase tracking-wider font-mono">
             {record.category} • {record.paymentMethod?.toUpperCase() || "CASH"} •{" "}
             {new Date(record.date).toLocaleDateString()}
           </Text>
@@ -143,7 +143,7 @@ export default function POSPettyCashDialog({ open, onClose }: POSPettyCashDialog
       key: "amount",
       align: "right" as const,
       render: (amount: number) => (
-        <Text className="font-black text-gray-900 tracking-tight whitespace-nowrap">
+        <Text className="font-bold text-text-main tracking-tight whitespace-nowrap font-mono">
           Rs. {Number(amount || 0).toLocaleString()}
         </Text>
       ),
@@ -159,7 +159,7 @@ export default function POSPettyCashDialog({ open, onClose }: POSPettyCashDialog
         return (
           <Tag
             color={color}
-            className="rounded-full px-3 py-0.5 border-none font-black text-[10px] uppercase tracking-widest shadow-sm"
+            className="rounded-full px-3 py-0.5 border-none font-bold text-[10px] uppercase tracking-widest font-mono"
           >
             {status}
           </Tag>
@@ -181,16 +181,16 @@ export default function POSPettyCashDialog({ open, onClose }: POSPettyCashDialog
       className="pos-modal"
     >
       {/* Header */}
-      <div className="flex justify-between items-center gap-3 px-4 py-4 sm:px-6 sm:py-5 border-b border-neutral-800 bg-neutral-950 text-white">
+      <div className="flex justify-between items-center gap-3 px-4 py-4 sm:px-6 sm:py-5 border-b border-[#252925] bg-ink text-[#f7f6f2]">
         <div className="flex items-center gap-3 min-w-0">
-          <div className="w-9 h-9 sm:w-10 sm:h-10 bg-neutral-800 rounded-xl flex items-center justify-center text-white shrink-0">
+          <div className="w-9 h-9 sm:w-10 sm:h-10 bg-ink-surface border border-[#2c312c] rounded-[10px] flex items-center justify-center text-[#f7f6f2] shrink-0">
             <IconCash size={20} />
           </div>
           <div className="flex flex-col min-w-0">
-            <span className="text-[10px] uppercase font-black tracking-[0.2em] text-neutral-400 font-mono truncate">
+            <span className="text-[10px] uppercase font-bold tracking-[0.2em] text-[#b5b2a8] font-mono truncate">
               CASH MANAGEMENT
             </span>
-            <h2 className="text-base sm:text-lg font-black tracking-tight text-white leading-tight m-0 truncate">
+            <h2 className="text-base sm:text-lg font-bold tracking-tight text-[#f7f6f2] leading-tight m-0 truncate font-display">
               Petty Cash &amp; Expense Control
             </h2>
           </div>
@@ -199,19 +199,19 @@ export default function POSPettyCashDialog({ open, onClose }: POSPettyCashDialog
           type="button"
           onClick={onClose}
           aria-label="Close petty cash"
-          className="flex items-center justify-center w-8 h-8 rounded-full text-neutral-400 hover:text-white hover:bg-neutral-800 transition-all cursor-pointer shrink-0 border-none bg-transparent"
+          className="flex items-center justify-center w-8 h-8 rounded-full text-[#b5b2a8] hover:text-white hover:bg-ink-surface transition-colors cursor-pointer shrink-0 border-none bg-transparent"
         >
           <IconX size={20} />
         </button>
       </div>
 
       {/* Body */}
-      <div className="p-3.5 sm:p-6 max-h-[80dvh] min-h-0 lg:min-h-[480px] overflow-y-auto">
+      <div className="p-3.5 sm:p-6 max-h-[80dvh] min-h-0 lg:min-h-[480px] overflow-y-auto bg-card">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6 items-start">
           {/* Form Section (Left, 5 cols) */}
           <div className="lg:col-span-5 space-y-3.5 sm:space-y-4">
-            <div className="bg-neutral-50/70 p-3.5 sm:p-5 rounded-2xl border border-neutral-200/80 shadow-xs">
-              <h3 className="text-[11px] font-black uppercase tracking-[0.2em] text-neutral-500 mb-3.5 border-b border-neutral-200/80 pb-2 flex items-center gap-2 font-mono">
+            <div className="bg-surface p-3.5 sm:p-5 rounded-2xl border border-card-border shadow-xs">
+              <h3 className="text-[11px] font-bold uppercase tracking-[0.2em] text-text-sub mb-3.5 border-b border-card-border pb-2 flex items-center gap-2 font-mono">
                 <IconPlus size={14} /> New Expense Transaction
               </h3>
               <Form
@@ -293,7 +293,7 @@ export default function POSPettyCashDialog({ open, onClose }: POSPettyCashDialog
                   >
                     <Button
                       icon={<IconFileUpload size={18} />}
-                      className="w-full h-10 rounded-xl border-dashed border-neutral-300 hover:border-black hover:text-black transition-all"
+                      className="w-full h-10 rounded-[10px] border-dashed border-border-strong hover:border-brand hover:text-brand transition-colors"
                     >
                       Select Receipt / File
                     </Button>
@@ -305,7 +305,7 @@ export default function POSPettyCashDialog({ open, onClose }: POSPettyCashDialog
                     type="primary"
                     htmlType="submit"
                     loading={loading}
-                    className="w-full h-11 !bg-black hover:!bg-neutral-800 border-none rounded-xl font-black text-xs uppercase tracking-widest text-white flex items-center justify-center gap-2 shadow-md shadow-black/10 transition-all"
+                    className="w-full h-11 !bg-brand hover:!bg-brand-hover border-none rounded-[10px] font-bold text-xs uppercase tracking-widest text-white flex items-center justify-center gap-2 transition-colors font-mono"
                     icon={<IconPlus size={18} />}
                   >
                     Save Transaction
@@ -314,7 +314,7 @@ export default function POSPettyCashDialog({ open, onClose }: POSPettyCashDialog
               </Form>
             </div>
 
-            <div className="p-3 sm:p-3.5 bg-neutral-100 border border-neutral-200/80 rounded-2xl text-[11px] text-neutral-600 font-medium leading-relaxed">
+            <div className="p-3 sm:p-3.5 bg-surface border border-card-border rounded-2xl text-[11px] text-text-sub font-medium leading-relaxed">
               Note: Recent transactions update monthly reports. Ensure receipts are attached for verification.
             </div>
           </div>
@@ -323,8 +323,8 @@ export default function POSPettyCashDialog({ open, onClose }: POSPettyCashDialog
           <div className="lg:col-span-7 space-y-3 min-w-0">
             <div className="flex items-center justify-between px-1">
               <div className="flex items-center gap-2">
-                <IconReceipt size={16} className="text-neutral-500" />
-                <h3 className="text-xs font-black uppercase tracking-wider text-neutral-800 font-mono m-0">
+                <IconReceipt size={16} className="text-text-muted" />
+                <h3 className="text-xs font-bold uppercase tracking-wider text-text-main font-mono m-0">
                   Transaction History
                 </h3>
               </div>
@@ -334,7 +334,7 @@ export default function POSPettyCashDialog({ open, onClose }: POSPettyCashDialog
             </div>
 
             {/* Desktop Table (md+) */}
-            <div className="hidden md:block bg-white border border-neutral-200/80 rounded-2xl overflow-hidden shadow-xs">
+            <div className="hidden md:block bg-card border border-card-border rounded-2xl overflow-hidden shadow-xs">
               <Table
                 dataSource={expenses}
                 columns={columns}
@@ -346,9 +346,9 @@ export default function POSPettyCashDialog({ open, onClose }: POSPettyCashDialog
                 className="pos-table"
                 locale={{
                   emptyText: (
-                    <div className="py-12 flex flex-col items-center justify-center text-gray-300">
+                    <div className="py-12 flex flex-col items-center justify-center text-text-muted">
                       <IconReceipt size={48} stroke={1} />
-                      <p className="mt-2 text-sm font-bold uppercase tracking-widest">
+                      <p className="mt-2 text-sm font-bold uppercase tracking-widest font-mono">
                         No Transactions Found
                       </p>
                     </div>
@@ -360,9 +360,9 @@ export default function POSPettyCashDialog({ open, onClose }: POSPettyCashDialog
             {/* Mobile Transaction Cards (< md) */}
             <div className="md:hidden space-y-2.5">
               {expenses.length === 0 ? (
-                <div className="bg-white border border-neutral-200/80 rounded-2xl py-10 px-4 flex flex-col items-center justify-center text-gray-400 text-center">
-                  <IconReceipt size={40} stroke={1.2} className="text-gray-300" />
-                  <p className="mt-2 text-xs font-bold uppercase tracking-widest m-0">
+                <div className="bg-card border border-card-border rounded-2xl py-10 px-4 flex flex-col items-center justify-center text-text-muted text-center">
+                  <IconReceipt size={40} stroke={1.2} className="text-border-strong" />
+                  <p className="mt-2 text-xs font-bold uppercase tracking-widest m-0 font-mono">
                     No Transactions Found
                   </p>
                 </div>
@@ -377,31 +377,31 @@ export default function POSPettyCashDialog({ open, onClose }: POSPettyCashDialog
                   return (
                     <div
                       key={record.id}
-                      className="bg-white border border-neutral-200/80 rounded-2xl p-3.5 shadow-xs space-y-2"
+                      className="bg-card border border-card-border rounded-2xl p-3.5 shadow-xs space-y-2"
                     >
                       <div className="flex items-center justify-between gap-2">
                         <div className="flex items-center gap-1.5">
                           <Tag
                             color={record.type === "expense" ? "red" : "green"}
-                            className="text-[10px] font-black px-1.5 py-0 border-none rounded uppercase m-0"
+                            className="text-[10px] font-bold px-1.5 py-0 border-none rounded uppercase m-0 font-mono"
                           >
                             {record.type}
                           </Tag>
                           <Tag
                             color={statusColor}
-                            className="rounded-full px-2 py-0 border-none font-black text-[10px] uppercase m-0"
+                            className="rounded-full px-2 py-0 border-none font-bold text-[10px] uppercase m-0 font-mono"
                           >
                             {record.status}
                           </Tag>
                         </div>
-                        <span className="font-mono font-black text-sm text-neutral-900">
+                        <span className="font-mono font-bold text-sm text-text-main">
                           Rs. {Number(record.amount || 0).toLocaleString()}
                         </span>
                       </div>
-                      <p className="text-xs font-bold text-neutral-900 m-0 break-words">
+                      <p className="text-xs font-bold text-text-main m-0 break-words">
                         {record.note || "No details provided"}
                       </p>
-                      <p className="text-[10px] text-neutral-400 font-bold uppercase tracking-wider m-0 font-mono">
+                      <p className="text-[10px] text-text-muted font-bold uppercase tracking-wider m-0 font-mono">
                         {record.category} • {record.paymentMethod?.toUpperCase() || "CASH"} •{" "}
                         {new Date(record.date).toLocaleDateString()}
                       </p>

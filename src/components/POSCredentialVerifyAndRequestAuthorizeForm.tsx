@@ -131,29 +131,29 @@ export default function POSCredentialVerifyAndRequestAuthorizeForm({
       styles={{ body: { padding: 0 } }}
       className="pos-modal shadow-2xl"
     >
-      <div className="border-b border-neutral-800 bg-neutral-950 text-white px-4 py-4 sm:px-6 sm:py-5">
+      <div className="border-b border-[#252925] bg-ink text-[#f7f6f2] px-4 py-4 sm:px-6 sm:py-5">
         <div className="flex items-center gap-3">
-          <div className="w-9 h-9 sm:w-10 sm:h-10 bg-neutral-800 rounded-xl flex items-center justify-center text-white shrink-0">
+          <div className="w-9 h-9 sm:w-10 sm:h-10 bg-ink-surface border border-[#2c312c] rounded-[10px] flex items-center justify-center text-[#f7f6f2] shrink-0">
             <IconLock size={19} />
           </div>
           <div className="min-w-0">
-            <span className="text-[10px] font-black uppercase tracking-[0.2em] text-neutral-400 block mb-0.5 font-mono">
+            <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#b5b2a8] block mb-0.5 font-mono">
               CLEARANCE OVERRIDE
             </span>
-            <h3 className="text-base sm:text-lg font-black text-white leading-tight m-0 truncate">
+            <h3 className="text-base sm:text-lg font-bold text-[#f7f6f2] leading-tight m-0 truncate font-display">
               {title}
             </h3>
           </div>
         </div>
       </div>
 
-      <div className="p-4 sm:p-6 space-y-4 max-h-[75dvh] overflow-y-auto">
-        <p className="text-xs text-neutral-500 font-medium leading-relaxed">
+      <div className="p-4 sm:p-6 space-y-4 max-h-[75dvh] overflow-y-auto bg-card">
+        <p className="text-xs text-text-sub font-medium leading-relaxed">
           {description}
         </p>
 
         <div className="space-y-1.5">
-          <label className="text-[10px] font-black text-neutral-500 uppercase tracking-widest ml-1 font-mono">
+          <label className="text-[10px] font-bold text-text-muted uppercase tracking-widest ml-1 font-mono">
             Email Address
           </label>
           <Input
@@ -162,13 +162,13 @@ export default function POSCredentialVerifyAndRequestAuthorizeForm({
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             placeholder="admin@neverbe.com"
-            prefix={<IconMail size={18} className="text-neutral-400 mr-2" />}
-            className="h-12 rounded-xl border-neutral-200 font-medium"
+            prefix={<IconMail size={18} className="text-text-muted mr-2" />}
+            className="h-12 rounded-[10px] border-card-border font-medium"
           />
         </div>
 
         <div className="space-y-1.5">
-          <label className="text-[10px] font-black text-neutral-500 uppercase tracking-widest ml-1 font-mono">
+          <label className="text-[10px] font-bold text-text-muted uppercase tracking-widest ml-1 font-mono">
             Password
           </label>
           <Input.Password
@@ -176,20 +176,20 @@ export default function POSCredentialVerifyAndRequestAuthorizeForm({
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             placeholder="••••••••"
-            className="h-12 rounded-xl border-neutral-200 font-medium"
+            className="h-12 rounded-[10px] border-card-border font-medium"
             onKeyDown={(e) => {
               if (e.key === "Enter") handleVerify();
             }}
           />
         </div>
 
-        <div className="flex flex-col-reverse sm:flex-row justify-end gap-2 pt-3 border-t border-neutral-100">
+        <div className="flex flex-col-reverse sm:flex-row justify-end gap-2 pt-3 border-t border-card-border">
           <Button
             onClick={() => {
               setPassword("");
               onCancel();
             }}
-            className="h-10 sm:h-11 px-6 rounded-xl hover:bg-neutral-100 border-transparent text-neutral-600 font-bold text-xs uppercase tracking-wider w-full sm:w-auto"
+            className="h-10 sm:h-11 px-6 rounded-[10px] hover:bg-panel border-border-strong text-text-sub font-bold text-xs uppercase tracking-wider w-full sm:w-auto"
           >
             Cancel
           </Button>
@@ -197,7 +197,7 @@ export default function POSCredentialVerifyAndRequestAuthorizeForm({
             type="primary"
             loading={loading}
             onClick={handleVerify}
-            className="h-10 sm:h-11 px-8 rounded-xl font-black text-xs uppercase tracking-widest text-white !bg-black hover:!bg-neutral-800 border-none shadow-md w-full sm:w-auto"
+            className="h-10 sm:h-11 px-8 rounded-[10px] font-bold text-xs uppercase tracking-widest text-white !bg-brand hover:!bg-brand-hover border-none w-full sm:w-auto font-mono"
           >
             Authorize
           </Button>

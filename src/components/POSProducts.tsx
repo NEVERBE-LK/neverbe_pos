@@ -251,12 +251,12 @@ export default function POSProducts() {
 
   if (!selectedStockId) {
     return (
-      <div className="flex-1 flex flex-col justify-center items-center bg-white rounded-2xl border border-neutral-200/80 p-8 text-center">
-        <IconPackageOff size={48} className="text-zinc-300 mb-3" />
-        <h3 className="font-extrabold text-sm uppercase tracking-wider text-neutral-800">
+      <div className="flex-1 flex flex-col justify-center items-center bg-card rounded-2xl border border-card-border p-8 text-center">
+        <IconPackageOff size={48} className="text-border-strong mb-3" />
+        <h3 className="font-bold text-sm uppercase tracking-wider text-text-main font-display">
           No Stock Location Selected
         </h3>
-        <p className="text-xs font-medium text-zinc-400 mt-1 max-w-sm">
+        <p className="text-xs font-medium text-text-muted mt-1 max-w-sm">
           Please select a stock location from the top header to view available inventory.
         </p>
       </div>
@@ -265,12 +265,12 @@ export default function POSProducts() {
 
   if (products.length === 0) {
     return (
-      <div className="flex-1 flex flex-col justify-center items-center bg-white rounded-2xl border border-neutral-200/80 p-8 text-center">
-        <IconPackageOff size={48} className="text-zinc-300 mb-3" />
-        <h3 className="font-extrabold text-sm uppercase tracking-wider text-neutral-800">
+      <div className="flex-1 flex flex-col justify-center items-center bg-card rounded-2xl border border-card-border p-8 text-center">
+        <IconPackageOff size={48} className="text-border-strong mb-3" />
+        <h3 className="font-bold text-sm uppercase tracking-wider text-text-main font-display">
           No Products Found
         </h3>
-        <p className="text-xs font-medium text-zinc-400 mt-1 max-w-sm">
+        <p className="text-xs font-medium text-text-muted mt-1 max-w-sm">
           There are currently no products available at this location or matching your search.
         </p>
       </div>
@@ -288,27 +288,27 @@ export default function POSProducts() {
                 key={cat}
                 type="button"
                 onClick={() => setSelectedCategory(cat)}
-                className={`px-3.5 py-1.5 rounded-xl font-black text-[10px] uppercase tracking-wider transition-all duration-200 cursor-pointer whitespace-nowrap select-none ${
+                className={`px-3.5 py-1.5 rounded-[10px] font-bold text-[10px] uppercase tracking-wider transition-colors duration-200 cursor-pointer whitespace-nowrap select-none font-mono ${
                   selectedCategory === cat
-                    ? "bg-black text-white shadow-xs scale-[1.02]"
-                    : "bg-white text-neutral-600 hover:text-black hover:bg-neutral-100 border border-neutral-200/80"
+                    ? "bg-brand text-white border border-brand shadow-xs"
+                    : "bg-card text-text-sub hover:text-text-main hover:bg-panel border border-card-border"
                 }`}
               >
                 {cat}
               </button>
             ))}
           </div>
-          <span className="text-[10px] font-bold text-zinc-400 uppercase tracking-wider shrink-0 pr-1 select-none">
+          <span className="text-[10px] font-bold text-text-muted uppercase tracking-wider shrink-0 pr-1 select-none font-mono">
             {displayedItems.length} {displayedItems.length === 1 ? "variant" : "variants"}
           </span>
         </div>
       )}
 
-      <div className="flex-1 overflow-y-auto overflow-x-hidden bg-neutral-100/50 p-2 sm:p-4 rounded-2xl border border-neutral-200/70 shadow-inner mt-1">
+      <div className="flex-1 overflow-y-auto overflow-x-hidden bg-panel/65 p-2 sm:p-4 rounded-2xl border border-card-border shadow-inner mt-1">
         {displayedItems.length === 0 ? (
           <div className="flex-1 flex flex-col justify-center items-center py-16 text-center">
-            <IconPackageOff size={40} className="text-zinc-300 mb-2" />
-            <p className="text-xs font-bold text-neutral-500 uppercase tracking-wider">
+            <IconPackageOff size={40} className="text-border-strong mb-2" />
+            <p className="text-xs font-bold text-text-sub uppercase tracking-wider font-mono">
               No items in this category
             </p>
           </div>
@@ -318,10 +318,10 @@ export default function POSProducts() {
               <div
                 key={item.key}
                 onClick={() => handleCardClick(item)}
-                className="cursor-pointer transition-all duration-200 bg-white rounded-2xl border border-neutral-200/80 shadow-xs hover:shadow-xl hover:border-black hover:-translate-y-1 flex flex-col overflow-hidden group select-none"
+                className="cursor-pointer transition-all duration-200 bg-card rounded-2xl border border-card-border shadow-xs hover:shadow-lg hover:border-brand hover:-translate-y-0.5 flex flex-col overflow-hidden group select-none"
               >
                 {/* Variant Thumbnail Section */}
-                <div className="relative pt-[100%] bg-neutral-100/60 overflow-hidden">
+                <div className="relative pt-[100%] bg-surface overflow-hidden">
                   <img
                     src={item.thumbnail}
                     alt={
@@ -333,36 +333,36 @@ export default function POSProducts() {
                     loading="lazy"
                   />
                   {item.discount > 0 && (
-                    <div className="absolute top-2 left-2 bg-neutral-950 text-white px-1.5 sm:px-2 py-0.5 text-[9px] font-black uppercase tracking-wider rounded-md shadow-xs z-10">
+                    <div className="absolute top-2 left-2 bg-brand text-white px-1.5 sm:px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider rounded-md shadow-xs z-10 font-mono">
                       -{item.discount}%
                     </div>
                   )}
                   {item.variantName && (
                     <div
-                      className="absolute bottom-2 right-2 bg-neutral-950/90 backdrop-blur-md text-white px-2 py-0.5 text-[9px] font-black tracking-wider uppercase rounded-md shadow-xs border border-neutral-800 z-10 max-w-[90px] sm:max-w-[130px] truncate"
+                      className="absolute bottom-2 right-2 bg-ink/90 backdrop-blur-md text-[#f7f6f2] px-2 py-0.5 text-[9px] font-bold tracking-wider uppercase rounded-md shadow-xs border border-[#2c312c] z-10 max-w-[90px] sm:max-w-[130px] truncate font-mono"
                       title={item.variantName}
                     >
                       {item.variantName}
                     </div>
                   )}
 
-                  {/* Athletic Quick Select Hover Action */}
-                  <div className="absolute inset-0 bg-black/20 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center pointer-events-none">
-                    <span className="w-9 h-9 rounded-full bg-black text-white flex items-center justify-center shadow-lg transform scale-90 group-hover:scale-100 transition-transform">
+                  {/* Studio Quick Select Hover Action */}
+                  <div className="absolute inset-0 bg-brand/15 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center pointer-events-none">
+                    <span className="w-9 h-9 rounded-[10px] bg-brand text-white flex items-center justify-center shadow-lg transform scale-90 group-hover:scale-100 transition-transform">
                       <IconPlus size={18} />
                     </span>
                   </div>
                 </div>
 
                 {/* Info Section */}
-                <div className="p-2.5 sm:p-3.5 flex flex-col flex-1 border-t border-neutral-100 bg-white">
+                <div className="p-2.5 sm:p-3.5 flex flex-col flex-1 border-t border-card-border bg-card">
                   <div className="flex items-center justify-between gap-1 mb-1">
-                    <span className="block text-zinc-400 font-extrabold text-[9px] tracking-widest uppercase truncate">
+                    <span className="block text-text-muted font-bold text-[9px] tracking-widest uppercase truncate font-mono">
                       {item.brand || "neverbe."}
                     </span>
                     {item.variantName && (
                       <span
-                        className="text-[9px] font-bold text-neutral-600 uppercase tracking-wider bg-neutral-100 px-1.5 py-0.5 rounded border border-neutral-200/80 truncate max-w-[80px] sm:max-w-[110px]"
+                        className="text-[9px] font-bold text-text-sub uppercase tracking-wider bg-surface px-1.5 py-0.5 rounded border border-card-border truncate max-w-[80px] sm:max-w-[110px] font-mono"
                         title={item.variantName}
                       >
                         {item.variantName}
@@ -371,7 +371,7 @@ export default function POSProducts() {
                   </div>
 
                   <h3
-                    className="font-bold text-neutral-900 text-xs md:text-sm leading-snug mb-2 line-clamp-2 min-h-[2.6em] group-hover:text-black transition-colors"
+                    className="font-bold text-text-main text-xs md:text-sm leading-snug mb-2 line-clamp-2 min-h-[2.6em] group-hover:text-brand transition-colors font-display"
                     title={
                       item.variantName
                         ? `${item.name} (${item.variantName})`
@@ -392,7 +392,7 @@ export default function POSProducts() {
                             e.stopPropagation();
                             handleDirectAddSize(item, size);
                           }}
-                          className="px-2 py-0.5 rounded-md bg-neutral-100 hover:bg-black hover:text-white text-neutral-800 text-[10px] font-black border border-neutral-200/80 transition-all cursor-pointer active:scale-95 shadow-2xs"
+                          className="px-2 py-0.5 rounded-md bg-canvas hover:bg-brand hover:text-white text-text-main text-[10px] font-bold border border-card-border hover:border-brand transition-colors cursor-pointer active:scale-95 font-mono"
                           title={`Add size ${size} to cart`}
                         >
                           {size}
@@ -402,13 +402,13 @@ export default function POSProducts() {
                   )}
 
                   {/* Price Row */}
-                  <div className="mt-auto pt-2 border-t border-neutral-100 flex items-baseline justify-between gap-1 flex-wrap">
+                  <div className="mt-auto pt-2 border-t border-card-border/70 flex items-baseline justify-between gap-1 flex-wrap">
                     <div className="flex items-baseline gap-1.5 flex-wrap">
-                      <span className="font-black text-xs sm:text-base text-neutral-950 leading-none">
+                      <span className="font-extrabold text-xs sm:text-base text-text-main leading-none font-mono">
                         Rs. {item.finalPrice.toLocaleString()}
                       </span>
                       {item.discount > 0 && (
-                        <span className="line-through text-zinc-400 font-semibold text-[11px]">
+                        <span className="line-through text-text-muted font-medium text-[11px] font-mono">
                           Rs. {item.sellingPrice?.toLocaleString()}
                         </span>
                       )}

@@ -1,26 +1,73 @@
 @import "tailwindcss";
 
+/* ==========================================================================
+   NEVERBE Tactile Urban Studio — Point of Sale (POS)
+   Aligned strictly with web/config/design-tokens.json (light-only studio).
+   ========================================================================== */
+
+@theme {
+  --font-sans:
+    "Instrument Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+    "Helvetica Neue", Arial, sans-serif;
+  --font-display:
+    "Space Grotesk", "Instrument Sans", -apple-system, BlinkMacSystemFont,
+    "Segoe UI", sans-serif;
+  --font-mono:
+    "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
+    monospace;
+
+  --color-canvas: #f4f3ef;
+  --color-surface: #f7f6f2;
+  --color-panel: #eae7df;
+  --color-elevated: #e5e1d6;
+  --color-card: #ffffff;
+  --color-card-border: #e3dfd5;
+  --color-border-strong: #d4d0c5;
+  --color-text-main: #111210;
+  --color-text-sub: #525049;
+  --color-text-muted: #757268;
+  --color-brand: #183d2b;
+  --color-brand-hover: #112c1f;
+  --color-ink: #111412;
+  --color-ink-surface: #1c1f1c;
+}
+
 @layer base {
   :root {
-    --pos-bg: #f8faf8;
+    color-scheme: light;
+    --pos-bg: #f4f3ef;
+    --pos-surface: #f7f6f2;
+    --pos-panel: #eae7df;
     --pos-card: #ffffff;
-    --pos-border: #e5e7eb;
-    --pos-text-primary: #0a0a0a;
-    --pos-text-secondary: #71717a;
-    --pos-accent: #000000;
-    --pos-success: #10b981;
+    --pos-border: #e3dfd5;
+    --pos-border-strong: #d4d0c5;
+    --pos-ink: #111412;
+    --pos-text-primary: #111210;
+    --pos-text-secondary: #525049;
+    --pos-text-muted: #757268;
+    --pos-accent: #183d2b;
+    --pos-accent-hover: #112c1f;
+    --pos-success: #16a34a;
+    --pos-warning: #d97706;
+    --pos-error: #dc2626;
   }
 
-  body {
+  html,
+  body,
+  #root {
+    margin: 0;
+    padding: 0;
+    min-height: 100%;
+    color-scheme: light;
     background-color: var(--pos-bg);
     color: var(--pos-text-primary);
-    font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
 }
 
-/* Custom Owned Floating Pill Scrollbars */
+/* Custom Studio Scrollbars */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
@@ -29,24 +76,17 @@
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: rgba(10, 10, 10, 0.16);
+  background: rgba(17, 18, 16, 0.18);
   border-radius: 9999px;
   border: 1px solid transparent;
   background-clip: padding-box;
   transition: background-color 0.2s ease;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(10, 10, 10, 0.35);
+  background: rgba(17, 18, 16, 0.36);
 }
 ::-webkit-scrollbar-thumb:active {
-  background: rgba(10, 10, 10, 0.65);
-}
-
-.dark-scroll::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.22);
-}
-.dark-scroll::-webkit-scrollbar-thumb:hover {
-  background: rgba(255, 255, 255, 0.45);
+  background: rgba(17, 18, 16, 0.65);
 }
 
 @layer utilities {
@@ -57,28 +97,23 @@
   .scrollbar-hide::-webkit-scrollbar {
     display: none !important;
   }
-}
 
-@layer utilities {
   .animate-in {
-    animation-duration: 400ms;
+    animation-duration: 320ms;
     animation-fill-mode: both;
     animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
   }
-
   .fade-in {
-    animation-name: fade-in;
+    animation-name: pos-fade-in;
   }
-
   .zoom-in {
-    animation-name: zoom-in;
+    animation-name: pos-zoom-in;
   }
-
   .slide-in-from-bottom-4 {
-    animation-name: slide-in-from-bottom;
+    animation-name: pos-slide-up;
   }
 
-  @keyframes fade-in {
+  @keyframes pos-fade-in {
     from {
       opacity: 0;
     }
@@ -86,22 +121,20 @@
       opacity: 1;
     }
   }
-
-  @keyframes zoom-in {
+  @keyframes pos-zoom-in {
     from {
       opacity: 0;
-      transform: scale(0.96);
+      transform: scale(0.97);
     }
     to {
       opacity: 1;
       transform: scale(1);
     }
   }
-
-  @keyframes slide-in-from-bottom {
+  @keyframes pos-slide-up {
     from {
       opacity: 0;
-      transform: translateY(0.75rem);
+      transform: translateY(0.5rem);
     }
     to {
       opacity: 1;
@@ -110,28 +143,31 @@
   }
 }
 
-/* Ant Design Global Polish for Sportswear POS */
-.ant-btn-primary {
-  background: #000000 !important;
-  border-color: #000000 !important;
+/* Ant Design Tactile Urban Studio Overrides */
+.ant-btn-primary:not(.ant-btn-dangerous) {
+  background: var(--pos-accent) !important;
+  border-color: var(--pos-accent) !important;
   color: #ffffff !important;
   font-weight: 700 !important;
-  letter-spacing: 0.04em !important;
+  letter-spacing: 0.02em !important;
 }
-.ant-btn-primary:hover, .ant-btn-primary:focus {
-  background: #262626 !important;
-  border-color: #262626 !important;
+.ant-btn-primary:not(.ant-btn-dangerous):hover,
+.ant-btn-primary:not(.ant-btn-dangerous):focus {
+  background: var(--pos-accent-hover) !important;
+  border-color: var(--pos-accent-hover) !important;
+}
+.ant-btn-primary:disabled {
+  background: #d4d0c5 !important;
+  border-color: #d4d0c5 !important;
+  color: #757268 !important;
 }
 
 .ant-modal-content {
-  border-radius: 20px !important;
-  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.15) !important;
+  border-radius: 16px !important;
+  border: 1px solid var(--pos-border) !important;
+  box-shadow: 0 24px 48px -12px rgba(17, 18, 16, 0.22) !important;
 }
-@media (min-width: 640px) {
-  .ant-modal-content {
-    border-radius: 24px !important;
-  }
-}
+
 .pos-modal .ant-modal-content {
   padding: 0 !important;
   overflow: hidden !important;
@@ -142,7 +178,13 @@
 .pos-modal .ant-modal-footer {
   margin-top: 0 !important;
 }
+
+.pos-drawer .ant-drawer-content {
+  background: var(--pos-bg) !important;
+}
 .pos-drawer .ant-drawer-header {
+  background: #ffffff !important;
+  border-bottom: 1px solid var(--pos-border) !important;
   padding: 12px 14px !important;
 }
 @media (min-width: 640px) {
@@ -150,24 +192,43 @@
     padding: 16px 20px !important;
   }
 }
-.pos-drawer .ant-drawer-header-title {
-  width: 100% !important;
-  min-width: 0 !important;
-}
+.pos-drawer .ant-drawer-header-title,
 .pos-drawer .ant-drawer-title {
   width: 100% !important;
   min-width: 0 !important;
 }
 
-/* POS Search Input & Placeholder Polish */
+.ant-table-wrapper .ant-table-thead > tr > th {
+  background: var(--pos-surface) !important;
+  color: var(--pos-text-secondary) !important;
+  border-bottom: 1px solid var(--pos-border) !important;
+  font-family: var(--font-mono) !important;
+  font-size: 11px !important;
+  font-weight: 700 !important;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+.ant-table-wrapper .ant-table-tbody > tr > td {
+  border-bottom: 1px solid var(--pos-border) !important;
+  color: var(--pos-text-primary);
+}
+.ant-table-wrapper .ant-table-tbody > tr:hover > td {
+  background: var(--pos-panel) !important;
+}
+
+.ant-switch.ant-switch-checked {
+  background: var(--pos-accent) !important;
+}
+
 .pos-search-input input {
   font-size: 13px !important;
   font-weight: 500 !important;
+  color: var(--pos-text-primary) !important;
 }
 .pos-search-input input::placeholder {
   font-size: 12px !important;
   font-weight: 400 !important;
-  color: #a1a1aa !important;
+  color: var(--pos-text-muted) !important;
   letter-spacing: normal !important;
 }
 @media (min-width: 640px) {

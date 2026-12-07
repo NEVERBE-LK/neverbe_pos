@@ -359,7 +359,7 @@ export default function POSPaymentForm() {
       render: (_: any, record: POSPayment) => {
         if (record.referenceId) {
           return (
-            <span className="font-mono text-xs font-bold bg-neutral-100 px-2 py-0.5 rounded border border-neutral-200">
+            <span className="font-mono text-xs font-bold bg-surface px-2 py-0.5 rounded border border-card-border">
               {record.referenceId}
             </span>
           );
@@ -367,7 +367,7 @@ export default function POSPaymentForm() {
         if (record.cardNumber && record.cardNumber !== "None") {
           return <span className="font-mono text-xs">•••• {record.cardNumber}</span>;
         }
-        return <span className="text-neutral-400">-</span>;
+        return <span className="text-text-muted">-</span>;
       },
     },
     {
@@ -376,7 +376,7 @@ export default function POSPaymentForm() {
       key: "amount",
       align: "right" as const,
       render: (amount: number) => (
-        <span className="font-bold">{amount.toLocaleString()}</span>
+        <span className="font-bold font-mono">{amount.toLocaleString()}</span>
       ),
     },
     {
@@ -386,7 +386,7 @@ export default function POSPaymentForm() {
       render: (_: any, record: POSPayment) => (
         <button
           onClick={() => handleRemovePayment(record.id)}
-          className="text-gray-400 hover:text-red-500 transition-all"
+          className="text-text-muted hover:text-red-600 transition-colors bg-transparent border-none cursor-pointer"
         >
           <IconTrash size={16} />
         </button>
@@ -406,23 +406,23 @@ export default function POSPaymentForm() {
       className="pos-modal"
     >
       {/* Header */}
-      <div className="flex justify-between items-center gap-3 px-4 py-3.5 sm:px-6 sm:py-5 border-b border-neutral-800 bg-neutral-950 text-white">
+      <div className="flex justify-between items-center gap-3 px-4 py-3.5 sm:px-6 sm:py-5 border-b border-[#252925] bg-ink text-[#f7f6f2]">
         <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
-          <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-neutral-800 flex items-center justify-center font-black text-xs text-white shrink-0">
+          <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-[10px] bg-ink-surface border border-[#2c312c] flex items-center justify-center font-bold text-xs text-[#f7f6f2] shrink-0 font-mono">
             Rs
           </div>
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-1.5">
-              <span className="text-[10px] font-black uppercase tracking-[0.2em] text-neutral-400">
+              <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#b5b2a8] font-mono">
                 PAYMENT TENDER
               </span>
               {invoiceId && (
-                <span className="bg-neutral-800 text-neutral-300 font-mono text-[10px] font-bold px-2 py-0.5 rounded">
+                <span className="bg-ink-surface text-[#f7f6f2] border border-[#2c312c] font-mono text-[10px] font-bold px-2 py-0.5 rounded">
                   #{invoiceId.toUpperCase()}
                 </span>
               )}
             </div>
-            <h2 className="text-base sm:text-lg font-black text-white tracking-tight leading-tight m-0 truncate">
+            <h2 className="text-base sm:text-lg font-bold text-[#f7f6f2] tracking-tight leading-tight m-0 truncate font-display">
               {completedOrder ? "Order Receipt Dispatch" : "Complete Transaction"}
             </h2>
           </div>
@@ -430,29 +430,29 @@ export default function POSPaymentForm() {
         <button
           type="button"
           onClick={handleClose}
-          className="flex items-center justify-center w-8 h-8 rounded-full text-neutral-400 hover:text-white hover:bg-neutral-800 transition-all cursor-pointer shrink-0 border-none bg-transparent"
+          className="flex items-center justify-center w-8 h-8 rounded-full text-[#b5b2a8] hover:text-white hover:bg-ink-surface transition-colors cursor-pointer shrink-0 border-none bg-transparent"
         >
           <IconX size={20} />
         </button>
       </div>
 
       {/* Content */}
-      <div className="p-3.5 sm:p-6 max-h-[76dvh] min-h-0 sm:min-h-[420px] overflow-y-auto">
+      <div className="p-3.5 sm:p-6 max-h-[76dvh] min-h-0 sm:min-h-[420px] overflow-y-auto bg-card">
         {loading ? (
           <div className="flex justify-center items-center py-24">
             <Spin size="large" />
           </div>
         ) : completedOrder ? (
           <div className="flex flex-col gap-6 items-center w-full py-2">
-            <div className="text-center w-full bg-neutral-950 text-white border border-neutral-800 rounded-2xl p-6 relative overflow-hidden">
-              <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-emerald-500 via-neutral-100 to-emerald-500" />
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 text-[10px] font-black tracking-widest uppercase mb-2">
+            <div className="text-center w-full bg-ink text-[#f7f6f2] border border-[#252925] rounded-2xl p-6 relative overflow-hidden">
+              <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-brand via-emerald-400 to-brand" />
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-brand text-white border border-emerald-400/30 text-[10px] font-bold tracking-widest uppercase mb-2 font-mono">
                 VERIFIED TRANSACTION
               </div>
-              <h3 className="text-white font-black text-2xl tracking-tight mb-1">
+              <h3 className="text-[#f7f6f2] font-bold text-2xl tracking-tight mb-1 font-display">
                 Order Completed Successfully
               </h3>
-              <p className="text-neutral-400 text-xs font-semibold uppercase tracking-wider">
+              <p className="text-[#b5b2a8] text-xs font-semibold uppercase tracking-wider font-mono">
                 Order #{completedOrder.orderId?.toUpperCase()} · LKR {completedOrder.total?.toLocaleString()}
               </p>
             </div>
@@ -462,34 +462,34 @@ export default function POSPaymentForm() {
                 <button
                   type="button"
                   onClick={generatePhysicalBill}
-                  className="group flex flex-col items-center justify-center p-5 rounded-2xl border-2 border-neutral-200 bg-white hover:border-black hover:shadow-xl hover:shadow-black/5 hover:-translate-y-1 transition-all duration-300 w-full gap-2.5 cursor-pointer"
+                  className="group flex flex-col items-center justify-center p-5 rounded-2xl border-2 border-card-border bg-card hover:border-brand hover:shadow-lg hover:-translate-y-0.5 transition-all duration-200 w-full gap-2.5 cursor-pointer"
                 >
-                  <div className="w-16 h-16 rounded-xl bg-neutral-100 flex items-center justify-center text-neutral-900 group-hover:bg-black group-hover:text-white transition-all duration-300">
-                    <IconPrinter size={32} className="group-hover:scale-110 transition-transform duration-300" />
+                  <div className="w-16 h-16 rounded-xl bg-surface border border-card-border flex items-center justify-center text-text-main group-hover:bg-brand group-hover:text-white group-hover:border-brand transition-colors duration-200">
+                    <IconPrinter size={32} />
                   </div>
                   <div className="flex flex-col items-center">
-                    <span className="font-black text-sm text-neutral-900 tracking-tight uppercase">PRINT THERMAL</span>
-                    <span className="text-[10px] font-bold uppercase tracking-wider text-neutral-400 mt-0.5">Physical Receipt</span>
+                    <span className="font-bold text-sm text-text-main tracking-tight uppercase font-mono">PRINT THERMAL</span>
+                    <span className="text-[10px] font-bold uppercase tracking-wider text-text-muted mt-0.5 font-mono">Physical Receipt</span>
                   </div>
                 </button>
-                
+
                 <button
                   onClick={() => setReceiptMode("ebill")}
-                  className="group flex flex-col items-center justify-center p-6 rounded-2xl border-2 border-neutral-200 bg-white hover:border-black hover:shadow-xl hover:shadow-black/5 hover:-translate-y-1 transition-all duration-300 w-full sm:w-60 gap-3"
+                  className="group flex flex-col items-center justify-center p-6 rounded-2xl border-2 border-card-border bg-card hover:border-brand hover:shadow-lg hover:-translate-y-0.5 transition-all duration-200 w-full gap-3 cursor-pointer"
                 >
-                  <div className="w-16 h-16 rounded-xl bg-neutral-100 flex items-center justify-center text-neutral-900 group-hover:bg-black group-hover:text-white transition-all duration-300">
-                    <IconSend size={32} className="group-hover:scale-110 transition-transform duration-300" />
+                  <div className="w-16 h-16 rounded-xl bg-surface border border-card-border flex items-center justify-center text-text-main group-hover:bg-brand group-hover:text-white group-hover:border-brand transition-colors duration-200">
+                    <IconSend size={32} />
                   </div>
                   <div className="flex flex-col items-center">
-                    <span className="font-black text-sm text-neutral-900 tracking-tight uppercase">SEND eBILL SMS</span>
-                    <span className="text-[10px] font-bold uppercase tracking-wider text-neutral-400 mt-0.5">Instant Digital SMS</span>
+                    <span className="font-bold text-sm text-text-main tracking-tight uppercase font-mono">SEND eBILL SMS</span>
+                    <span className="text-[10px] font-bold uppercase tracking-wider text-text-muted mt-0.5 font-mono">Instant Digital SMS</span>
                   </div>
                 </button>
               </div>
             )}
 
             {receiptMode === "physical" && invoiceUrl && (
-              <div className="w-full h-[450px] border border-neutral-200 bg-neutral-100 flex items-center justify-center relative rounded-2xl overflow-hidden mt-2">
+              <div className="w-full h-[450px] border border-card-border bg-surface flex items-center justify-center relative rounded-2xl overflow-hidden mt-2">
                 <iframe
                   src={invoiceUrl}
                   width="100%"
@@ -501,12 +501,12 @@ export default function POSPaymentForm() {
             )}
 
             {receiptMode === "ebill" && (
-              <div className="w-full flex flex-col gap-4 items-center max-w-sm mt-4 border-2 border-neutral-200 p-6 rounded-2xl bg-white shadow-sm">
-                <div className="w-12 h-12 rounded-xl bg-neutral-100 flex items-center justify-center text-neutral-900">
+              <div className="w-full flex flex-col gap-4 items-center max-w-sm mt-4 border-2 border-card-border p-6 rounded-2xl bg-card shadow-xs">
+                <div className="w-12 h-12 rounded-xl bg-panel flex items-center justify-center text-brand">
                   <IconSend size={24} />
                 </div>
                 <div className="w-full">
-                  <p className="text-[11px] font-black uppercase tracking-[0.15em] text-neutral-500 mb-2">
+                  <p className="text-[11px] font-bold uppercase tracking-[0.15em] text-text-muted mb-2 font-mono">
                     Customer Phone Number
                   </p>
                   <Input
@@ -514,7 +514,7 @@ export default function POSPaymentForm() {
                     value={eBillPhone}
                     onChange={(e) => setEBillPhone(e.target.value)}
                     disabled={eBillSent}
-                    className="rounded-xl h-[46px] font-bold text-base text-center"
+                    className="rounded-[10px] h-[46px] font-bold text-base text-center font-mono"
                   />
                 </div>
                 <Button
@@ -523,7 +523,7 @@ export default function POSPaymentForm() {
                   onClick={handleSendEBill}
                   loading={eBillSending}
                   disabled={eBillSent || !eBillPhone.trim()}
-                  className="rounded-xl h-[46px] w-full shadow-md font-black tracking-widest text-xs uppercase text-white !bg-black hover:!bg-neutral-800 disabled:!bg-neutral-300 transition-all"
+                  className="rounded-[10px] h-[46px] w-full font-bold tracking-widest text-xs uppercase text-white !bg-brand hover:!bg-brand-hover disabled:!bg-panel disabled:!text-text-muted transition-colors font-mono"
                 >
                   {eBillSent ? "SMS SENT!" : "DISPATCH RECEIPT"}
                 </Button>
@@ -535,12 +535,12 @@ export default function POSPaymentForm() {
             {/* Left: Payments List & Add Payment Form (7 cols) */}
             <div className="lg:col-span-7 flex flex-col gap-4">
               {/* Payments Table */}
-              <div className="border border-neutral-200/80 rounded-2xl overflow-hidden shadow-xs bg-white">
-                <div className="px-4 py-2.5 bg-neutral-50/80 border-b border-neutral-100 flex items-center justify-between">
-                  <span className="text-[10px] font-black uppercase tracking-wider text-neutral-500 font-mono">
+              <div className="border border-card-border rounded-2xl overflow-hidden shadow-xs bg-card">
+                <div className="px-4 py-2.5 bg-surface border-b border-card-border flex items-center justify-between">
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-text-sub font-mono">
                     Allocated Payments
                   </span>
-                  <span className="text-[10px] font-bold text-neutral-400 font-mono">
+                  <span className="text-[10px] font-bold text-text-muted font-mono">
                     {payments.length} {payments.length === 1 ? "entry" : "entries"}
                   </span>
                 </div>
@@ -556,21 +556,21 @@ export default function POSPaymentForm() {
                 </div>
                 <div className="sm:hidden">
                   {payments.length === 0 ? (
-                    <div className="p-4 text-center text-xs text-neutral-400">
+                    <div className="p-4 text-center text-xs text-text-muted">
                       No payments added yet
                     </div>
                   ) : (
-                    <div className="divide-y divide-neutral-100">
+                    <div className="divide-y divide-card-border">
                       {payments.map((record) => (
                         <div
                           key={record.id}
                           className="p-3 flex items-center justify-between gap-2 text-xs"
                         >
                           <div className="min-w-0">
-                            <span className="font-bold uppercase block">
+                            <span className="font-bold uppercase block text-text-main">
                               {record.paymentMethod}
                             </span>
-                            <span className="text-[11px] font-mono text-neutral-500">
+                            <span className="text-[11px] font-mono text-text-sub">
                               {record.referenceId
                                 ? record.referenceId
                                 : record.cardNumber && record.cardNumber !== "None"
@@ -579,13 +579,13 @@ export default function POSPaymentForm() {
                             </span>
                           </div>
                           <div className="flex items-center gap-2 shrink-0">
-                            <span className="font-mono font-bold">
+                            <span className="font-mono font-bold text-text-main">
                               Rs. {record.amount.toLocaleString()}
                             </span>
                             <button
                               type="button"
                               onClick={() => handleRemovePayment(record.id)}
-                              className="text-gray-400 hover:text-red-500 p-1 bg-transparent border-none cursor-pointer"
+                              className="text-text-muted hover:text-red-600 p-1 bg-transparent border-none cursor-pointer"
                             >
                               <IconTrash size={15} />
                             </button>
@@ -598,15 +598,15 @@ export default function POSPaymentForm() {
               </div>
 
               {/* Add Payment Form */}
-              <div className="p-4 bg-neutral-50/80 border border-neutral-200/80 rounded-2xl">
-                <span className="text-[10px] font-black uppercase tracking-[0.15em] text-neutral-500 block mb-3 font-mono">
+              <div className="p-4 bg-surface border border-card-border rounded-2xl">
+                <span className="text-[10px] font-bold uppercase tracking-[0.15em] text-text-sub block mb-3 font-mono">
                   + Add Payment Tender
                 </span>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 items-end">
                   {/* Payment Method Selector */}
                   <div className="flex flex-col gap-1">
-                    <span className="text-[10px] font-black uppercase tracking-[0.15em] text-neutral-500">
+                    <span className="text-[10px] font-bold uppercase tracking-[0.15em] text-text-muted font-mono">
                       Method
                     </span>
                     <Select
@@ -616,7 +616,7 @@ export default function POSPaymentForm() {
                         setReferenceId("");
                         setCardNumber("");
                       }}
-                      className="[&_.ant-select-selector]:!rounded-xl h-[42px] font-bold w-full"
+                      className="[&_.ant-select-selector]:!rounded-[10px] h-[42px] font-bold w-full"
                       options={availableMethods.map((m) => ({
                         value: m.name.toLowerCase(),
                         label: m.name,
@@ -627,15 +627,15 @@ export default function POSPaymentForm() {
                   {/* Customer Fee Switch (if applicable) */}
                   {selectedMethod && (selectedMethod.customerFee || 0) > 0 && (
                     <div className="flex flex-col gap-1">
-                      <span className="text-[10px] font-black uppercase tracking-[0.15em] text-neutral-500 whitespace-nowrap">
+                      <span className="text-[10px] font-bold uppercase tracking-[0.15em] text-text-muted whitespace-nowrap font-mono">
                         Customer Fee ({selectedMethod.customerFee}%)
                       </span>
-                      <div className="flex items-center justify-between px-3 h-[42px] bg-white border border-neutral-200 rounded-xl">
-                        <span className="text-xs font-bold text-neutral-600">Charge Fee</span>
+                      <div className="flex items-center justify-between px-3 h-[42px] bg-card border border-card-border rounded-[10px]">
+                        <span className="text-xs font-bold text-text-sub">Charge Fee</span>
                         <Switch
                           checked={chargeCustomerFee}
                           onChange={(checked) => setChargeCustomerFee(checked)}
-                          className={chargeCustomerFee ? "bg-black" : "bg-neutral-300"}
+                          className={chargeCustomerFee ? "!bg-brand" : "!bg-border-strong"}
                         />
                       </div>
                     </div>
@@ -644,15 +644,15 @@ export default function POSPaymentForm() {
                   {/* Card Last 4 Digits (if Card) */}
                   {selectedPaymentMethod === "card" && (
                     <div className="flex flex-col gap-1">
-                      <span className="text-[10px] font-black uppercase tracking-[0.15em] text-neutral-500">
-                        Card Last 4 <span className="text-red-500">*</span>
+                      <span className="text-[10px] font-bold uppercase tracking-[0.15em] text-text-muted font-mono">
+                        Card Last 4 <span className="text-red-600">*</span>
                       </span>
                       <Input
                         value={cardNumber}
                         onChange={(e) => setCardNumber(e.target.value.slice(0, 4))}
                         maxLength={4}
                         placeholder="e.g. 4242"
-                        className="rounded-xl h-[42px] font-mono font-bold w-full"
+                        className="rounded-[10px] h-[42px] font-mono font-bold w-full"
                       />
                     </div>
                   )}
@@ -661,10 +661,10 @@ export default function POSPaymentForm() {
                   {isKokoSelected ? (
                     <div className="flex flex-col gap-1">
                       <div className="flex items-center justify-between">
-                        <span className="text-[10px] font-black uppercase tracking-[0.15em] text-neutral-900 font-mono">
-                          KOKO Reference ID <span className="text-red-500">*</span>
+                        <span className="text-[10px] font-bold uppercase tracking-[0.15em] text-text-main font-mono">
+                          KOKO Reference ID <span className="text-red-600">*</span>
                         </span>
-                        <span className="text-[9px] font-bold text-amber-700 bg-amber-50 px-1.5 py-0.2 rounded border border-amber-200">
+                        <span className="text-[9px] font-bold text-amber-800 bg-amber-50 px-1.5 py-0.2 rounded border border-amber-200 font-mono">
                           Required
                         </span>
                       </div>
@@ -672,32 +672,32 @@ export default function POSPaymentForm() {
                         value={referenceId}
                         onChange={(e) => setReferenceId(e.target.value)}
                         placeholder="Enter KOKO Payment / Order ID"
-                        className="rounded-xl h-[42px] font-mono font-bold text-xs w-full border-neutral-300 focus:border-black"
+                        className="rounded-[10px] h-[42px] font-mono font-bold text-xs w-full border-border-strong focus:border-brand"
                         autoFocus
                       />
                     </div>
                   ) : selectedPaymentMethod === "card" ? (
                     <div className="flex flex-col gap-1">
-                      <span className="text-[10px] font-black uppercase tracking-[0.15em] text-neutral-500">
+                      <span className="text-[10px] font-bold uppercase tracking-[0.15em] text-text-muted font-mono">
                         Reference / Slip ID
                       </span>
                       <Input
                         value={referenceId}
                         onChange={(e) => setReferenceId(e.target.value)}
                         placeholder="Optional (terminal slip #)"
-                        className="rounded-xl h-[42px] font-medium text-xs w-full"
+                        className="rounded-[10px] h-[42px] font-medium text-xs w-full"
                       />
                     </div>
                   ) : (
                     <div className="flex flex-col gap-1">
-                      <span className="text-[10px] font-black uppercase tracking-[0.15em] text-neutral-500">
+                      <span className="text-[10px] font-bold uppercase tracking-[0.15em] text-text-muted font-mono">
                         Reference / Note
                       </span>
                       <Input
                         value={referenceId}
                         onChange={(e) => setReferenceId(e.target.value)}
                         placeholder="Optional"
-                        className="rounded-xl h-[42px] font-medium text-xs w-full"
+                        className="rounded-[10px] h-[42px] font-medium text-xs w-full"
                       />
                     </div>
                   )}
@@ -705,24 +705,24 @@ export default function POSPaymentForm() {
                   {/* Amount / Amount to Collect */}
                   {hasCustomerFee ? (
                     <div className="flex flex-col gap-1">
-                      <span className="text-[10px] font-black uppercase tracking-[0.15em] text-emerald-700 whitespace-nowrap">
+                      <span className="text-[10px] font-bold uppercase tracking-[0.15em] text-emerald-800 whitespace-nowrap font-mono">
                         Amount to Collect
                       </span>
-                      <div className="flex items-center h-[42px] px-3 bg-emerald-50 border border-emerald-300 rounded-xl">
-                        <span className="font-black text-emerald-800 text-sm truncate font-mono">
+                      <div className="flex items-center h-[42px] px-3 bg-emerald-50 border border-emerald-300 rounded-[10px]">
+                        <span className="font-bold text-emerald-900 text-sm truncate font-mono">
                           Rs. {preCalculatedAmount.toLocaleString()}
                         </span>
                       </div>
                     </div>
                   ) : (
                     <div className="flex flex-col gap-1">
-                      <span className="text-[10px] font-black uppercase tracking-[0.15em] text-neutral-500">
+                      <span className="text-[10px] font-bold uppercase tracking-[0.15em] text-text-muted font-mono">
                         Amount (Rs)
                       </span>
                       <InputNumber
                         value={paymentAmount ? parseFloat(paymentAmount) : undefined}
                         onChange={(val) => setPaymentAmount(val?.toString() || "")}
-                        className="rounded-xl h-[42px] text-base font-black pt-0.5 w-full"
+                        className="rounded-[10px] h-[42px] text-base font-bold pt-0.5 w-full"
                         min={0}
                         placeholder="0.00"
                       />
@@ -734,7 +734,7 @@ export default function POSPaymentForm() {
                       type="primary"
                       icon={<IconPlus size={18} />}
                       onClick={handleAddPayment}
-                      className="w-full rounded-xl shadow-xs font-black text-xs uppercase tracking-wider !bg-black hover:!bg-neutral-800 text-white h-[42px] cursor-pointer"
+                      className="w-full rounded-[10px] font-bold text-xs uppercase tracking-wider !bg-brand hover:!bg-brand-hover text-white h-[42px] cursor-pointer font-mono"
                     >
                       ADD PAYMENT TENDER
                     </Button>
@@ -745,49 +745,49 @@ export default function POSPaymentForm() {
 
             {/* Right: Summary Card (5 cols) */}
             <div className="lg:col-span-5 flex flex-col gap-4">
-              <div className="p-3.5 sm:p-5 rounded-2xl border border-neutral-200/80 bg-neutral-50/70 shadow-xs flex flex-col justify-between">
+              <div className="p-3.5 sm:p-5 rounded-2xl border border-card-border bg-surface shadow-xs flex flex-col justify-between">
                 <div>
-                  <span className="text-[10px] font-black uppercase tracking-[0.2em] text-neutral-400 block mb-3 font-mono">
+                  <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-text-muted block mb-3 font-mono">
                     TRANSACTION SUMMARY
                   </span>
                   <div className="space-y-2.5">
-                    <div className="flex justify-between text-xs text-neutral-600 font-medium">
-                      <span className="uppercase tracking-wider">Subtotal:</span>
-                      <span className="font-bold text-neutral-900">Rs. {itemsTotal.toLocaleString()}</span>
+                    <div className="flex justify-between text-xs text-text-sub font-medium">
+                      <span className="uppercase tracking-wider font-mono">Subtotal:</span>
+                      <span className="font-bold text-text-main font-mono">Rs. {itemsTotal.toLocaleString()}</span>
                     </div>
                     {totalDiscount > 0 && (
-                      <div className="flex justify-between text-xs text-red-500 font-medium">
-                        <span className="uppercase tracking-wider">Discount:</span>
-                        <span className="font-bold">-Rs. {totalDiscount.toLocaleString()}</span>
+                      <div className="flex justify-between text-xs text-red-600 font-medium">
+                        <span className="uppercase tracking-wider font-mono">Discount:</span>
+                        <span className="font-bold font-mono">-Rs. {totalDiscount.toLocaleString()}</span>
                       </div>
                     )}
                     {customerFee > 0 && (
-                      <div className="flex justify-between p-2 bg-emerald-50 border border-dashed border-emerald-200 rounded-lg text-xs text-emerald-700 font-bold">
-                        <span className="uppercase tracking-wider">Customer Fee:</span>
-                        <span>Rs. {customerFee.toLocaleString()}</span>
+                      <div className="flex justify-between p-2 bg-emerald-50 border border-dashed border-emerald-200 rounded-lg text-xs text-emerald-800 font-bold">
+                        <span className="uppercase tracking-wider font-mono">Customer Fee:</span>
+                        <span className="font-mono">Rs. {customerFee.toLocaleString()}</span>
                       </div>
                     )}
-                    <div className="flex justify-between text-xs text-neutral-600 font-medium">
-                      <span className="uppercase tracking-wider">Total Paid:</span>
-                      <span className="font-bold text-neutral-900">Rs. {paymentsTotal.toLocaleString()}</span>
+                    <div className="flex justify-between text-xs text-text-sub font-medium">
+                      <span className="uppercase tracking-wider font-mono">Total Paid:</span>
+                      <span className="font-bold text-text-main font-mono">Rs. {paymentsTotal.toLocaleString()}</span>
                     </div>
                   </div>
                 </div>
 
-                <div className="mt-6 pt-4 border-t-2 border-neutral-900">
+                <div className="mt-6 pt-4 border-t-2 border-text-main">
                   <div className="flex justify-between items-baseline mb-1">
-                    <span className="font-black text-xs uppercase tracking-wider text-neutral-900">
+                    <span className="font-bold text-xs uppercase tracking-wider text-text-main font-mono">
                       {pendingDue > 0 ? "Due Amount:" : "Change Due:"}
                     </span>
                     <span
-                      className={`font-black text-2xl sm:text-3xl tracking-tight font-mono ${
-                        pendingDue > 0 ? "text-red-500" : "text-emerald-600"
+                      className={`font-extrabold text-2xl sm:text-3xl tracking-tight font-mono ${
+                        pendingDue > 0 ? "text-red-600" : "text-brand"
                       }`}
                     >
                       Rs. {Math.abs(pendingDue).toLocaleString()}
                     </span>
                   </div>
-                  <p className="text-[10px] font-semibold text-neutral-400 uppercase tracking-wider mt-1">
+                  <p className="text-[10px] font-semibold text-text-muted uppercase tracking-wider mt-1 font-mono">
                     {pendingDue > 0
                       ? "Additional payment required to complete"
                       : "Return change to customer upon completion"}
@@ -800,10 +800,10 @@ export default function POSPaymentForm() {
       </div>
 
       {/* Footer */}
-      <div className="flex flex-col-reverse sm:flex-row justify-end gap-2 sm:gap-3 p-3.5 sm:p-5 border-t border-neutral-100 bg-neutral-50/50">
+      <div className="flex flex-col-reverse sm:flex-row justify-end gap-2 sm:gap-3 p-3.5 sm:p-5 border-t border-card-border bg-surface">
         <Button
           onClick={handleClose}
-          className="h-11 sm:h-12 px-6 rounded-xl font-bold text-xs uppercase tracking-wider text-neutral-600 hover:bg-neutral-200/70 border-transparent w-full sm:w-auto"
+          className="h-11 sm:h-12 px-6 rounded-[10px] font-bold text-xs uppercase tracking-wider text-text-sub hover:text-text-main hover:bg-panel border-border-strong w-full sm:w-auto"
         >
           {completedOrder ? "CLOSE" : "CANCEL"}
         </Button>
@@ -813,7 +813,7 @@ export default function POSPaymentForm() {
             onClick={handlePlaceOrder}
             disabled={paymentsTotal < subtotal || loading}
             icon={<IconPrinter size={18} />}
-            className="h-11 sm:h-12 px-8 rounded-xl font-black shadow-lg text-xs uppercase tracking-widest text-white !bg-black hover:!bg-neutral-800 disabled:!bg-neutral-300 transition-all w-full sm:w-auto"
+            className="h-11 sm:h-12 px-8 rounded-[10px] font-bold text-xs uppercase tracking-widest text-white !bg-brand hover:!bg-brand-hover disabled:!bg-panel disabled:!text-text-muted transition-colors w-full sm:w-auto font-mono"
           >
             COMPLETE ORDER
           </Button>
@@ -823,7 +823,7 @@ export default function POSPaymentForm() {
             type="primary"
             onClick={() => window.open(invoiceUrl, "_blank")}
             icon={<IconPrinter size={18} />}
-            className="h-11 sm:h-12 px-8 rounded-xl font-black shadow-lg text-xs uppercase tracking-widest text-white !bg-black hover:!bg-neutral-800 transition-all w-full sm:w-auto"
+            className="h-11 sm:h-12 px-8 rounded-[10px] font-bold text-xs uppercase tracking-widest text-white !bg-brand hover:!bg-brand-hover transition-colors w-full sm:w-auto font-mono"
           >
             OPEN PDF
           </Button>

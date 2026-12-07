@@ -191,14 +191,14 @@ export default function POSOnlineOrdersDialog({
         );
       case "completed":
         return (
-          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9px] font-black uppercase tracking-wider bg-neutral-900 text-white whitespace-nowrap">
-            <span className="w-1.5 h-1.5 rounded-full bg-neutral-400 shrink-0" />
+          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9px] font-bold uppercase tracking-wider bg-brand text-white whitespace-nowrap font-mono">
+            <span className="w-1.5 h-1.5 rounded-full bg-emerald-300 shrink-0" />
             Completed
           </span>
         );
       default:
         return (
-          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9px] font-black uppercase tracking-wider bg-neutral-100 text-neutral-600 border border-neutral-200 whitespace-nowrap">
+          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9px] font-bold uppercase tracking-wider bg-panel text-text-sub border border-card-border whitespace-nowrap font-mono">
             {status || "Unknown"}
           </span>
         );
@@ -217,16 +217,16 @@ export default function POSOnlineOrdersDialog({
       className="pos-modal"
     >
       {/* Header */}
-      <div className="flex justify-between items-center gap-3 px-4 py-3.5 sm:px-6 sm:py-5 border-b border-neutral-800 bg-neutral-900 text-white shrink-0">
+      <div className="flex justify-between items-center gap-3 px-4 py-3.5 sm:px-6 sm:py-5 border-b border-[#252925] bg-ink text-[#f7f6f2] shrink-0">
         <div className="flex items-center gap-3 min-w-0">
-          <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-neutral-800 flex items-center justify-center text-white shrink-0">
+          <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-[10px] bg-ink-surface border border-[#2c312c] flex items-center justify-center text-[#f7f6f2] shrink-0">
             <IconTruck size={20} />
           </div>
           <div className="min-w-0">
-            <span className="text-[10px] font-black uppercase tracking-[0.2em] text-neutral-400 block truncate">
+            <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#b5b2a8] block truncate font-mono">
               ORDER FULFILLMENT
             </span>
-            <h2 className="text-base sm:text-xl font-black text-white tracking-tight leading-tight m-0 truncate">
+            <h2 className="text-base sm:text-xl font-bold text-[#f7f6f2] tracking-tight leading-tight m-0 truncate font-display">
               Orders Processing
             </h2>
           </div>
@@ -235,22 +235,22 @@ export default function POSOnlineOrdersDialog({
           type="button"
           onClick={onClose}
           aria-label="Close orders"
-          className="flex items-center justify-center w-8 h-8 rounded-xl text-neutral-400 hover:text-white hover:bg-neutral-800 transition-all cursor-pointer shrink-0 border-none bg-transparent"
+          className="flex items-center justify-center w-8 h-8 rounded-[10px] text-[#b5b2a8] hover:text-white hover:bg-ink-surface transition-colors cursor-pointer shrink-0 border-none bg-transparent"
         >
           <IconX size={20} />
         </button>
       </div>
 
-      {/* Main Content Layout: Mobile Master-Detail Switcher (< lg) + Side-by-Side (lg+) */}
-      <div className="flex flex-col lg:flex-row h-[80dvh] max-h-[740px] bg-neutral-50/50 overflow-hidden">
+      {/* Main Content Layout */}
+      <div className="flex flex-col lg:flex-row h-[80dvh] max-h-[740px] bg-canvas overflow-hidden">
         {/* Left Column: Orders List */}
         <div
           className={`${
             selectedOrder ? "hidden lg:flex" : "flex"
-          } w-full lg:w-[400px] shrink-0 flex-col border-r border-neutral-200/80 overflow-hidden bg-white h-full`}
+          } w-full lg:w-[400px] shrink-0 flex-col border-r border-card-border overflow-hidden bg-card h-full`}
         >
           {/* Status Tabs & Search */}
-          <div className="p-3 sm:p-4 border-b border-neutral-200/80 space-y-2.5 sm:space-y-3">
+          <div className="p-3 sm:p-4 border-b border-card-border space-y-2.5 sm:space-y-3">
             <div className="flex gap-1.5 overflow-x-auto pb-1 scrollbar-hide">
               {["Processing", "Pending", "Shipped", "Payment Pending", "Completed", "ALL"].map(
                 (tab) => (
@@ -258,10 +258,10 @@ export default function POSOnlineOrdersDialog({
                     key={tab}
                     type="button"
                     onClick={() => setActiveTab(tab)}
-                    className={`px-2.5 py-1.5 rounded-xl font-black text-[10px] uppercase tracking-wider transition-all whitespace-nowrap cursor-pointer border-none ${
+                    className={`px-2.5 py-1.5 rounded-[10px] font-bold text-[10px] uppercase tracking-wider transition-colors whitespace-nowrap cursor-pointer border font-mono ${
                       activeTab === tab
-                        ? "bg-black text-white shadow-sm"
-                        : "bg-neutral-100 text-neutral-600 hover:bg-neutral-200 hover:text-black"
+                        ? "bg-brand text-white border-brand shadow-xs"
+                        : "bg-surface text-text-sub border-card-border hover:bg-panel hover:text-text-main"
                     }`}
                   >
                     {tab}
@@ -274,25 +274,25 @@ export default function POSOnlineOrdersDialog({
               placeholder="Search Order ID, Customer, Phone..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              prefix={<IconSearch size={15} className="text-neutral-400 mr-1" />}
-              className="rounded-xl h-10 font-medium text-xs bg-neutral-50 border-neutral-200 focus:bg-white focus:border-black"
+              prefix={<IconSearch size={15} className="text-text-muted mr-1" />}
+              className="rounded-[10px] h-10 font-medium text-xs bg-surface border-card-border focus:bg-white focus:border-brand"
               allowClear
             />
           </div>
 
           {/* Orders Feed */}
-          <div className="flex-1 overflow-y-auto divide-y divide-neutral-100">
+          <div className="flex-1 overflow-y-auto divide-y divide-card-border">
             {loading ? (
               <div className="flex justify-center items-center h-64">
                 <Spin size="large" />
               </div>
             ) : filteredOrders.length === 0 ? (
               <div className="flex flex-col items-center justify-center h-64 text-center px-4">
-                <IconPackage size={40} className="text-neutral-300 mb-2" />
-                <p className="font-black text-xs uppercase tracking-wider text-neutral-700 m-0">
+                <IconPackage size={40} className="text-border-strong mb-2" />
+                <p className="font-bold text-xs uppercase tracking-wider text-text-sub m-0 font-mono">
                   No Orders Found
                 </p>
-                <p className="text-[11px] text-neutral-400 mt-1 m-0">
+                <p className="text-[11px] text-text-muted mt-1 m-0">
                   There are no orders currently under &apos;{activeTab}&apos;.
                 </p>
               </div>
@@ -308,16 +308,16 @@ export default function POSOnlineOrdersDialog({
                   <div
                     key={order.orderId}
                     onClick={() => setSelectedOrder(order)}
-                    className={`p-3 sm:p-4 cursor-pointer transition-all duration-150 flex flex-col gap-2 hover:bg-neutral-50 ${
-                      isSelected ? "bg-neutral-100/80 border-l-4 border-l-black" : ""
+                    className={`p-3 sm:p-4 cursor-pointer transition-colors duration-150 flex flex-col gap-2 hover:bg-surface ${
+                      isSelected ? "bg-panel/70 border-l-4 border-l-brand" : ""
                     }`}
                   >
                     <div className="flex flex-wrap items-center justify-between gap-1.5">
                       <div className="flex items-center gap-1.5 min-w-0">
-                        <span className="font-mono font-black text-xs text-neutral-950 truncate">
+                        <span className="font-mono font-bold text-xs text-text-main truncate">
                           #{order.orderId?.toUpperCase()}
                         </span>
-                        <span className="text-[9px] font-extrabold uppercase px-1.5 py-0.5 rounded bg-neutral-200 text-neutral-700 shrink-0">
+                        <span className="text-[9px] font-bold uppercase px-1.5 py-0.5 rounded bg-panel text-text-sub shrink-0 font-mono">
                           {order.from || "Website"}
                         </span>
                       </div>
@@ -325,23 +325,23 @@ export default function POSOnlineOrdersDialog({
                     </div>
 
                     <div className="flex items-center justify-between gap-2 text-xs">
-                      <div className="flex items-center gap-1.5 text-neutral-600 font-medium min-w-0">
-                        <IconUser size={14} className="text-neutral-400 shrink-0" />
+                      <div className="flex items-center gap-1.5 text-text-sub font-medium min-w-0">
+                        <IconUser size={14} className="text-text-muted shrink-0" />
                         <span className="truncate">{order.customer?.name || "Customer"}</span>
                       </div>
                       <div className="text-right shrink-0">
-                        <span className="font-black text-neutral-900 font-mono">
+                        <span className="font-bold text-text-main font-mono">
                           Rs. {order.total?.toLocaleString()}
                         </span>
                         {isCOD && order.deliveryFeePrepaid && (
-                          <div className="text-[10px] font-bold text-amber-700 font-mono">
+                          <div className="text-[10px] font-bold text-amber-800 font-mono">
                             COD Due: Rs. {codBalance.toLocaleString()}
                           </div>
                         )}
                       </div>
                     </div>
 
-                    <div className="flex items-center justify-between text-[10px] text-neutral-400 font-bold uppercase tracking-wider">
+                    <div className="flex items-center justify-between text-[10px] text-text-muted font-bold uppercase tracking-wider font-mono">
                       <span>{order.items?.length || 0} ITEMS</span>
                       <span>{order.paymentMethod?.toUpperCase() || "COD"}</span>
                     </div>
@@ -356,88 +356,88 @@ export default function POSOnlineOrdersDialog({
         <div
           className={`${
             selectedOrder ? "flex" : "hidden lg:flex"
-          } flex-1 flex-col overflow-hidden bg-neutral-50/40 h-full min-w-0`}
+          } flex-1 flex-col overflow-hidden bg-canvas h-full min-w-0`}
         >
           {selectedOrder ? (
             <>
               {/* Mobile Back Bar (< lg) */}
-              <div className="lg:hidden px-3.5 py-2.5 bg-white border-b border-neutral-200 flex items-center justify-between gap-2 shrink-0">
+              <div className="lg:hidden px-3.5 py-2.5 bg-card border-b border-card-border flex items-center justify-between gap-2 shrink-0">
                 <button
                   type="button"
                   onClick={() => setSelectedOrder(null)}
-                  className="inline-flex items-center gap-1.5 text-xs font-black uppercase tracking-wider text-neutral-800 bg-neutral-100 hover:bg-neutral-200 px-3 py-1.5 rounded-xl border-none cursor-pointer font-mono"
+                  className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-text-main bg-surface hover:bg-panel px-3 py-1.5 rounded-[10px] border border-card-border cursor-pointer font-mono"
                 >
                   <IconArrowLeft size={14} />
                   Back to Orders
                 </button>
-                <span className="font-mono font-black text-xs text-neutral-500">
+                <span className="font-mono font-bold text-xs text-text-muted">
                   #{selectedOrder.orderId?.toUpperCase()}
                 </span>
               </div>
 
               <div className="flex-1 flex flex-col h-full overflow-y-auto p-3.5 sm:p-6 space-y-4 sm:space-y-5">
                 {/* Order Header Card */}
-                <div className="bg-white p-3.5 sm:p-5 rounded-2xl border border-neutral-200/80 shadow-xs space-y-3">
+                <div className="bg-card p-3.5 sm:p-5 rounded-2xl border border-card-border shadow-xs space-y-3">
                   <div className="flex items-center justify-between flex-wrap gap-2">
                     <div className="min-w-0">
-                      <span className="text-[10px] font-black uppercase tracking-[0.2em] text-neutral-400 block">
+                      <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-text-muted block font-mono">
                         ORDER DETAILS
                       </span>
-                      <h3 className="text-lg sm:text-xl font-black text-neutral-950 tracking-tight font-mono m-0 break-all">
+                      <h3 className="text-lg sm:text-xl font-bold text-text-main tracking-tight font-mono m-0 break-all">
                         #{selectedOrder.orderId?.toUpperCase()}
                       </h3>
                     </div>
                     {getStatusBadge(selectedOrder.status)}
                   </div>
 
-                  <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4 pt-3 border-t border-neutral-100 text-xs">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4 pt-3 border-t border-card-border text-xs">
                     <div className="min-w-0">
-                      <span className="text-[10px] font-bold text-neutral-400 uppercase tracking-wider block">
+                      <span className="text-[10px] font-bold text-text-muted uppercase tracking-wider block font-mono">
                         Customer
                       </span>
-                      <p className="font-bold text-neutral-900 truncate m-0">
+                      <p className="font-bold text-text-main truncate m-0">
                         {selectedOrder.customer?.name || "Guest"}
                       </p>
-                      <p className="text-neutral-500 font-mono text-[11px] m-0">
+                      <p className="text-text-sub font-mono text-[11px] m-0">
                         {selectedOrder.customer?.phone || "No phone"}
                       </p>
                     </div>
                     <div className="min-w-0">
-                      <span className="text-[10px] font-bold text-neutral-400 uppercase tracking-wider block">
+                      <span className="text-[10px] font-bold text-text-muted uppercase tracking-wider block font-mono">
                         Delivery Location
                       </span>
-                      <p className="font-bold text-neutral-900 truncate m-0">
+                      <p className="font-bold text-text-main truncate m-0">
                         {selectedOrder.deliveryAddress?.city || "Standard Delivery"}
                       </p>
-                      <p className="text-neutral-500 text-[11px] truncate m-0">
+                      <p className="text-text-sub text-[11px] truncate m-0">
                         {selectedOrder.deliveryAddress?.address || "Website Delivery"}
                       </p>
                     </div>
                     <div>
-                      <span className="text-[10px] font-bold text-neutral-400 uppercase tracking-wider block">
+                      <span className="text-[10px] font-bold text-text-muted uppercase tracking-wider block font-mono">
                         Payment
                       </span>
-                      <p className="font-bold text-neutral-900 m-0">
+                      <p className="font-bold text-text-main m-0 font-mono">
                         {selectedOrder.paymentMethod?.toUpperCase() || "COD"}
                       </p>
                       <span
-                        className={`text-[10px] font-black uppercase inline-block mt-0.5 px-2 py-0.5 rounded ${
+                        className={`text-[10px] font-bold uppercase inline-block mt-0.5 px-2 py-0.5 rounded font-mono ${
                           selectedOrder.paymentStatus?.toLowerCase() === "paid"
-                            ? "bg-neutral-900 text-white"
-                            : "bg-amber-50 text-amber-700"
+                            ? "bg-brand text-white"
+                            : "bg-amber-50 text-amber-800 border border-amber-200"
                         }`}
                       >
                         {selectedOrder.paymentStatus || "Pending"}
                       </span>
                     </div>
                     <div>
-                      <span className="text-[10px] font-bold text-neutral-400 uppercase tracking-wider block">
+                      <span className="text-[10px] font-bold text-text-muted uppercase tracking-wider block font-mono">
                         Date &amp; Source
                       </span>
-                      <p className="font-bold text-neutral-900 m-0">
+                      <p className="font-bold text-text-main m-0">
                         {formatSLDate(selectedOrder.createdAt) || "Recently"}
                       </p>
-                      <span className="text-[10px] font-mono text-neutral-400 uppercase">
+                      <span className="text-[10px] font-mono text-text-muted uppercase">
                         {selectedOrder.from || "Website"}
                       </span>
                     </div>
@@ -445,30 +445,30 @@ export default function POSOnlineOrdersDialog({
                 </div>
 
                 {/* Items Card */}
-                <div className="bg-white p-3.5 sm:p-5 rounded-2xl border border-neutral-200/80 shadow-xs space-y-3">
-                  <span className="text-[10px] font-black uppercase tracking-[0.2em] text-neutral-400 block">
+                <div className="bg-card p-3.5 sm:p-5 rounded-2xl border border-card-border shadow-xs space-y-3">
+                  <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-text-muted block font-mono">
                     ORDER ITEMS ({selectedOrder.items?.length || 0})
                   </span>
-                  <div className="divide-y divide-neutral-100 max-h-60 overflow-y-auto pr-1">
+                  <div className="divide-y divide-card-border max-h-60 overflow-y-auto pr-1">
                     {selectedOrder.items?.map((item, idx) => (
                       <div
                         key={idx}
                         className="py-2.5 flex items-center justify-between gap-2.5 text-xs"
                       >
                         <div className="flex items-center gap-2.5 min-w-0">
-                          <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-lg bg-neutral-100 flex items-center justify-center font-black text-xs text-neutral-700 shrink-0 border border-neutral-200">
+                          <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-lg bg-surface flex items-center justify-center font-bold text-xs text-text-main shrink-0 border border-card-border font-mono">
                             {item.quantity}x
                           </div>
                           <div className="min-w-0">
-                            <p className="font-bold text-neutral-900 leading-tight m-0 break-words">
+                            <p className="font-bold text-text-main leading-tight m-0 break-words">
                               {item.name}
                             </p>
-                            <p className="text-[10px] text-neutral-400 uppercase font-semibold m-0">
+                            <p className="text-[10px] text-text-muted uppercase font-semibold m-0 font-mono">
                               {item.variantName || item.size || "Standard"} • Size {item.size || "-"}
                             </p>
                           </div>
                         </div>
-                        <span className="font-mono font-bold text-neutral-900 shrink-0">
+                        <span className="font-mono font-bold text-text-main shrink-0">
                           Rs. {(item.price * item.quantity).toLocaleString()}
                         </span>
                       </div>
@@ -486,26 +486,26 @@ export default function POSOnlineOrdersDialog({
                     const codBalance = Math.max(0, (selectedOrder.total || 0) - shippingFee);
 
                     return (
-                      <div className="pt-3 border-t-2 border-neutral-900 space-y-1.5">
+                      <div className="pt-3 border-t-2 border-text-main space-y-1.5">
                         <div className="flex justify-between items-baseline gap-2">
-                          <span className="font-black text-xs uppercase tracking-wider text-neutral-900">
+                          <span className="font-bold text-xs uppercase tracking-wider text-text-main font-mono">
                             Total Order Amount
                           </span>
-                          <span className="font-black text-lg sm:text-xl text-neutral-950 font-mono">
+                          <span className="font-extrabold text-lg sm:text-xl text-text-main font-mono">
                             Rs. {selectedOrder.total?.toLocaleString()}
                           </span>
                         </div>
                         {isFeePrepaid && (
                           <>
-                            <div className="flex justify-between items-center text-xs font-bold text-emerald-600">
+                            <div className="flex justify-between items-center text-xs font-bold text-emerald-700">
                               <span>Prepaid Delivery Fee (Online)</span>
                               <span className="font-mono">- Rs. {shippingFee.toLocaleString()}</span>
                             </div>
-                            <div className="flex justify-between items-baseline pt-1.5 border-t border-dashed border-neutral-200">
-                              <span className="font-black text-xs uppercase tracking-wider text-amber-700">
+                            <div className="flex justify-between items-baseline pt-1.5 border-t border-dashed border-border-strong">
+                              <span className="font-bold text-xs uppercase tracking-wider text-amber-800 font-mono">
                                 COD Balance to Collect
                               </span>
-                              <span className="font-black text-base sm:text-lg text-amber-700 font-mono">
+                              <span className="font-bold text-base sm:text-lg text-amber-800 font-mono">
                                 Rs. {codBalance.toLocaleString()}
                               </span>
                             </div>
@@ -517,22 +517,22 @@ export default function POSOnlineOrdersDialog({
                 </div>
 
                 {/* Fulfillment Controls */}
-                <div className="bg-white p-3.5 sm:p-5 rounded-2xl border border-neutral-200/80 shadow-xs space-y-3.5">
-                  <span className="text-[10px] font-black uppercase tracking-[0.2em] text-neutral-400 block">
+                <div className="bg-card p-3.5 sm:p-5 rounded-2xl border border-card-border shadow-xs space-y-3.5">
+                  <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-text-muted block font-mono">
                     FULFILLMENT CONTROLS
                   </span>
 
                   {selectedOrder.status?.toLowerCase() === "completed" ? (
-                    <div className="p-3.5 sm:p-4 rounded-xl bg-neutral-100/90 border border-neutral-200 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+                    <div className="p-3.5 sm:p-4 rounded-xl bg-surface border border-card-border flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
                       <div className="flex items-center gap-2.5">
-                        <div className="w-8 h-8 rounded-lg bg-neutral-950 text-white flex items-center justify-center shrink-0">
+                        <div className="w-8 h-8 rounded-lg bg-brand text-white flex items-center justify-center shrink-0">
                           <IconCheck size={18} />
                         </div>
                         <div>
-                          <p className="text-xs font-black text-neutral-900 m-0">
+                          <p className="text-xs font-bold text-text-main m-0">
                             Order Completed &amp; Fulfilled
                           </p>
-                          <p className="text-[11px] text-neutral-500 m-0 font-mono mt-0.5">
+                          <p className="text-[11px] text-text-sub m-0 font-mono mt-0.5">
                             {selectedOrder.courier || "Courier"}{" "}
                             {selectedOrder.trackingNumber
                               ? `• Ref: ${selectedOrder.trackingNumber}`
@@ -543,7 +543,7 @@ export default function POSOnlineOrdersDialog({
                       <Button
                         onClick={() => handlePrintSlip(selectedOrder)}
                         icon={<IconPrinter size={16} />}
-                        className="h-10 px-4 rounded-xl font-bold text-xs uppercase tracking-wider text-neutral-800 bg-white hover:bg-neutral-100 border-neutral-300 shadow-2xs w-full sm:w-auto"
+                        className="h-10 px-4 rounded-[10px] font-bold text-xs uppercase tracking-wider text-text-main bg-card hover:bg-panel border-border-strong w-full sm:w-auto"
                       >
                         Print Slip
                       </Button>
@@ -552,7 +552,7 @@ export default function POSOnlineOrdersDialog({
                     <>
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         <div className="space-y-1.5">
-                          <label className="text-[10px] font-black uppercase tracking-wider text-neutral-500 block">
+                          <label className="text-[10px] font-bold uppercase tracking-wider text-text-muted block font-mono">
                             Courier Partner
                           </label>
                           <Select
@@ -572,14 +572,14 @@ export default function POSOnlineOrdersDialog({
                         </div>
 
                         <div className="space-y-1.5">
-                          <label className="text-[10px] font-black uppercase tracking-wider text-neutral-500 block">
-                            Courier Tracking Reference <span className="text-red-500">*</span>
+                          <label className="text-[10px] font-bold uppercase tracking-wider text-text-muted block font-mono">
+                            Courier Tracking Reference <span className="text-red-600">*</span>
                           </label>
                           <Input
                             placeholder="e.g. DMX-984321..."
                             value={trackingNumber}
                             onChange={(e) => setTrackingNumber(e.target.value)}
-                            className="rounded-xl h-11 font-mono font-bold text-xs"
+                            className="rounded-[10px] h-11 font-mono font-bold text-xs"
                           />
                         </div>
                       </div>
@@ -591,7 +591,7 @@ export default function POSOnlineOrdersDialog({
                             loading={processingId === selectedOrder.orderId}
                             onClick={() => handleConfirmOrder(selectedOrder)}
                             icon={<IconCheck size={18} />}
-                            className="w-full sm:flex-1 h-11 sm:h-12 rounded-xl font-black text-xs uppercase tracking-widest text-white !bg-blue-600 hover:!bg-blue-700 border-none shadow-md flex items-center justify-center gap-2"
+                            className="w-full sm:flex-1 h-11 sm:h-12 rounded-[10px] font-bold text-xs uppercase tracking-widest text-white !bg-brand hover:!bg-brand-hover border-none flex items-center justify-center gap-2 font-mono"
                           >
                             CONFIRM ORDER
                           </Button>
@@ -602,7 +602,7 @@ export default function POSOnlineOrdersDialog({
                             loading={processingId === selectedOrder.orderId}
                             onClick={() => handleProcessOrder(selectedOrder)}
                             icon={<IconTruck size={18} />}
-                            className="w-full sm:flex-1 h-11 sm:h-12 rounded-xl font-black text-xs uppercase tracking-widest text-white !bg-black hover:!bg-neutral-800 border-none shadow-md flex items-center justify-center gap-2"
+                            className="w-full sm:flex-1 h-11 sm:h-12 rounded-[10px] font-bold text-xs uppercase tracking-widest text-white !bg-brand hover:!bg-brand-hover border-none flex items-center justify-center gap-2 font-mono"
                           >
                             DISPATCH &amp; MARK SHIPPED
                           </Button>
@@ -610,7 +610,7 @@ export default function POSOnlineOrdersDialog({
                         <Button
                           onClick={() => handlePrintSlip(selectedOrder)}
                           icon={<IconPrinter size={18} />}
-                          className="w-full sm:w-auto h-11 sm:h-12 px-5 rounded-xl font-bold text-xs uppercase tracking-wider text-neutral-700 hover:bg-neutral-100 border-neutral-300 flex items-center justify-center gap-1.5"
+                          className="w-full sm:w-auto h-11 sm:h-12 px-5 rounded-[10px] font-bold text-xs uppercase tracking-wider text-text-sub hover:text-text-main hover:bg-panel border-border-strong flex items-center justify-center gap-1.5"
                         >
                           Print Slip
                         </Button>
@@ -621,12 +621,12 @@ export default function POSOnlineOrdersDialog({
               </div>
             </>
           ) : (
-            <div className="flex-1 flex flex-col items-center justify-center p-8 text-center text-neutral-400">
-              <IconTruck size={48} className="text-neutral-300 mb-3" />
-              <h4 className="font-black text-sm uppercase tracking-wider text-neutral-800">
+            <div className="flex-1 flex flex-col items-center justify-center p-8 text-center text-text-muted">
+              <IconTruck size={48} className="text-border-strong mb-3" />
+              <h4 className="font-bold text-sm uppercase tracking-wider text-text-main font-display">
                 Select an Order
               </h4>
-              <p className="text-xs text-neutral-400 max-w-xs mt-1">
+              <p className="text-xs text-text-muted max-w-xs mt-1">
                 Choose a website order from the left list to review items, process fulfillment, or generate slips.
               </p>
             </div>

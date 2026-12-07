@@ -4,7 +4,7 @@
 export interface BrandLogoProps {
   className?: string;
   variant?: "full" | "short";
-  tone?: "dark" | "light" | "auto";
+  tone?: "dark" | "light";
 }
 
 const ASSET_MAP = {
@@ -34,29 +34,6 @@ export default function BrandLogo({
     variant === "short"
       ? `neverbe-brand-logo neverbe-brand-mark ${className}`.trim()
       : `neverbe-brand-logo ${className}`.trim();
-
-  if (resolvedTone === "auto") {
-    return (
-      <>
-        <img
-          src={asset.dark}
-          alt="neverbe."
-          width={asset.width}
-          height={asset.height}
-          decoding="async"
-          className={`${baseClass} dark:hidden`.trim()}
-        />
-        <img
-          src={asset.light}
-          alt="neverbe."
-          width={asset.width}
-          height={asset.height}
-          decoding="async"
-          className={`${baseClass} hidden dark:block`.trim()}
-        />
-      </>
-    );
-  }
 
   return (
     <img
