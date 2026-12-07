@@ -220,6 +220,14 @@
   background: var(--pos-accent) !important;
 }
 
+.ant-pagination .ant-pagination-item-active {
+  background: var(--pos-accent) !important;
+  border-color: var(--pos-accent) !important;
+}
+.ant-pagination .ant-pagination-item-active a {
+  color: #ffffff !important;
+}
+
 .pos-search-input input {
   font-size: 13px !important;
   font-weight: 500 !important;

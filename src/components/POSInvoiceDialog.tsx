@@ -301,7 +301,7 @@ export default function POSInvoiceDialog({
       render: (_: any, record: any) => (
         <button
           onClick={() => handleViewInvoice(record)}
-          className="text-green-600 hover:text-green-800 transition-all"
+          className="text-brand hover:text-brand-hover transition-all cursor-pointer"
           title="View Invoice"
         >
           <IconEye size={18} />

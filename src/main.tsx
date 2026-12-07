@@ -70,7 +70,6 @@ createRoot(document.getElementById("root")!).render(
             },
             Pagination: {
               itemActiveBg: "#183d2b",
-              colorPrimary: "#ffffff",
             },
             Segmented: {
               itemSelectedBg: "#183d2b",
