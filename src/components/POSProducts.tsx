@@ -339,7 +339,7 @@ export default function POSProducts() {
                   )}
                   {item.variantName && (
                     <div
-                      className="absolute bottom-2 right-2 bg-ink/90 backdrop-blur-md text-[#f7f6f2] px-2 py-0.5 text-[9px] font-bold tracking-wider uppercase rounded-md shadow-xs border border-[#2c312c] z-10 max-w-[90px] sm:max-w-[130px] truncate font-mono"
+                      className="absolute bottom-2 right-2 bg-card/95 backdrop-blur-sm text-text-main px-2 py-0.5 text-[9px] font-bold tracking-wider uppercase rounded-md shadow-xs border border-card-border z-10 max-w-[90px] sm:max-w-[130px] truncate font-mono"
                       title={item.variantName}
                     >
                       {item.variantName}

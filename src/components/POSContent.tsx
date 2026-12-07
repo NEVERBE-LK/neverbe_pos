@@ -44,7 +44,7 @@ export default function POSContent() {
 
       {/* Mobile Sticky Checkout Bar (< lg) */}
       {items.length > 0 && (
-        <div className="lg:hidden sticky bottom-0 z-30 bg-ink text-[#f7f6f2] px-3.5 py-2.5 border-t border-[#252925] flex items-center justify-between gap-2 shadow-2xl">
+        <div className="lg:hidden sticky bottom-0 z-30 bg-brand text-[#f7f6f2] px-3.5 py-2.5 border-t border-white/15 flex items-center justify-between gap-2 shadow-2xl">
           <button
             type="button"
             onClick={() =>
@@ -52,7 +52,7 @@ export default function POSContent() {
             }
             className="text-left min-w-0 bg-transparent border-none text-[#f7f6f2] cursor-pointer p-0"
           >
-            <span className="block text-[10px] font-bold uppercase tracking-wider text-[#b5b2a8] font-mono">
+            <span className="block text-[10px] font-bold uppercase tracking-wider text-white/75 font-mono">
               {items.length} {items.length === 1 ? "Item" : "Items"} in Cart
             </span>
             <span className="block text-sm font-black font-mono truncate">

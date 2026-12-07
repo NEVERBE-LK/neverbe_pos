@@ -406,18 +406,18 @@ export default function POSPaymentForm() {
       className="pos-modal"
     >
       {/* Header */}
-      <div className="flex justify-between items-center gap-3 px-4 py-3.5 sm:px-6 sm:py-5 border-b border-[#252925] bg-ink text-[#f7f6f2]">
+      <div className="flex justify-between items-center gap-3 px-4 py-3.5 sm:px-6 sm:py-5 border-b border-white/15 bg-brand text-[#f7f6f2]">
         <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
-          <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-[10px] bg-ink-surface border border-[#2c312c] flex items-center justify-center font-bold text-xs text-[#f7f6f2] shrink-0 font-mono">
+          <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-[10px] bg-white/12 border border-white/20 flex items-center justify-center font-bold text-xs text-[#f7f6f2] shrink-0 font-mono">
             Rs
           </div>
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-1.5">
-              <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#b5b2a8] font-mono">
+              <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-white/75 font-mono">
                 PAYMENT TENDER
               </span>
               {invoiceId && (
-                <span className="bg-ink-surface text-[#f7f6f2] border border-[#2c312c] font-mono text-[10px] font-bold px-2 py-0.5 rounded">
+                <span className="bg-white/12 text-[#f7f6f2] border border-white/20 font-mono text-[10px] font-bold px-2 py-0.5 rounded">
                   #{invoiceId.toUpperCase()}
                 </span>
               )}
@@ -430,7 +430,7 @@ export default function POSPaymentForm() {
         <button
           type="button"
           onClick={handleClose}
-          className="flex items-center justify-center w-8 h-8 rounded-full text-[#b5b2a8] hover:text-white hover:bg-ink-surface transition-colors cursor-pointer shrink-0 border-none bg-transparent"
+          className="flex items-center justify-center w-8 h-8 rounded-full text-white/75 hover:text-white hover:bg-white/12 transition-colors cursor-pointer shrink-0 border-none bg-transparent"
         >
           <IconX size={20} />
         </button>
@@ -444,7 +444,7 @@ export default function POSPaymentForm() {
           </div>
         ) : completedOrder ? (
           <div className="flex flex-col gap-6 items-center w-full py-2">
-            <div className="text-center w-full bg-ink text-[#f7f6f2] border border-[#252925] rounded-2xl p-6 relative overflow-hidden">
+            <div className="text-center w-full bg-brand text-[#f7f6f2] border border-white/15 rounded-2xl p-6 relative overflow-hidden">
               <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-brand via-emerald-400 to-brand" />
               <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-brand text-white border border-emerald-400/30 text-[10px] font-bold tracking-widest uppercase mb-2 font-mono">
                 VERIFIED TRANSACTION
@@ -452,7 +452,7 @@ export default function POSPaymentForm() {
               <h3 className="text-[#f7f6f2] font-bold text-2xl tracking-tight mb-1 font-display">
                 Order Completed Successfully
               </h3>
-              <p className="text-[#b5b2a8] text-xs font-semibold uppercase tracking-wider font-mono">
+              <p className="text-white/75 text-xs font-semibold uppercase tracking-wider font-mono">
                 Order #{completedOrder.orderId?.toUpperCase()} · LKR {completedOrder.total?.toLocaleString()}
               </p>
             </div>

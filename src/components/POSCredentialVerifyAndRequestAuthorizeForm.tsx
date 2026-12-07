@@ -131,13 +131,13 @@ export default function POSCredentialVerifyAndRequestAuthorizeForm({
       styles={{ body: { padding: 0 } }}
       className="pos-modal shadow-2xl"
     >
-      <div className="border-b border-[#252925] bg-ink text-[#f7f6f2] px-4 py-4 sm:px-6 sm:py-5">
+      <div className="border-b border-white/15 bg-brand text-[#f7f6f2] px-4 py-4 sm:px-6 sm:py-5">
         <div className="flex items-center gap-3">
-          <div className="w-9 h-9 sm:w-10 sm:h-10 bg-ink-surface border border-[#2c312c] rounded-[10px] flex items-center justify-center text-[#f7f6f2] shrink-0">
+          <div className="w-9 h-9 sm:w-10 sm:h-10 bg-white/12 border border-white/20 rounded-[10px] flex items-center justify-center text-[#f7f6f2] shrink-0">
             <IconLock size={19} />
           </div>
           <div className="min-w-0">
-            <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#b5b2a8] block mb-0.5 font-mono">
+            <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-white/75 block mb-0.5 font-mono">
               CLEARANCE OVERRIDE
             </span>
             <h3 className="text-base sm:text-lg font-bold text-[#f7f6f2] leading-tight m-0 truncate font-display">

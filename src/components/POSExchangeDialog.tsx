@@ -543,13 +543,13 @@ export default function POSExchangeDialog({
       className="pos-modal"
     >
       {/* Header */}
-      <div className="flex justify-between items-center gap-3 px-4 py-3.5 sm:px-6 sm:py-5 border-b border-[#252925] bg-ink text-[#f7f6f2] shrink-0">
+      <div className="flex justify-between items-center gap-3 px-4 py-3.5 sm:px-6 sm:py-5 border-b border-white/15 bg-brand text-[#f7f6f2] shrink-0">
         <div className="flex items-center gap-3 min-w-0">
-          <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-[10px] bg-ink-surface border border-[#2c312c] flex items-center justify-center text-[#f7f6f2] shrink-0">
+          <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-[10px] bg-white/12 border border-white/20 flex items-center justify-center text-[#f7f6f2] shrink-0">
             <IconArrowsExchange size={20} />
           </div>
           <div className="min-w-0">
-            <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#b5b2a8] block mb-0.5 truncate font-mono">
+            <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-white/75 block mb-0.5 truncate font-mono">
               RETURN &amp; EXCHANGE PROTOCOL
             </span>
             <h2 className="text-base sm:text-xl font-bold text-[#f7f6f2] tracking-tight leading-tight m-0 truncate font-display">
@@ -560,7 +560,7 @@ export default function POSExchangeDialog({
         <button
           type="button"
           onClick={handleClose}
-          className="flex items-center justify-center w-8 h-8 rounded-full text-[#b5b2a8] hover:text-white hover:bg-ink-surface transition-colors cursor-pointer shrink-0 border-none bg-transparent"
+          className="flex items-center justify-center w-8 h-8 rounded-full text-white/75 hover:text-white hover:bg-white/12 transition-colors cursor-pointer shrink-0 border-none bg-transparent"
         >
           <IconX size={20} />
         </button>

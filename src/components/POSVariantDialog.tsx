@@ -293,10 +293,10 @@ export default function POSVariantDialog({
       className="pos-modal"
     >
       {/* Header */}
-      <div className="flex justify-between items-start gap-3 px-4 py-3.5 sm:px-6 sm:py-5 border-b border-[#252925] bg-ink text-[#f7f6f2]">
+      <div className="flex justify-between items-start gap-3 px-4 py-3.5 sm:px-6 sm:py-5 border-b border-white/15 bg-brand text-[#f7f6f2]">
         <div className="min-w-0">
           <div className="flex items-center gap-2 mb-1">
-            <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#b5b2a8] font-mono">
+            <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-white/75 font-mono">
               ITEM CONFIGURATOR
             </span>
             {discountPercent > 0 && (
@@ -310,7 +310,7 @@ export default function POSVariantDialog({
               {product.name}
             </h2>
             {selectedVariant && formatVariantName(selectedVariant) && formatVariantName(selectedVariant) !== "Standard" && (
-              <span className="bg-ink-surface text-[#f7f6f2] border border-[#2c312c] px-2.5 py-0.5 rounded-lg text-xs font-bold tracking-wider uppercase font-mono">
+              <span className="bg-white/12 text-[#f7f6f2] border border-white/20 px-2.5 py-0.5 rounded-lg text-xs font-bold tracking-wider uppercase font-mono">
                 {formatVariantName(selectedVariant)}
               </span>
             )}
@@ -329,7 +329,7 @@ export default function POSVariantDialog({
         <button
           type="button"
           onClick={onClose}
-          className="flex items-center justify-center w-8 h-8 rounded-full text-[#b5b2a8] hover:text-white hover:bg-ink-surface transition-colors cursor-pointer shrink-0 border-none bg-transparent"
+          className="flex items-center justify-center w-8 h-8 rounded-full text-white/75 hover:text-white hover:bg-white/12 transition-colors cursor-pointer shrink-0 border-none bg-transparent"
         >
           <IconX size={20} />
         </button>

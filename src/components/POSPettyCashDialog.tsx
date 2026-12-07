@@ -181,13 +181,13 @@ export default function POSPettyCashDialog({ open, onClose }: POSPettyCashDialog
       className="pos-modal"
     >
       {/* Header */}
-      <div className="flex justify-between items-center gap-3 px-4 py-4 sm:px-6 sm:py-5 border-b border-[#252925] bg-ink text-[#f7f6f2]">
+      <div className="flex justify-between items-center gap-3 px-4 py-4 sm:px-6 sm:py-5 border-b border-white/15 bg-brand text-[#f7f6f2]">
         <div className="flex items-center gap-3 min-w-0">
-          <div className="w-9 h-9 sm:w-10 sm:h-10 bg-ink-surface border border-[#2c312c] rounded-[10px] flex items-center justify-center text-[#f7f6f2] shrink-0">
+          <div className="w-9 h-9 sm:w-10 sm:h-10 bg-white/12 border border-white/20 rounded-[10px] flex items-center justify-center text-[#f7f6f2] shrink-0">
             <IconCash size={20} />
           </div>
           <div className="flex flex-col min-w-0">
-            <span className="text-[10px] uppercase font-bold tracking-[0.2em] text-[#b5b2a8] font-mono truncate">
+            <span className="text-[10px] uppercase font-bold tracking-[0.2em] text-white/75 font-mono truncate">
               CASH MANAGEMENT
             </span>
             <h2 className="text-base sm:text-lg font-bold tracking-tight text-[#f7f6f2] leading-tight m-0 truncate font-display">
@@ -199,7 +199,7 @@ export default function POSPettyCashDialog({ open, onClose }: POSPettyCashDialog
           type="button"
           onClick={onClose}
           aria-label="Close petty cash"
-          className="flex items-center justify-center w-8 h-8 rounded-full text-[#b5b2a8] hover:text-white hover:bg-ink-surface transition-colors cursor-pointer shrink-0 border-none bg-transparent"
+          className="flex items-center justify-center w-8 h-8 rounded-full text-white/75 hover:text-white hover:bg-white/12 transition-colors cursor-pointer shrink-0 border-none bg-transparent"
         >
           <IconX size={20} />
         </button>

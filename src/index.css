@@ -28,8 +28,6 @@
   --color-text-muted: #757268;
   --color-brand: #183d2b;
   --color-brand-hover: #112c1f;
-  --color-ink: #111412;
-  --color-ink-surface: #1c1f1c;
 }
 
 @layer base {
@@ -41,7 +39,6 @@
     --pos-card: #ffffff;
     --pos-border: #e3dfd5;
     --pos-border-strong: #d4d0c5;
-    --pos-ink: #111412;
     --pos-text-primary: #111210;
     --pos-text-secondary: #525049;
     --pos-text-muted: #757268;

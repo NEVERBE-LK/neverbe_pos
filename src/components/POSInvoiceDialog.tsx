@@ -382,7 +382,7 @@ export default function POSInvoiceDialog({
       className="pos-modal"
     >
       {/* Header */}
-      <div className="flex justify-between items-center gap-3 px-4 py-3.5 sm:px-6 sm:py-5 border-b border-[#252925] bg-ink text-[#f7f6f2] shrink-0">
+      <div className="flex justify-between items-center gap-3 px-4 py-3.5 sm:px-6 sm:py-5 border-b border-white/15 bg-brand text-[#f7f6f2] shrink-0">
         <div className="flex items-center gap-2.5 min-w-0">
           {selectedOrder && receiptMode !== "choice" && (
             <button
@@ -391,13 +391,13 @@ export default function POSInvoiceDialog({
                 setReceiptMode("choice");
                 setInvoiceUrl(null);
               }}
-              className="text-[#b5b2a8] hover:text-white mr-1 transition-colors border-none bg-transparent cursor-pointer shrink-0"
+              className="text-white/75 hover:text-white mr-1 transition-colors border-none bg-transparent cursor-pointer shrink-0"
             >
               <IconArrowLeft size={20} />
             </button>
           )}
           <div className="min-w-0">
-            <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#b5b2a8] block mb-0.5 truncate font-mono">
+            <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-white/75 block mb-0.5 truncate font-mono">
               ORDER REPRINT &amp; ARCHIVE
             </span>
             <h2 className="text-base sm:text-xl font-bold text-[#f7f6f2] tracking-tight leading-tight m-0 truncate font-display">
@@ -408,7 +408,7 @@ export default function POSInvoiceDialog({
         <button
           type="button"
           onClick={handleClose}
-          className="flex items-center justify-center w-8 h-8 rounded-full text-[#b5b2a8] hover:text-white hover:bg-ink-surface transition-colors cursor-pointer shrink-0 border-none bg-transparent"
+          className="flex items-center justify-center w-8 h-8 rounded-full text-white/75 hover:text-white hover:bg-white/12 transition-colors cursor-pointer shrink-0 border-none bg-transparent"
         >
           <IconX size={20} />
         </button>
@@ -418,14 +418,14 @@ export default function POSInvoiceDialog({
       <div className="p-0 max-h-[76dvh] min-h-0 sm:min-h-[420px] overflow-y-auto bg-canvas">
         {selectedOrder ? (
           <div className="flex flex-col items-center p-3.5 sm:p-6 bg-card min-h-0 sm:min-h-[420px]">
-            <div className="text-center w-full bg-ink text-[#f7f6f2] border border-[#252925] rounded-2xl p-4 sm:p-6 mb-4 sm:mb-6">
-              <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#b5b2a8] block mb-1 font-mono">
+            <div className="text-center w-full bg-brand text-[#f7f6f2] border border-white/15 rounded-2xl p-4 sm:p-6 mb-4 sm:mb-6">
+              <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-white/75 block mb-1 font-mono">
                 ARCHIVED TRANSACTION
               </span>
               <h3 className="text-[#f7f6f2] font-bold text-lg sm:text-2xl tracking-tight mb-1 break-all font-mono">
                 Invoice #{selectedOrder.orderId?.toUpperCase()}
               </h3>
-              <p className="text-[#b5b2a8] text-xs font-semibold uppercase tracking-wider font-mono">
+              <p className="text-white/75 text-xs font-semibold uppercase tracking-wider font-mono">
                 Status: {selectedOrder.status} ({selectedOrder.paymentStatus}) • Net: Rs.{" "}
                 {(selectedOrder.netTotal ?? selectedOrder.total ?? 0).toLocaleString()}
               </p>

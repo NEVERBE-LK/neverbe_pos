@@ -76,16 +76,16 @@ export default function POSStockDialog() {
         className="pos-modal"
       >
         {/* Header */}
-        <div className="border-b border-[#252925] bg-ink text-[#f7f6f2] px-4 py-4 sm:px-6 sm:py-5">
+        <div className="border-b border-white/15 bg-brand text-[#f7f6f2] px-4 py-4 sm:px-6 sm:py-5">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div className="min-w-0">
-              <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#b5b2a8] block mb-1 font-mono">
+              <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-white/75 block mb-1 font-mono">
                 LOCATION CHECKPOINT
               </span>
               <h2 className="text-lg sm:text-xl font-bold text-[#f7f6f2] tracking-tight leading-tight m-0 font-display">
                 Select Stock Location
               </h2>
-              <p className="text-xs text-[#b5b2a8] mt-1 font-medium m-0">
+              <p className="text-xs text-white/75 mt-1 font-medium m-0">
                 Choose the store or warehouse terminal to load inventory from.
               </p>
             </div>
@@ -93,7 +93,7 @@ export default function POSStockDialog() {
               type="button"
               onClick={handleLogout}
               disabled={loggingOut}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[10px] bg-ink-surface hover:bg-red-600 text-[#f7f6f2] hover:text-white transition-colors duration-200 text-[10px] font-bold uppercase tracking-wider font-mono cursor-pointer shrink-0 border border-[#2c312c] hover:border-red-600"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[10px] bg-white/12 hover:bg-red-600 text-[#f7f6f2] hover:text-white transition-colors duration-200 text-[10px] font-bold uppercase tracking-wider font-mono cursor-pointer shrink-0 border border-white/20 hover:border-red-600"
               title="Sign out of current account"
             >
               <IconLogout size={14} />

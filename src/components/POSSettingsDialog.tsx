@@ -75,9 +75,9 @@ export default function POSSettingsDialog({
         className="pos-modal"
       >
         {/* Header */}
-        <div className="flex justify-between items-center gap-3 px-4 py-4 sm:px-6 sm:py-5 border-b border-[#252925] bg-ink text-[#f7f6f2]">
+        <div className="flex justify-between items-center gap-3 px-4 py-4 sm:px-6 sm:py-5 border-b border-white/15 bg-brand text-[#f7f6f2]">
           <div className="min-w-0">
-            <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#b5b2a8] block mb-0.5 font-mono truncate">
+            <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-white/75 block mb-0.5 font-mono truncate">
               TERMINAL CONTROL
             </span>
             <h2 className="text-lg sm:text-xl font-bold text-[#f7f6f2] tracking-tight leading-tight m-0 truncate font-display">
@@ -88,7 +88,7 @@ export default function POSSettingsDialog({
             type="button"
             onClick={onClose}
             aria-label="Close settings"
-            className="flex items-center justify-center w-8 h-8 rounded-full text-[#b5b2a8] hover:text-white hover:bg-ink-surface transition-colors cursor-pointer shrink-0 border-none bg-transparent"
+            className="flex items-center justify-center w-8 h-8 rounded-full text-white/75 hover:text-white hover:bg-white/12 transition-colors cursor-pointer shrink-0 border-none bg-transparent"
           >
             <IconX size={20} />
           </button>

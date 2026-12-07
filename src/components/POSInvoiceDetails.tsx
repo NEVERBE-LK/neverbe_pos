@@ -59,9 +59,9 @@ export default function POSInvoiceDetails() {
   return (
     <div id="pos-cart-section" className="flex-1 flex flex-col rounded-2xl shadow-xs border border-card-border overflow-hidden bg-card mt-1 lg:mt-0">
       {/* Studio Terminal Header */}
-      <div className="px-3.5 py-3 sm:px-5 sm:py-4 bg-ink text-[#f7f6f2] flex justify-between items-center rounded-t-2xl border-b border-[#252925] shrink-0 gap-2">
+      <div className="px-3.5 py-3 sm:px-5 sm:py-4 bg-brand text-[#f7f6f2] flex justify-between items-center rounded-t-2xl border-b border-white/15 shrink-0 gap-2">
         <div className="flex items-center gap-3 min-w-0">
-          <div className="w-9 h-9 rounded-[10px] bg-ink-surface border border-[#2c312c] flex items-center justify-center text-[#f7f6f2] shrink-0">
+          <div className="w-9 h-9 rounded-[10px] bg-white/12 border border-white/20 flex items-center justify-center text-[#f7f6f2] shrink-0">
             <IconReceipt size={18} />
           </div>
           <div className="min-w-0">
@@ -69,7 +69,7 @@ export default function POSInvoiceDetails() {
               Current Order
             </h2>
             {todayOrdersCount !== undefined && (
-              <span className="text-[10px] font-bold text-[#b5b2a8] font-mono tracking-wider block mt-0.5">
+              <span className="text-[10px] font-bold text-white/75 font-mono tracking-wider block mt-0.5">
                 #{todayOrdersCount} TODAY
               </span>
             )}
@@ -77,7 +77,7 @@ export default function POSInvoiceDetails() {
         </div>
 
         <div className="flex items-center gap-2 shrink-0">
-          <span className="bg-ink-surface text-[#f7f6f2] px-3 py-1.5 rounded-[10px] font-bold font-mono text-xs border border-[#2c312c] tracking-wider">
+          <span className="bg-white/12 text-[#f7f6f2] px-3 py-1.5 rounded-[10px] font-bold font-mono text-xs border border-white/20 tracking-wider">
             #{invoiceId || "------"}
           </span>
         </div>
