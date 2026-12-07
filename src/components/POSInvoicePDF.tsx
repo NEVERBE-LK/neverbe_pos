@@ -64,11 +64,13 @@ const POSInvoicePDF: React.FC<InvoicePDFProps> = ({ order }) => {
   const prepaidShipping = isFeePrepaid ? (order.shippingFee || 450) : 0;
   const codBalance = Math.max(0, (order.total || 0) - prepaidShipping);
 
+  const logoSrc = typeof window !== "undefined" ? `${window.location.origin}/logo.png` : "/logo.png";
+
   return (
     <Document>
       <Page size={{ width: "48mm", height: "274mm" }} style={styles.page}>
         <View style={styles.header}>
-          <Text style={{ fontSize: 9, fontWeight: "bold" }}>neverbe.</Text>
+          <Image src={logoSrc} style={{ width: 58, height: 14, alignSelf: "center", marginBottom: 2 }} />
           <Text style={{ fontSize: 7 }}>330/4/10 New Kandy Road</Text>
           <Text style={{ fontSize: 7 }}>Delgoda</Text>
           <Text style={{ fontSize: 7 }}>+94 70 520 8999</Text>

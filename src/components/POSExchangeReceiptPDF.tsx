@@ -1,5 +1,5 @@
 import React from "react";
-import { Document, Page, Text, View, StyleSheet } from "@react-pdf/renderer";
+import { Document, Page, Text, View, StyleSheet, Image } from "@react-pdf/renderer";
 import { formatSLDate } from "../utils/date";
 
 const styles = StyleSheet.create({
@@ -41,11 +41,12 @@ interface POSExchangeReceiptPDFProps {
 
 export default function POSExchangeReceiptPDF({ exchange, creditNote }: POSExchangeReceiptPDFProps) {
   const diff = Number(exchange?.priceDifference || 0);
+  const logoSrc = typeof window !== "undefined" ? `${window.location.origin}/logo.png` : "/logo.png";
   return (
     <Document>
       <Page size={{ width: 136, height: 600 }} style={styles.page}>
         <View style={styles.header}>
-          <Text style={styles.title}>neverbe.</Text>
+          <Image src={logoSrc} style={{ width: 58, height: 14, alignSelf: "center", marginBottom: 2 }} />
           <Text style={styles.subtitle}>EXCHANGE & CREDIT RECEIPT</Text>
           <Text>{formatSLDate(exchange?.createdAt || new Date().toISOString())}</Text>
         </View>
