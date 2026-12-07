@@ -9,7 +9,7 @@ function POSRouteWrapper() {
 
   useEffect(() => {
     if (currentUser) {
-      document.title = "neverbe. — Point of Sale";
+      document.title = "POS";
     }
   }, [currentUser]);
 

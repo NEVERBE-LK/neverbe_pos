@@ -462,9 +462,9 @@ export default function POSPaymentForm() {
                 <button
                   type="button"
                   onClick={generatePhysicalBill}
-                  className="group flex flex-col items-center justify-center p-5 rounded-2xl border-2 border-[#e3dfd5] bg-white hover:border-[#183d2b] hover:shadow-lg hover:-translate-y-0.5 transition-all duration-200 w-full gap-2.5 cursor-pointer"
+                  className="group flex flex-col items-center justify-center p-5 rounded-2xl border-2 border-neutral-200 bg-white hover:border-black hover:shadow-xl hover:shadow-black/5 hover:-translate-y-1 transition-all duration-300 w-full gap-2.5 cursor-pointer"
                 >
-                  <div className="w-16 h-16 rounded-xl bg-[#f4f3ef] flex items-center justify-center text-[#111210] group-hover:bg-[#183d2b] group-hover:text-white transition-colors duration-200">
+                  <div className="w-16 h-16 rounded-xl bg-neutral-100 flex items-center justify-center text-neutral-900 group-hover:bg-black group-hover:text-white transition-all duration-300">
                     <IconPrinter size={32} className="group-hover:scale-110 transition-transform duration-300" />
                   </div>
                   <div className="flex flex-col items-center">
@@ -475,9 +475,9 @@ export default function POSPaymentForm() {
                 
                 <button
                   onClick={() => setReceiptMode("ebill")}
-                  className="group flex flex-col items-center justify-center p-6 rounded-2xl border-2 border-[#e3dfd5] bg-white hover:border-[#183d2b] hover:shadow-lg hover:-translate-y-0.5 transition-all duration-200 w-full sm:w-60 gap-3 cursor-pointer"
+                  className="group flex flex-col items-center justify-center p-6 rounded-2xl border-2 border-neutral-200 bg-white hover:border-black hover:shadow-xl hover:shadow-black/5 hover:-translate-y-1 transition-all duration-300 w-full sm:w-60 gap-3"
                 >
-                  <div className="w-16 h-16 rounded-xl bg-[#f4f3ef] flex items-center justify-center text-[#111210] group-hover:bg-[#183d2b] group-hover:text-white transition-colors duration-200">
+                  <div className="w-16 h-16 rounded-xl bg-neutral-100 flex items-center justify-center text-neutral-900 group-hover:bg-black group-hover:text-white transition-all duration-300">
                     <IconSend size={32} className="group-hover:scale-110 transition-transform duration-300" />
                   </div>
                   <div className="flex flex-col items-center">
@@ -523,7 +523,7 @@ export default function POSPaymentForm() {
                   onClick={handleSendEBill}
                   loading={eBillSending}
                   disabled={eBillSent || !eBillPhone.trim()}
-                  className="rounded-[10px] h-[46px] w-full shadow-sm font-bold tracking-wider text-xs uppercase text-white !bg-[#183d2b] hover:!bg-[#112c1f] disabled:!bg-neutral-300 transition-colors"
+                  className="rounded-xl h-[46px] w-full shadow-md font-black tracking-widest text-xs uppercase text-white !bg-black hover:!bg-neutral-800 disabled:!bg-neutral-300 transition-all"
                 >
                   {eBillSent ? "SMS SENT!" : "DISPATCH RECEIPT"}
                 </Button>
@@ -635,7 +635,7 @@ export default function POSPaymentForm() {
                         <Switch
                           checked={chargeCustomerFee}
                           onChange={(checked) => setChargeCustomerFee(checked)}
-                          className={chargeCustomerFee ? "bg-[#183d2b]" : "bg-neutral-300"}
+                          className={chargeCustomerFee ? "bg-black" : "bg-neutral-300"}
                         />
                       </div>
                     </div>
@@ -672,7 +672,7 @@ export default function POSPaymentForm() {
                         value={referenceId}
                         onChange={(e) => setReferenceId(e.target.value)}
                         placeholder="Enter KOKO Payment / Order ID"
-                        className="rounded-[10px] h-[42px] font-mono font-bold text-xs w-full border-[#e3dfd5] focus:border-[#183d2b]"
+                        className="rounded-xl h-[42px] font-mono font-bold text-xs w-full border-neutral-300 focus:border-black"
                         autoFocus
                       />
                     </div>
@@ -734,7 +734,7 @@ export default function POSPaymentForm() {
                       type="primary"
                       icon={<IconPlus size={18} />}
                       onClick={handleAddPayment}
-                      className="w-full rounded-[10px] shadow-xs font-bold text-xs uppercase tracking-wider !bg-[#183d2b] hover:!bg-[#112c1f] text-white h-[42px] cursor-pointer"
+                      className="w-full rounded-xl shadow-xs font-black text-xs uppercase tracking-wider !bg-black hover:!bg-neutral-800 text-white h-[42px] cursor-pointer"
                     >
                       ADD PAYMENT TENDER
                     </Button>
@@ -813,7 +813,7 @@ export default function POSPaymentForm() {
             onClick={handlePlaceOrder}
             disabled={paymentsTotal < subtotal || loading}
             icon={<IconPrinter size={18} />}
-            className="h-11 sm:h-12 px-8 rounded-[10px] font-bold shadow-sm text-xs uppercase tracking-wider text-white !bg-[#183d2b] hover:!bg-[#112c1f] disabled:!bg-neutral-300 transition-colors w-full sm:w-auto"
+            className="h-11 sm:h-12 px-8 rounded-xl font-black shadow-lg text-xs uppercase tracking-widest text-white !bg-black hover:!bg-neutral-800 disabled:!bg-neutral-300 transition-all w-full sm:w-auto"
           >
             COMPLETE ORDER
           </Button>
@@ -823,7 +823,7 @@ export default function POSPaymentForm() {
             type="primary"
             onClick={() => window.open(invoiceUrl, "_blank")}
             icon={<IconPrinter size={18} />}
-            className="h-11 sm:h-12 px-8 rounded-[10px] font-bold shadow-sm text-xs uppercase tracking-wider text-white !bg-[#183d2b] hover:!bg-[#112c1f] transition-colors w-full sm:w-auto"
+            className="h-11 sm:h-12 px-8 rounded-xl font-black shadow-lg text-xs uppercase tracking-widest text-white !bg-black hover:!bg-neutral-800 transition-all w-full sm:w-auto"
           >
             OPEN PDF
           </Button>

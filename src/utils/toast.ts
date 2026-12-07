@@ -1,12 +1,12 @@
 import toast from "react-hot-toast";
 
-// Tactile Urban Studio POS toast style
+// Nike-like minimalist toast style
 const baseStyle = {
-  border: "1px solid #E3DFD5",
+  border: "1px solid #E5E7EB",
   padding: "12px 16px",
-  color: "#111210",
+  color: "#111827",
   background: "#FFFFFF",
-  borderRadius: "10px",
+  borderRadius: "2px",
   fontWeight: "700",
   fontSize: "0.80rem",
   textTransform: "uppercase" as const,

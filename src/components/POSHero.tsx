@@ -194,16 +194,16 @@ export default function POSHero() {
     <>
       <div className="flex flex-col gap-2.5 sm:gap-3">
         {/* Top Header Row with Brand & Status */}
-        <div className="p-2.5 sm:p-4 flex flex-col md:flex-row md:items-center justify-between gap-2.5 sm:gap-3 bg-white rounded-2xl shadow-xs border border-[#e3dfd5]">
+        <div className="p-2.5 sm:p-4 flex flex-col md:flex-row md:items-center justify-between gap-2.5 sm:gap-3 bg-white rounded-2xl shadow-sm border border-neutral-200/80">
           {/* Brand Logo & Location */}
           <div className="flex flex-wrap items-center gap-2">
             <div className="flex items-center pr-2.5 border-r border-neutral-200">
               <BrandLogo variant="short" className="h-5 sm:h-6 w-auto text-black shrink-0" />
             </div>
 
-            {/* Location Selector */}
+            {/* Location Pill */}
             <div
-              className="flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3.5 h-9 sm:h-11 rounded-xl bg-[#183d2b] text-white cursor-pointer transition-all duration-200 hover:bg-[#112c1f] shadow-xs shrink-0 group"
+              className="flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3.5 h-9 sm:h-11 rounded-xl bg-neutral-950 text-white cursor-pointer transition-all duration-200 hover:bg-neutral-800 shadow-sm shrink-0 group"
               onClick={handleLocationClick}
               role="button"
               tabIndex={0}
@@ -234,7 +234,7 @@ export default function POSHero() {
               <button
                 type="button"
                 onClick={() => setShowExchangeDialog(true)}
-                className="flex items-center justify-center w-full h-10 sm:w-11 sm:h-11 rounded-xl bg-neutral-100 hover:bg-[#183d2b] text-neutral-700 hover:text-white border border-neutral-200 transition-all duration-200 shadow-xs shrink-0 cursor-pointer"
+                className="flex items-center justify-center w-full h-10 sm:w-11 sm:h-11 rounded-xl bg-neutral-100 hover:bg-black text-neutral-700 hover:text-white border border-neutral-200 transition-all duration-200 shadow-xs hover:shadow-md shrink-0 cursor-pointer"
                 aria-label="Exchange"
               >
                 <IconArrowsExchange size={19} />
@@ -244,7 +244,7 @@ export default function POSHero() {
               <button
                 type="button"
                 onClick={() => setShowInvoicesForm(true)}
-                className="flex items-center justify-center w-full h-10 sm:w-11 sm:h-11 rounded-xl bg-neutral-100 hover:bg-[#183d2b] text-neutral-700 hover:text-white border border-neutral-200 transition-all duration-200 shadow-xs shrink-0 cursor-pointer"
+                className="flex items-center justify-center w-full h-10 sm:w-11 sm:h-11 rounded-xl bg-neutral-100 hover:bg-black text-neutral-700 hover:text-white border border-neutral-200 transition-all duration-200 shadow-xs hover:shadow-md shrink-0 cursor-pointer"
                 aria-label="Invoices"
               >
                 <IconReceipt size={19} />
@@ -254,12 +254,12 @@ export default function POSHero() {
               <button
                 type="button"
                 onClick={handleOnlineOrdersClick}
-                className="flex items-center justify-center w-full h-10 sm:w-11 sm:h-11 rounded-xl bg-neutral-100 hover:bg-[#183d2b] text-neutral-700 hover:text-white border border-neutral-200 transition-all duration-200 shadow-xs shrink-0 cursor-pointer relative"
+                className="flex items-center justify-center w-full h-10 sm:w-11 sm:h-11 rounded-xl bg-neutral-100 hover:bg-black text-neutral-700 hover:text-white border border-neutral-200 transition-all duration-200 shadow-xs hover:shadow-md shrink-0 cursor-pointer relative"
                 aria-label="Orders Processing"
               >
                 <IconTruck size={19} />
                 {processingOrdersCount > 0 && (
-                  <span className="absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 bg-[#183d2b] text-white text-[9px] font-black rounded-full flex items-center justify-center border-2 border-white font-mono shadow-xs z-10">
+                  <span className="absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 bg-black text-white text-[9px] font-black rounded-full flex items-center justify-center border-2 border-white font-mono shadow-xs z-10">
                     {processingOrdersCount > 9 ? "9+" : processingOrdersCount}
                   </span>
                 )}
@@ -269,7 +269,7 @@ export default function POSHero() {
               <button
                 type="button"
                 onClick={() => setShowNotificationsDrawer(true)}
-                className="flex items-center justify-center w-full h-10 sm:w-11 sm:h-11 rounded-xl bg-neutral-100 hover:bg-[#183d2b] text-neutral-700 hover:text-white border border-neutral-200 transition-all duration-200 shadow-xs shrink-0 cursor-pointer relative"
+                className="flex items-center justify-center w-full h-10 sm:w-11 sm:h-11 rounded-xl bg-neutral-100 hover:bg-black text-neutral-700 hover:text-white border border-neutral-200 transition-all duration-200 shadow-xs hover:shadow-md shrink-0 cursor-pointer relative"
                 aria-label="Order Alerts"
               >
                 <IconBell size={19} />
@@ -284,7 +284,7 @@ export default function POSHero() {
               <button
                 type="button"
                 onClick={handlePettyCashClick}
-                className="flex items-center justify-center w-full h-10 sm:w-11 sm:h-11 rounded-xl bg-neutral-100 hover:bg-[#183d2b] text-neutral-700 hover:text-white border border-neutral-200 transition-all duration-200 shadow-xs shrink-0 cursor-pointer"
+                className="flex items-center justify-center w-full h-10 sm:w-11 sm:h-11 rounded-xl bg-neutral-100 hover:bg-black text-neutral-700 hover:text-white border border-neutral-200 transition-all duration-200 shadow-xs hover:shadow-md shrink-0 cursor-pointer"
                 aria-label="Petty Cash"
               >
                 <IconCash size={19} />
@@ -294,7 +294,7 @@ export default function POSHero() {
               <button
                 type="button"
                 onClick={() => setShowSettingsDialog(true)}
-                className="flex items-center justify-center w-full h-10 sm:w-11 sm:h-11 rounded-xl bg-neutral-100 hover:bg-[#183d2b] text-neutral-700 hover:text-white border border-neutral-200 transition-all duration-200 shadow-xs shrink-0 cursor-pointer"
+                className="flex items-center justify-center w-full h-10 sm:w-11 sm:h-11 rounded-xl bg-neutral-100 hover:bg-black text-neutral-700 hover:text-white border border-neutral-200 transition-all duration-200 shadow-xs hover:shadow-md shrink-0 cursor-pointer"
                 aria-label="Settings"
               >
                 <IconSettings size={19} />
@@ -329,11 +329,11 @@ export default function POSHero() {
                 }
               }}
               prefix={<IconSearch size={18} className="text-zinc-400 mr-1.5 shrink-0" />}
-              className="pos-search-input flex-1 rounded-[10px] bg-[#f7f6f2] border-[#e3dfd5] focus:bg-white focus:border-[#183d2b] hover:bg-white h-10 sm:h-12 shadow-none"
+              className="pos-search-input flex-1 rounded-xl bg-neutral-50 border-neutral-200 focus:bg-white focus:border-black hover:bg-white h-10 sm:h-12 shadow-none"
             />
             <button
               type="submit"
-              className="shrink-0 inline-flex items-center justify-center px-3.5 sm:px-6 h-10 sm:h-12 bg-[#183d2b] hover:bg-[#112c1f] text-white font-bold text-xs uppercase tracking-wider rounded-[10px] transition-colors duration-200 cursor-pointer active:scale-95 select-none border-none"
+              className="shrink-0 inline-flex items-center justify-center px-3.5 sm:px-6 h-10 sm:h-12 bg-black hover:bg-neutral-800 text-white font-extrabold text-xs uppercase tracking-wider rounded-xl transition-all duration-200 shadow-sm hover:shadow-md cursor-pointer active:scale-95 select-none border-none"
             >
               Search
             </button>

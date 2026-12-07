@@ -162,13 +162,13 @@ export default function POSStockDialog() {
                       onClick={() => handleChange(stock.id)}
                       className={`p-4 rounded-2xl border-2 transition-all cursor-pointer flex items-center gap-3.5 ${
                         isSelected
-                          ? "border-[#183d2b] bg-[#183d2b] text-white shadow-sm"
-                          : "border-[#e3dfd5] hover:border-[#183d2b] bg-white text-[#111210]"
+                          ? "border-black bg-neutral-950 text-white shadow-md shadow-black/10 scale-[1.01]"
+                          : "border-neutral-200 hover:border-black bg-white text-neutral-800"
                       }`}
                     >
                       <div
                         className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 transition-colors ${
-                          isSelected ? "bg-white/15 text-white" : "bg-[#f4f3ef] text-[#525049]"
+                          isSelected ? "bg-neutral-800 text-white" : "bg-neutral-100 text-neutral-700"
                         }`}
                       >
                         <IconBuilding size={20} />
@@ -183,7 +183,7 @@ export default function POSStockDialog() {
                         </p>
                         <p
                           className={`text-[10px] font-bold font-mono mt-0.5 truncate ${
-                            isSelected ? "text-white/75" : "text-neutral-400"
+                            isSelected ? "text-neutral-400" : "text-neutral-400"
                           }`}
                         >
                           ID: {stock.id}
@@ -222,7 +222,7 @@ export default function POSStockDialog() {
               type="primary"
               onClick={handleConfirm}
               disabled={!selectedStockId || isStocksLoading || stocks.length === 0}
-              className="font-bold h-10 sm:h-11 px-6 rounded-[10px] shadow-sm text-xs uppercase tracking-wider text-white !bg-[#183d2b] hover:!bg-[#112c1f] disabled:!bg-neutral-300 transition-colors w-full sm:w-auto"
+              className="font-black h-10 sm:h-11 px-6 rounded-xl shadow-md text-xs uppercase tracking-widest text-white !bg-black hover:!bg-neutral-800 disabled:!bg-neutral-300 transition-all w-full sm:w-auto"
             >
               Confirm Location
             </Button>

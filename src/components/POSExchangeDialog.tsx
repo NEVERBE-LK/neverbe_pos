@@ -606,7 +606,7 @@ export default function POSExchangeDialog({
                 <Button
                   icon={<IconPrinter size={16} />}
                   onClick={handlePrintExchangeReceipt}
-                  className="h-11 sm:h-12 px-6 rounded-[10px] font-bold text-xs uppercase tracking-wider border-[#183d2b] text-[#183d2b] w-full sm:w-auto"
+                  className="h-11 sm:h-12 px-6 rounded-xl font-black text-xs uppercase tracking-wider border-black text-black w-full sm:w-auto"
                 >
                   Print Exchange Receipt
                 </Button>
@@ -614,7 +614,7 @@ export default function POSExchangeDialog({
               <Button
                 type="primary"
                 onClick={handleClose}
-                className="h-11 sm:h-12 px-8 rounded-[10px] font-bold text-xs uppercase tracking-wider text-white !bg-[#183d2b] hover:!bg-[#112c1f] w-full sm:w-auto"
+                className="h-11 sm:h-12 px-8 rounded-xl font-black text-xs uppercase tracking-widest text-white !bg-black hover:!bg-neutral-800 w-full sm:w-auto"
               >
                 Close
               </Button>
@@ -640,7 +640,7 @@ export default function POSExchangeDialog({
                 onClick={handleSearchOrder}
                 loading={loading}
                 disabled={!orderId.trim()}
-                className="rounded-[10px] font-bold text-xs uppercase tracking-wider shadow-sm text-white !bg-[#183d2b] hover:!bg-[#112c1f] w-full sm:w-auto sm:min-w-[100px]"
+                className="rounded-xl font-black text-xs uppercase tracking-wider shadow-md text-white !bg-black hover:!bg-neutral-800 w-full sm:w-auto sm:min-w-[100px]"
               >
                 <IconSearch size={20} />
               </Button>
@@ -791,7 +791,7 @@ export default function POSExchangeDialog({
                     type="primary"
                     htmlType="submit"
                     loading={searching}
-                    className="rounded-[10px] font-bold text-xs uppercase tracking-wider shadow-sm text-white !bg-[#183d2b] hover:!bg-[#112c1f] shrink-0"
+                    className="rounded-xl font-black text-xs uppercase tracking-wider shadow-md text-white !bg-black hover:!bg-neutral-800 shrink-0"
                   >
                     <IconSearch size={18} />
                   </Button>
@@ -938,10 +938,10 @@ export default function POSExchangeDialog({
                       key={opt.value}
                       type="button"
                       onClick={() => setRefundMethod(opt.value as any)}
-                      className={`px-4 py-2 border-2 rounded-[10px] font-bold text-xs uppercase tracking-wider transition-colors ${
+                      className={`px-4 py-2 border-2 rounded-xl font-black text-xs uppercase tracking-wider transition-all ${
                         refundMethod === opt.value
-                          ? "border-[#183d2b] bg-[#183d2b] text-white shadow-xs"
-                          : "border-[#e3dfd5] hover:border-[#183d2b] text-[#111210] bg-white"
+                          ? "border-black bg-black text-white shadow-md"
+                          : "border-neutral-300 hover:border-black text-neutral-800 bg-white"
                       }`}
                     >
                       {opt.label}
@@ -970,10 +970,10 @@ export default function POSExchangeDialog({
                     <button
                       key={pm.paymentId}
                       onClick={() => setPaymentMethod(pm.name)}
-                      className={`px-4 py-2 border-2 rounded-[10px] font-bold text-xs uppercase tracking-wider transition-colors ${
+                      className={`px-4 py-2 border-2 rounded-xl font-black text-xs uppercase tracking-wider transition-all ${
                         paymentMethod === pm.name
-                          ? "border-[#183d2b] bg-[#183d2b] text-white shadow-xs"
-                          : "border-[#e3dfd5] hover:border-[#183d2b] text-[#111210] bg-white"
+                          ? "border-black bg-black text-white shadow-md shadow-black/10"
+                          : "border-neutral-300 hover:border-black text-neutral-800 bg-white"
                       }`}
                     >
                       {pm.name}
@@ -1008,7 +1008,7 @@ export default function POSExchangeDialog({
               returnedItems.length === 0 ||
               (priceDifference > 0 && !paymentMethod)
             }
-            className="h-11 sm:h-12 px-8 rounded-[10px] font-bold text-xs uppercase tracking-wider text-white shadow-sm !bg-[#183d2b] hover:!bg-[#112c1f] disabled:!bg-neutral-300 transition-colors w-full sm:w-auto"
+            className="h-11 sm:h-12 px-8 rounded-xl font-black text-xs uppercase tracking-widest text-white shadow-md !bg-black hover:!bg-neutral-800 disabled:!bg-neutral-300 transition-all w-full sm:w-auto"
           >
             PROCESS EXCHANGE
           </Button>

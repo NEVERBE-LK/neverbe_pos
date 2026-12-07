@@ -334,7 +334,7 @@ export default function POSInvoiceDialog({
           type="primary"
           onClick={handlePrint}
           icon={<IconPrinter size={18} />}
-          className="h-10 px-6 rounded-[10px] font-bold text-xs uppercase tracking-wider shadow-sm text-white !bg-[#183d2b] hover:!bg-[#112c1f]"
+          className="h-10 px-6 rounded-xl font-black text-xs uppercase tracking-wider shadow-md text-white !bg-black hover:!bg-neutral-800"
         >
           Print
         </Button>
@@ -451,9 +451,9 @@ export default function POSInvoiceDialog({
                 <button
                   type="button"
                   onClick={generatePhysicalBill}
-                  className="group flex flex-col items-center justify-center p-4 sm:p-5 rounded-2xl border-2 border-[#e3dfd5] bg-white hover:border-[#183d2b] hover:shadow-lg transition-all duration-200 w-full gap-2.5 cursor-pointer"
+                  className="group flex flex-col items-center justify-center p-4 sm:p-5 rounded-2xl border-2 border-neutral-200 bg-white hover:border-black hover:shadow-xl transition-all duration-300 w-full gap-2.5 cursor-pointer"
                 >
-                  <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-xl bg-[#f4f3ef] flex items-center justify-center text-[#111210] group-hover:bg-[#183d2b] group-hover:text-white transition-colors">
+                  <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-xl bg-neutral-100 flex items-center justify-center text-neutral-900 group-hover:bg-black group-hover:text-white transition-all">
                     <IconPrinter size={26} />
                   </div>
                   <div className="flex flex-col items-center">
@@ -465,9 +465,9 @@ export default function POSInvoiceDialog({
                 <button
                   type="button"
                   onClick={() => setReceiptMode("ebill")}
-                  className="group flex flex-col items-center justify-center p-4 sm:p-5 rounded-2xl border-2 border-[#e3dfd5] bg-white hover:border-[#183d2b] hover:shadow-lg transition-all duration-200 w-full gap-2.5 cursor-pointer"
+                  className="group flex flex-col items-center justify-center p-4 sm:p-5 rounded-2xl border-2 border-neutral-200 bg-white hover:border-black hover:shadow-xl transition-all duration-300 w-full gap-2.5 cursor-pointer"
                 >
-                  <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-xl bg-[#f4f3ef] flex items-center justify-center text-[#111210] group-hover:bg-[#183d2b] group-hover:text-white transition-colors">
+                  <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-xl bg-neutral-100 flex items-center justify-center text-neutral-900 group-hover:bg-black group-hover:text-white transition-all">
                     <IconSend size={26} />
                   </div>
                   <div className="flex flex-col items-center">
@@ -655,7 +655,7 @@ export default function POSInvoiceDialog({
                   onClick={handleSendEBill}
                   loading={eBillSending}
                   disabled={eBillSent || !eBillPhone.trim()}
-                  className="rounded-[10px] h-[46px] w-full shadow-sm font-bold tracking-wider text-xs uppercase text-white !bg-[#183d2b] hover:!bg-[#112c1f] disabled:!bg-neutral-300 border-none transition-colors"
+                  className="rounded-xl h-[46px] w-full shadow-md font-black tracking-widest text-xs uppercase text-white !bg-black hover:!bg-neutral-800 disabled:!bg-neutral-300 border-none transition-all"
                 >
                   {eBillSent ? "SMS SENT!" : "DISPATCH RECEIPT"}
                 </Button>
@@ -689,7 +689,7 @@ export default function POSInvoiceDialog({
                 size="large"
                 onClick={handleSearch}
                 loading={loading}
-                className="rounded-[10px] font-bold text-xs uppercase tracking-wider shadow-sm text-white !bg-[#183d2b] hover:!bg-[#112c1f] w-full sm:w-auto sm:min-w-[100px]"
+                className="rounded-xl font-black text-xs uppercase tracking-wider shadow-md text-white !bg-black hover:!bg-neutral-800 w-full sm:w-auto sm:min-w-[100px]"
               >
                 Search
               </Button>
@@ -743,7 +743,7 @@ export default function POSInvoiceDialog({
                         size="small"
                         icon={<IconEye size={14} />}
                         onClick={() => handleViewInvoice(record)}
-                        className="w-full h-9 rounded-[10px] font-bold text-xs !bg-[#183d2b] hover:!bg-[#112c1f] text-white border-none"
+                        className="w-full h-9 rounded-xl font-bold text-xs !bg-black text-white border-none"
                       >
                         Open Invoice
                       </Button>
