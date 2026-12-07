@@ -45,7 +45,7 @@ export default function POSExchangeReceiptPDF({ exchange, creditNote }: POSExcha
     <Document>
       <Page size={{ width: 136, height: 600 }} style={styles.page}>
         <View style={styles.header}>
-          <Text style={styles.title}>NEVERBE</Text>
+          <Text style={styles.title}>neverbe.</Text>
           <Text style={styles.subtitle}>EXCHANGE & CREDIT RECEIPT</Text>
           <Text>{formatSLDate(exchange?.createdAt || new Date().toISOString())}</Text>
         </View>
@@ -119,7 +119,7 @@ export default function POSExchangeReceiptPDF({ exchange, creditNote }: POSExcha
         </View>
 
         <View style={styles.footer}>
-          <Text>Thank you for shopping with NEVERBE!</Text>
+          <Text>Thank you for shopping with neverbe.!</Text>
           <Text>Hotline: 070 520 8990</Text>
         </View>
       </Page>

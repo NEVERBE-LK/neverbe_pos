@@ -194,7 +194,7 @@ export default function POSSettingsDialog({
         {/* Footer */}
         <div className="px-4 py-3 sm:px-6 sm:py-4 border-t border-neutral-100 bg-neutral-50/50 flex items-center justify-between gap-2">
           <span className="text-[11px] font-mono font-bold text-neutral-400">
-            NEVERBE POS v{__APP_VERSION__}
+            neverbe. POS v{__APP_VERSION__}
           </span>
           <Button
             onClick={onClose}

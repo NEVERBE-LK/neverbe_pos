@@ -9,7 +9,7 @@ export interface BrandLogoProps {
 
 export default function BrandLogo({
   className = "",
-  variant = "full",
+  variant = "short",
 }: BrandLogoProps) {
   if (variant === "short") {
     return (

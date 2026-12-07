@@ -100,7 +100,7 @@ export default function POSProducts() {
             variantId,
             variantName,
             thumbnail: getVariantThumbnail(variant, product),
-            brand: product.brand || "NEVERBE",
+            brand: product.brand || "neverbe.",
             name: product.name,
             sellingPrice,
             finalPrice,
@@ -358,7 +358,7 @@ export default function POSProducts() {
                 <div className="p-2.5 sm:p-3.5 flex flex-col flex-1 border-t border-neutral-100 bg-white">
                   <div className="flex items-center justify-between gap-1 mb-1">
                     <span className="block text-zinc-400 font-extrabold text-[9px] tracking-widest uppercase truncate">
-                      {item.brand || "NEVERBE"}
+                      {item.brand || "neverbe."}
                     </span>
                     {item.variantName && (
                       <span

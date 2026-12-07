@@ -198,7 +198,7 @@ export default function POSHero() {
           {/* Brand Logo & Location */}
           <div className="flex flex-wrap items-center gap-2">
             <div className="flex items-center pr-2.5 border-r border-neutral-200">
-              <BrandLogo className="h-5 sm:h-6 w-auto text-black shrink-0" />
+              <BrandLogo variant="short" className="h-5 sm:h-6 w-auto text-black shrink-0" />
             </div>
 
             {/* Location Pill */}

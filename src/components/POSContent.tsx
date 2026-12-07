@@ -11,7 +11,7 @@ import { usePOS } from "../context/POSContext";
 export default function POSContent() {
   const { isProductsLoading, stocks, selectedStockId, items, openPaymentDialog } = usePOS();
   const currentStock = stocks?.find((s) => s.id === selectedStockId);
-  const storeName = currentStock?.label || currentStock?.name || "NEVERBE Store";
+  const storeName = currentStock?.label || currentStock?.name || "neverbe. Store";
   const grandTotal = items.reduce((acc, item) => acc + item.price * item.quantity - (item.discount || 0), 0);
 
   return (
@@ -72,7 +72,7 @@ export default function POSContent() {
       {/* Sportswear Minimal Sub-Footer */}
       <footer className="bg-white border-t border-neutral-200/80 py-2.5 px-5 flex flex-col sm:flex-row justify-between items-center gap-2 text-[10px] font-black text-neutral-400 tracking-widest uppercase z-10 shrink-0">
         <span className="flex items-center gap-2">
-          <span>&copy; {new Date().getFullYear()} NEVERBE POS</span>
+          <span>&copy; {new Date().getFullYear()} neverbe. POS</span>
           <span className="text-neutral-300">·</span>
           <span className="text-neutral-900 font-black">{storeName}</span>
         </span>
