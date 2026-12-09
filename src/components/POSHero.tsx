@@ -24,6 +24,7 @@ import api from "@/lib/api";
 import toast from "react-hot-toast";
 import POSCredentialVerifyAndRequestAuthorizeForm from "./POSCredentialVerifyAndRequestAuthorizeForm";
 import BrandLogo from "./BrandLogo";
+import { getCurrentSLMonthBounds } from "../utils/date";
 
 export default function POSHero() {
   const {
@@ -58,8 +59,9 @@ export default function POSHero() {
       }
     } catch {
       try {
+        const { startDate, endDate } = getCurrentSLMonthBounds();
         const erpRes = await api.get("/api/v1/erp/orders", {
-          params: { status: "Processing", from: "Website", page: 1, limit: 1 },
+          params: { status: "Processing", from: "Website", startDate, endDate, page: 1, limit: 1 },
         });
         const total = erpRes.data?.total ?? (erpRes.data?.dataList?.length || 0);
         setProcessingOrdersCount(total);

@@ -70,3 +70,36 @@ export const formatSLDateOnly = (val: any): string => {
     return date.toLocaleDateString();
   }
 };
+
+const slMonthFormatter = new Intl.DateTimeFormat("en-CA", {
+  timeZone: "Asia/Colombo",
+  year: "numeric",
+  month: "2-digit",
+});
+
+export const getCurrentSLMonthKey = (now = new Date()): string => {
+  const parts = slMonthFormatter.formatToParts(now);
+  const year = parts.find((p) => p.type === "year")?.value || "";
+  const month = parts.find((p) => p.type === "month")?.value || "";
+  return `${year}-${month}`;
+};
+
+export const getCurrentSLMonthBounds = (
+  now = new Date(),
+): { startDate: string; endDate: string } => {
+  const [yearStr, monthStr] = getCurrentSLMonthKey(now).split("-");
+  const year = Number(yearStr);
+  const month = Number(monthStr);
+  const lastDay = new Date(year, month, 0).getDate();
+  return {
+    startDate: `${yearStr}-${monthStr}-01`,
+    endDate: `${yearStr}-${monthStr}-${String(lastDay).padStart(2, "0")}`,
+  };
+};
+
+export const isInCurrentSLMonth = (val: any, now = new Date()): boolean => {
+  if (!val) return false;
+  const date = parseSLDate(val);
+  if (isNaN(date.getTime())) return false;
+  return getCurrentSLMonthKey(date) === getCurrentSLMonthKey(now);
+};

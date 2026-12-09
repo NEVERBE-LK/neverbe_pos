@@ -15,7 +15,11 @@ import api from "@/lib/api";
 import { pdf } from "@react-pdf/renderer";
 import POSInvoicePDF from "./POSInvoicePDF";
 import { Order } from "@/model/Order";
-import { formatSLDate } from "../utils/date";
+import {
+  formatSLDate,
+  getCurrentSLMonthBounds,
+  isInCurrentSLMonth,
+} from "../utils/date";
 
 interface POSOnlineOrdersDialogProps {
   open: boolean;
@@ -62,13 +66,14 @@ export default function POSOnlineOrdersDialog({
   const fetchOrders = async () => {
     setLoading(true);
     try {
+      const { startDate, endDate } = getCurrentSLMonthBounds();
       const params: any = {
         size: 50,
         from: "Website",
+        startDate,
+        endDate,
       };
-      if (activeTab === "Payment Pending") {
-        params.payment = "Pending";
-      } else if (activeTab !== "ALL") {
+      if (activeTab !== "ALL") {
         params.status = activeTab;
       }
 
@@ -89,7 +94,8 @@ export default function POSOnlineOrdersDialog({
 
       const websiteOrders = fetchedOrders.filter((o) => {
         const fromSource = (o.from || "").toLowerCase();
-        return fromSource === "website" || fromSource === "online";
+        const isWebsite = fromSource === "website" || fromSource === "online";
+        return isWebsite && isInCurrentSLMonth(o.createdAt);
       });
 
       setOrders(websiteOrders);
@@ -182,11 +188,11 @@ export default function POSOnlineOrdersDialog({
             Processing
           </span>
         );
-      case "payment pending":
+      case "shipped":
         return (
-          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9px] font-black uppercase tracking-wider bg-orange-500/10 text-orange-600 border border-orange-500/20 whitespace-nowrap">
-            <span className="w-1.5 h-1.5 rounded-full bg-orange-500 shrink-0" />
-            Pay Pending
+          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9px] font-bold uppercase tracking-wider bg-emerald-50 text-emerald-700 border border-emerald-200/70 whitespace-nowrap font-mono">
+            <span className="w-1.5 h-1.5 rounded-full bg-emerald-600 shrink-0" />
+            Shipped
           </span>
         );
       case "completed":
@@ -252,7 +258,7 @@ export default function POSOnlineOrdersDialog({
           {/* Status Tabs & Search */}
           <div className="p-3 sm:p-4 border-b border-card-border space-y-2.5 sm:space-y-3">
             <div className="flex gap-1.5 overflow-x-auto pb-1 scrollbar-hide">
-              {["Processing", "Pending", "Shipped", "Payment Pending", "Completed", "ALL"].map(
+              {["Processing", "Pending", "Shipped", "Completed", "ALL"].map(
                 (tab) => (
                   <button
                     key={tab}
@@ -522,101 +528,117 @@ export default function POSOnlineOrdersDialog({
                     FULFILLMENT CONTROLS
                   </span>
 
-                  {selectedOrder.status?.toLowerCase() === "completed" ? (
-                    <div className="p-3.5 sm:p-4 rounded-xl bg-surface border border-card-border flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
-                      <div className="flex items-center gap-2.5">
-                        <div className="w-8 h-8 rounded-lg bg-brand text-white flex items-center justify-center shrink-0">
-                          <IconCheck size={18} />
-                        </div>
-                        <div>
-                          <p className="text-xs font-bold text-text-main m-0">
-                            Order Completed &amp; Fulfilled
-                          </p>
-                          <p className="text-[11px] text-text-sub m-0 font-mono mt-0.5">
-                            {selectedOrder.courier || "Courier"}{" "}
-                            {selectedOrder.trackingNumber
-                              ? `• Ref: ${selectedOrder.trackingNumber}`
-                              : ""}
-                          </p>
-                        </div>
-                      </div>
-                      <Button
-                        onClick={() => handlePrintSlip(selectedOrder)}
-                        icon={<IconPrinter size={16} />}
-                        className="h-10 px-4 rounded-[10px] font-bold text-xs uppercase tracking-wider text-text-main bg-card hover:bg-panel border-border-strong w-full sm:w-auto"
-                      >
-                        Print Slip
-                      </Button>
-                    </div>
-                  ) : (
-                    <>
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                        <div className="space-y-1.5">
-                          <label className="text-[10px] font-bold uppercase tracking-wider text-text-muted block font-mono">
-                            Courier Partner
-                          </label>
-                          <Select
-                            value={courier}
-                            onChange={(val) => setCourier(val)}
-                            className="w-full h-11 text-xs font-bold"
-                            options={[
-                              { value: "Domex", label: "Domex Courier" },
-                              { value: "Pronto", label: "Pronto Lanka" },
-                              { value: "Grasshoppers", label: "Grasshoppers" },
-                              { value: "Fulfill", label: "Fulfill.lk" },
-                              { value: "Prompt Express", label: "Prompt Express" },
-                              { value: "Self Delivery", label: "Self Hand Delivery" },
-                              { value: "Other", label: "Other Courier Service" },
-                            ]}
-                          />
-                        </div>
+                  {(() => {
+                    const stLower = (selectedOrder.status || "").trim().toLowerCase();
+                    const isPendingStage = stLower === "pending";
+                    const isProcessingStage = stLower === "processing";
 
-                        <div className="space-y-1.5">
-                          <label className="text-[10px] font-bold uppercase tracking-wider text-text-muted block font-mono">
-                            Courier Tracking Reference <span className="text-red-600">*</span>
-                          </label>
-                          <Input
-                            placeholder="e.g. DMX-984321..."
-                            value={trackingNumber}
-                            onChange={(e) => setTrackingNumber(e.target.value)}
-                            className="rounded-[10px] h-11 font-mono font-bold text-xs"
-                          />
+                    if (!isPendingStage && !isProcessingStage) {
+                      const stageTitle =
+                        stLower === "completed"
+                          ? "Order Completed & Fulfilled"
+                          : `${selectedOrder.status || "Shipped"} — Read Only`;
+                      return (
+                        <div className="p-3.5 sm:p-4 rounded-xl bg-surface border border-card-border flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+                          <div className="flex items-center gap-2.5">
+                            <div className="w-8 h-8 rounded-lg bg-brand text-white flex items-center justify-center shrink-0">
+                              <IconCheck size={18} />
+                            </div>
+                            <div>
+                              <p className="text-xs font-bold text-text-main m-0">
+                                {stageTitle}
+                              </p>
+                              <p className="text-[11px] text-text-sub m-0 font-mono mt-0.5">
+                                {selectedOrder.courier || "Courier"}
+                                {selectedOrder.trackingNumber
+                                  ? ` • Ref: ${selectedOrder.trackingNumber}`
+                                  : ""}
+                              </p>
+                            </div>
+                          </div>
+                          <Button
+                            onClick={() => handlePrintSlip(selectedOrder)}
+                            icon={<IconPrinter size={16} />}
+                            className="h-10 px-4 rounded-[10px] font-bold text-xs uppercase tracking-wider text-text-main bg-card hover:bg-panel border-border-strong w-full sm:w-auto"
+                          >
+                            Print Slip
+                          </Button>
                         </div>
-                      </div>
+                      );
+                    }
 
-                      <div className="flex flex-col sm:flex-row flex-wrap gap-2.5 pt-1">
-                        {selectedOrder.status?.toLowerCase() === "pending" && (
-                          <Button
-                            type="primary"
-                            loading={processingId === selectedOrder.orderId}
-                            onClick={() => handleConfirmOrder(selectedOrder)}
-                            icon={<IconCheck size={18} />}
-                            className="w-full sm:flex-1 h-11 sm:h-12 rounded-[10px] font-bold text-xs uppercase tracking-widest text-white !bg-brand hover:!bg-brand-hover border-none flex items-center justify-center gap-2 font-mono"
-                          >
-                            CONFIRM ORDER
-                          </Button>
+                    return (
+                      <>
+                        {isProcessingStage && (
+                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div className="space-y-1.5">
+                              <label className="text-[10px] font-bold uppercase tracking-wider text-text-muted block font-mono">
+                                Courier Partner
+                              </label>
+                              <Select
+                                value={courier}
+                                onChange={(val) => setCourier(val)}
+                                className="w-full h-11 text-xs font-bold"
+                                options={[
+                                  { value: "Domex", label: "Domex Courier" },
+                                  { value: "Pronto", label: "Pronto Lanka" },
+                                  { value: "Grasshoppers", label: "Grasshoppers" },
+                                  { value: "Fulfill", label: "Fulfill.lk" },
+                                  { value: "Prompt Express", label: "Prompt Express" },
+                                  { value: "Self Delivery", label: "Self Hand Delivery" },
+                                  { value: "Other", label: "Other Courier Service" },
+                                ]}
+                              />
+                            </div>
+
+                            <div className="space-y-1.5">
+                              <label className="text-[10px] font-bold uppercase tracking-wider text-text-muted block font-mono">
+                                Courier Tracking Reference <span className="text-red-600">*</span>
+                              </label>
+                              <Input
+                                placeholder="e.g. DMX-984321..."
+                                value={trackingNumber}
+                                onChange={(e) => setTrackingNumber(e.target.value)}
+                                className="rounded-[10px] h-11 font-mono font-bold text-xs"
+                              />
+                            </div>
+                          </div>
                         )}
-                        {selectedOrder.status?.toLowerCase() === "processing" && (
+
+                        <div className="flex flex-col sm:flex-row flex-wrap gap-2.5 pt-1">
+                          {isPendingStage && (
+                            <Button
+                              type="primary"
+                              loading={processingId === selectedOrder.orderId}
+                              onClick={() => handleConfirmOrder(selectedOrder)}
+                              icon={<IconCheck size={18} />}
+                              className="w-full sm:flex-1 h-11 sm:h-12 rounded-[10px] font-bold text-xs uppercase tracking-widest text-white !bg-brand hover:!bg-brand-hover border-none flex items-center justify-center gap-2 font-mono"
+                            >
+                              CONFIRM ORDER
+                            </Button>
+                          )}
+                          {isProcessingStage && (
+                            <Button
+                              type="primary"
+                              loading={processingId === selectedOrder.orderId}
+                              onClick={() => handleProcessOrder(selectedOrder)}
+                              icon={<IconTruck size={18} />}
+                              className="w-full sm:flex-1 h-11 sm:h-12 rounded-[10px] font-bold text-xs uppercase tracking-widest text-white !bg-brand hover:!bg-brand-hover border-none flex items-center justify-center gap-2 font-mono"
+                            >
+                              DISPATCH &amp; MARK SHIPPED
+                            </Button>
+                          )}
                           <Button
-                            type="primary"
-                            loading={processingId === selectedOrder.orderId}
-                            onClick={() => handleProcessOrder(selectedOrder)}
-                            icon={<IconTruck size={18} />}
-                            className="w-full sm:flex-1 h-11 sm:h-12 rounded-[10px] font-bold text-xs uppercase tracking-widest text-white !bg-brand hover:!bg-brand-hover border-none flex items-center justify-center gap-2 font-mono"
+                            onClick={() => handlePrintSlip(selectedOrder)}
+                            icon={<IconPrinter size={18} />}
+                            className="w-full sm:w-auto h-11 sm:h-12 px-5 rounded-[10px] font-bold text-xs uppercase tracking-wider text-text-sub hover:text-text-main hover:bg-panel border-border-strong flex items-center justify-center gap-1.5"
                           >
-                            DISPATCH &amp; MARK SHIPPED
+                            Print Slip
                           </Button>
-                        )}
-                        <Button
-                          onClick={() => handlePrintSlip(selectedOrder)}
-                          icon={<IconPrinter size={18} />}
-                          className="w-full sm:w-auto h-11 sm:h-12 px-5 rounded-[10px] font-bold text-xs uppercase tracking-wider text-text-sub hover:text-text-main hover:bg-panel border-border-strong flex items-center justify-center gap-1.5"
-                        >
-                          Print Slip
-                        </Button>
-                      </div>
-                    </>
-                  )}
+                        </div>
+                      </>
+                    );
+                  })()}
                 </div>
               </div>
             </>
