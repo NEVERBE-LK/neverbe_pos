@@ -168,7 +168,7 @@ export default function POSOnlineOrdersDialog({
       setSelectedOrder(null);
 
       void (async () => {
-        let resolvedStatus = "Processing";
+        let resolvedStatus = "ALL";
         try {
           const res = await api.get(`/api/v1/erp/orders/${initialOrderId}`);
           const single: Order | undefined = res.data?.order || res.data?.data || res.data;

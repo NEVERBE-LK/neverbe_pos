@@ -11,12 +11,13 @@ export const COURIER_OPTIONS = [
   { value: "Other", label: "Other Courier Service" },
 ];
 
-/** Status options permitted on POS (Payment Pending and All intentionally excluded). */
+/** Status options permitted on POS (Payment Pending excluded; All fetches every status). */
 export const STATUS_FILTER_OPTIONS = [
   { value: "Processing", label: "Processing" },
   { value: "Pending", label: "Pending" },
   { value: "Shipped", label: "Shipped" },
   { value: "Completed", label: "Completed" },
+  { value: "ALL", label: "All" },
 ];
 
 /** Five-step website order lifecycle aligned with ERP OrderView. */
