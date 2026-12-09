@@ -179,33 +179,36 @@ export const OnlineOrderListView: React.FC<OnlineOrderListViewProps> = ({
       title: "Action",
       key: "action",
       align: "right",
-      width: 130,
+      width: 120,
       render: (_: unknown, order: Order) => {
         const { isReadOnlyAfterShipping } = getOrderStageFlags(order.status);
         return (
-          <Button
-            type={isReadOnlyAfterShipping ? "default" : "primary"}
-            size="small"
-            onClick={(e) => {
-              e.stopPropagation();
-              onSelectOrder(order);
-            }}
-            className={`rounded-lg h-8 px-3 font-mono text-[11px] font-bold uppercase tracking-wider inline-flex items-center gap-1 ${
-              isReadOnlyAfterShipping
-                ? "border-card-border text-text-sub bg-surface"
-                : "!bg-brand !border-brand text-white"
-            }`}
-          >
-            {isReadOnlyAfterShipping ? (
-              <>
-                <IconLock size={12} /> View
-              </>
-            ) : (
-              <>
-                Process <IconChevronRight size={13} />
-              </>
-            )}
-          </Button>
+          <div className="flex justify-end">
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                onSelectOrder(order);
+              }}
+              className={`inline-flex flex-row items-center justify-center gap-1.5 h-8 px-3 rounded-lg font-mono text-[11px] font-bold uppercase tracking-wider whitespace-nowrap shrink-0 cursor-pointer transition-colors border ${
+                isReadOnlyAfterShipping
+                  ? "border-card-border bg-surface hover:bg-panel text-text-main"
+                  : "border-brand bg-brand hover:bg-brand-hover text-white"
+              }`}
+            >
+              {isReadOnlyAfterShipping ? (
+                <>
+                  <IconLock size={13} className="shrink-0 text-text-sub" />
+                  <span>View</span>
+                </>
+              ) : (
+                <>
+                  <span>Process</span>
+                  <IconChevronRight size={14} className="shrink-0" />
+                </>
+              )}
+            </button>
+          </div>
         );
       },
     },

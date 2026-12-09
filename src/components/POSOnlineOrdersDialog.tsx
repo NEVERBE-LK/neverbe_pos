@@ -13,6 +13,7 @@ import {
   clampDateToCurrentSLMonth,
   parseSLDate,
 } from "../utils/date";
+import { STATUS_FILTER_OPTIONS } from "./online-orders/orderUtils";
 import { OnlineOrderListView } from "./online-orders/OnlineOrderListView";
 import { OnlineOrderDetailView } from "./online-orders/OnlineOrderDetailView";
 
@@ -162,14 +163,40 @@ export default function POSOnlineOrdersDialog({
 
     if (initialOrderId) {
       const monthRange: [string, string] = [monthBounds.startDate, monthBounds.endDate];
-      setStatusFilter("ALL");
       setDateRange(monthRange);
       setSearchQuery(initialOrderId);
       setSelectedOrder(null);
 
       void (async () => {
+        let resolvedStatus = "Processing";
+        try {
+          const res = await api.get(`/api/v1/erp/orders/${initialOrderId}`);
+          const single: Order | undefined = res.data?.order || res.data?.data || res.data;
+          if (single?.orderId && isWebsiteOrderInCurrentMonth(single)) {
+            const matchedOpt = STATUS_FILTER_OPTIONS.find(
+              (opt) => opt.value.toLowerCase() === (single.status || "").trim().toLowerCase(),
+            );
+            if (matchedOpt) {
+              resolvedStatus = matchedOpt.value;
+            }
+            setStatusFilter(resolvedStatus);
+            setSelectedOrder(single);
+            setCourier(single.courier || "Domex");
+            setTrackingNumber(single.trackingNumber || "");
+            await fetchOrders({
+              status: resolvedStatus,
+              dateRange: monthRange,
+              search: initialOrderId,
+            });
+            return;
+          }
+        } catch {
+          // Fallback to filtered order list search
+        }
+
+        setStatusFilter(resolvedStatus);
         const list = await fetchOrders({
-          status: "ALL",
+          status: resolvedStatus,
           dateRange: monthRange,
           search: initialOrderId,
         });
@@ -180,18 +207,6 @@ export default function POSOnlineOrdersDialog({
           setSelectedOrder(fromList);
           setCourier(fromList.courier || "Domex");
           setTrackingNumber(fromList.trackingNumber || "");
-          return;
-        }
-        try {
-          const res = await api.get(`/api/v1/erp/orders/${initialOrderId}`);
-          const single: Order | undefined = res.data?.order || res.data?.data || res.data;
-          if (single?.orderId && isWebsiteOrderInCurrentMonth(single)) {
-            setSelectedOrder(single);
-            setCourier(single.courier || "Domex");
-            setTrackingNumber(single.trackingNumber || "");
-          }
-        } catch {
-          // Order may not exist or fall outside current-month POS access
         }
       })();
     } else {
@@ -341,12 +356,33 @@ export default function POSOnlineOrdersDialog({
     <Modal
       open={open}
       onCancel={handleClose}
-      width="100vw"
+      width="100%"
       centered={false}
-      style={{ top: 0, maxWidth: "100vw", margin: 0, padding: 0 }}
+      style={{ top: 0, maxWidth: "100%", width: "100%", height: "100dvh", margin: 0, padding: 0 }}
       footer={null}
       closeIcon={null}
-      styles={{ body: { padding: 0 } }}
+      styles={{
+        wrapper: { padding: 0, overflow: "hidden" },
+        container: {
+          padding: 0,
+          borderRadius: 0,
+          width: "100%",
+          height: "100dvh",
+          maxHeight: "100dvh",
+          display: "flex",
+          flexDirection: "column",
+          boxShadow: "none",
+        },
+        body: {
+          padding: 0,
+          flex: 1,
+          minHeight: 0,
+          display: "flex",
+          flexDirection: "column",
+          overflow: "hidden",
+        },
+      }}
+      rootClassName="pos-fullscreen-modal-root"
       className="pos-modal pos-fullscreen-modal"
     >
       {/* Persistent Top Studio Header */}
