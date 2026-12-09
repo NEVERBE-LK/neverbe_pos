@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useCallback, useMemo, useRef } from "react";
 import { Modal } from "antd";
 import { IconX, IconTruck } from "@tabler/icons-react";
+import { POS_FULLSCREEN_MODAL_PROPS } from "./fullscreenModalProps";
 import toast from "react-hot-toast";
 import api from "@/lib/api";
 import { pdf } from "@react-pdf/renderer";
@@ -354,36 +355,11 @@ export default function POSOnlineOrdersDialog({
 
   return (
     <Modal
+      {...POS_FULLSCREEN_MODAL_PROPS}
       open={open}
       onCancel={handleClose}
-      width="100%"
-      centered={false}
-      style={{ top: 0, maxWidth: "100%", width: "100%", height: "100dvh", margin: 0, padding: 0 }}
       footer={null}
       closeIcon={null}
-      styles={{
-        wrapper: { padding: 0, overflow: "hidden" },
-        container: {
-          padding: 0,
-          borderRadius: 0,
-          width: "100%",
-          height: "100dvh",
-          maxHeight: "100dvh",
-          display: "flex",
-          flexDirection: "column",
-          boxShadow: "none",
-        },
-        body: {
-          padding: 0,
-          flex: 1,
-          minHeight: 0,
-          display: "flex",
-          flexDirection: "column",
-          overflow: "hidden",
-        },
-      }}
-      rootClassName="pos-fullscreen-modal-root"
-      className="pos-modal pos-fullscreen-modal"
     >
       {/* Persistent Top Studio Header */}
       <div className="flex justify-between items-center gap-3 px-4 py-3 sm:px-6 sm:py-4 border-b border-white/15 bg-brand text-[#f7f6f2] shrink-0">

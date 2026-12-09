@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useMemo } from "react";
 import { Modal, Button, Select, Input, InputNumber, Table, Spin, Switch } from "antd";
+import { POS_FULLSCREEN_MODAL_PROPS } from "./fullscreenModalProps";
 import { IconX, IconPlus, IconTrash, IconPrinter, IconSend } from "@tabler/icons-react";
 import { usePOS } from "../context/POSContext";
 import { usePOSAuth } from "@/context/POSAuthContext";
@@ -396,17 +397,14 @@ export default function POSPaymentForm() {
 
   return (
     <Modal
+      {...POS_FULLSCREEN_MODAL_PROPS}
       open={showPaymentDialog}
       onCancel={handleClose}
-      width={completedOrder ? "min(860px, calc(100vw - 16px))" : "min(1000px, calc(100vw - 16px))"}
-      centered
       footer={null}
       closeIcon={null}
-      styles={{ body: { padding: 0 } }}
-      className="pos-modal"
     >
       {/* Header */}
-      <div className="flex justify-between items-center gap-3 px-4 py-3.5 sm:px-6 sm:py-5 border-b border-white/15 bg-brand text-[#f7f6f2]">
+      <div className="flex justify-between items-center gap-3 px-4 py-3.5 sm:px-6 sm:py-5 border-b border-white/15 bg-brand text-[#f7f6f2] shrink-0">
         <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
           <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-[10px] bg-white/12 border border-white/20 flex items-center justify-center font-bold text-xs text-[#f7f6f2] shrink-0 font-mono">
             Rs
@@ -437,7 +435,7 @@ export default function POSPaymentForm() {
       </div>
 
       {/* Content */}
-      <div className="p-3.5 sm:p-6 max-h-[76dvh] min-h-0 sm:min-h-[420px] overflow-y-auto bg-card">
+      <div className="p-3.5 sm:p-6 flex-1 min-h-0 overflow-y-auto bg-card">
         {loading ? (
           <div className="flex justify-center items-center py-24">
             <Spin size="large" />
@@ -800,7 +798,7 @@ export default function POSPaymentForm() {
       </div>
 
       {/* Footer */}
-      <div className="flex flex-col-reverse sm:flex-row justify-end gap-2 sm:gap-3 p-3.5 sm:p-5 border-t border-card-border bg-surface">
+      <div className="flex flex-col-reverse sm:flex-row justify-end gap-2 sm:gap-3 p-3.5 sm:p-5 border-t border-card-border bg-surface shrink-0">
         <Button
           onClick={handleClose}
           className="h-11 sm:h-12 px-6 rounded-[10px] font-bold text-xs uppercase tracking-wider text-text-sub hover:text-text-main hover:bg-panel border-border-strong w-full sm:w-auto"

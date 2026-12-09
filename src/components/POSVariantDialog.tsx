@@ -5,6 +5,7 @@ import { usePOS } from "../context/POSContext";
 import toast from "react-hot-toast";
 import api from "@/lib/api";
 import POSCredentialVerifyAndRequestAuthorizeForm from "./POSCredentialVerifyAndRequestAuthorizeForm";
+import { POS_FULLSCREEN_MODAL_PROPS } from "./fullscreenModalProps";
 
 interface POSVariantDialogProps {
   open: boolean;
@@ -283,17 +284,14 @@ export default function POSVariantDialog({
   return (
     <>
     <Modal
+      {...POS_FULLSCREEN_MODAL_PROPS}
       open={open}
       onCancel={onClose}
-      width="min(820px, calc(100vw - 16px))"
-      centered
       footer={null}
       closeIcon={null}
-      styles={{ body: { padding: 0 } }}
-      className="pos-modal"
     >
       {/* Header */}
-      <div className="flex justify-between items-start gap-3 px-4 py-3.5 sm:px-6 sm:py-5 border-b border-white/15 bg-brand text-[#f7f6f2]">
+      <div className="flex justify-between items-start gap-3 px-4 py-3.5 sm:px-6 sm:py-5 border-b border-white/15 bg-brand text-[#f7f6f2] shrink-0">
         <div className="min-w-0">
           <div className="flex items-center gap-2 mb-1">
             <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-white/75 font-mono">
@@ -336,7 +334,8 @@ export default function POSVariantDialog({
       </div>
 
       {/* Content */}
-      <div className="p-3.5 sm:p-6 max-h-[76dvh] min-h-0 sm:min-h-[400px] overflow-y-auto bg-card">
+      <div className="flex-1 min-h-0 overflow-y-auto bg-canvas p-3.5 sm:p-6">
+        <div className="max-w-6xl mx-auto w-full bg-card border border-card-border rounded-2xl p-4 sm:p-6 shadow-xs">
         {loading ? (
           <div className="flex justify-center py-16">
             <Spin size="large" />
@@ -580,10 +579,11 @@ export default function POSVariantDialog({
             </div>
           </div>
         )}
+        </div>
       </div>
 
       {/* Footer */}
-      <div className="flex flex-col-reverse sm:flex-row justify-end gap-2 sm:gap-3 px-4 py-3 sm:px-6 sm:py-4 border-t border-card-border bg-surface">
+      <div className="flex flex-col-reverse sm:flex-row justify-end gap-2 sm:gap-3 px-4 py-3 sm:px-6 sm:py-4 border-t border-card-border bg-surface shrink-0">
         <Button
           onClick={onClose}
           className="h-10 sm:h-11 px-6 rounded-[10px] font-bold text-xs uppercase tracking-wider text-text-sub hover:text-text-main hover:bg-panel border-border-strong cursor-pointer w-full sm:w-auto"

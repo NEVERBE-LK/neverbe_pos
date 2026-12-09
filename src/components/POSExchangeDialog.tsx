@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { Modal, Input, Button, Table, Alert, Spin, Tag, Segmented, Checkbox } from "antd";
+import { POS_FULLSCREEN_MODAL_PROPS } from "./fullscreenModalProps";
 import {
   IconX,
   IconSearch,
@@ -533,14 +534,11 @@ export default function POSExchangeDialog({
 
   return (
     <Modal
+      {...POS_FULLSCREEN_MODAL_PROPS}
       open={open}
       onCancel={handleClose}
-      width="min(1200px, calc(100vw - 16px))"
       footer={null}
       closeIcon={null}
-      centered
-      styles={{ body: { padding: 0 } }}
-      className="pos-modal"
     >
       {/* Header */}
       <div className="flex justify-between items-center gap-3 px-4 py-3.5 sm:px-6 sm:py-5 border-b border-white/15 bg-brand text-[#f7f6f2] shrink-0">
@@ -567,7 +565,7 @@ export default function POSExchangeDialog({
       </div>
 
       {/* Content With Internal Scroll */}
-      <div className="p-3.5 sm:p-6 overflow-y-auto max-h-[76dvh] min-h-0 sm:min-h-[440px] bg-card">
+      <div className="p-3.5 sm:p-6 overflow-y-auto flex-1 min-h-0 bg-card">
         {success ? (
           <div className="text-center py-8">
             <div className="w-16 h-16 rounded-full bg-emerald-50 text-brand border border-emerald-200 flex items-center justify-center mx-auto mb-3">
@@ -993,7 +991,7 @@ export default function POSExchangeDialog({
 
       {/* Footer */}
       {orderData && !success && (
-        <div className="flex flex-col-reverse sm:flex-row justify-end gap-2 sm:gap-3 p-3.5 sm:p-5 border-t border-card-border bg-surface">
+        <div className="flex flex-col-reverse sm:flex-row justify-end gap-2 sm:gap-3 p-3.5 sm:p-5 border-t border-card-border bg-surface shrink-0">
           <Button
             onClick={handleClose}
             className="h-11 sm:h-12 px-6 rounded-[10px] font-bold text-xs uppercase tracking-wider text-text-sub hover:text-text-main hover:bg-panel border-border-strong w-full sm:w-auto"

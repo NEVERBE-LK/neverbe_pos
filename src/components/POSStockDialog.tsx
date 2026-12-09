@@ -4,6 +4,7 @@ import { usePOS } from "../context/POSContext";
 import { usePOSAuth } from "@/context/POSAuthContext";
 import toast from "react-hot-toast";
 import { IconLogout, IconAlertTriangle, IconRefresh, IconBuilding } from "@tabler/icons-react";
+import { POS_FULLSCREEN_MODAL_PROPS } from "./fullscreenModalProps";
 
 export default function POSStockDialog() {
   const { logout } = usePOSAuth();
@@ -65,18 +66,15 @@ export default function POSStockDialog() {
   return (
     <>
       <Modal
+        {...POS_FULLSCREEN_MODAL_PROPS}
         open={showStockDialog}
-        width="min(620px, calc(100vw - 16px))"
-        centered
         closable={false}
         mask={{ closable: false }}
         keyboard={false}
         footer={null}
-        styles={{ body: { padding: 0 } }}
-        className="pos-modal"
       >
         {/* Header */}
-        <div className="border-b border-white/15 bg-brand text-[#f7f6f2] px-4 py-4 sm:px-6 sm:py-5">
+        <div className="border-b border-white/15 bg-brand text-[#f7f6f2] px-4 py-4 sm:px-6 sm:py-5 shrink-0">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div className="min-w-0">
               <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-white/75 block mb-1 font-mono">
@@ -103,7 +101,8 @@ export default function POSStockDialog() {
         </div>
 
         {/* Content */}
-        <div className="p-4 sm:p-6 max-h-[70dvh] overflow-y-auto bg-card">
+        <div className="flex-1 min-h-0 overflow-y-auto bg-canvas p-4 sm:p-8">
+          <div className="max-w-4xl mx-auto w-full bg-card border border-card-border rounded-2xl p-4 sm:p-6 shadow-xs">
           {isStocksLoading ? (
             <div className="flex flex-col justify-center items-center py-16">
               <Spin size="large" />
@@ -195,10 +194,11 @@ export default function POSStockDialog() {
               </div>
             </div>
           )}
+          </div>
         </div>
 
         {/* Footer */}
-        <div className="flex flex-col-reverse sm:flex-row justify-between sm:items-center gap-2.5 px-4 py-3.5 sm:px-6 sm:py-4 border-t border-card-border bg-surface">
+        <div className="flex flex-col-reverse sm:flex-row justify-between sm:items-center gap-2.5 px-4 py-3.5 sm:px-6 sm:py-4 border-t border-card-border bg-surface shrink-0">
           <Button
             type="text"
             danger

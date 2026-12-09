@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from "react";
+import { POS_FULLSCREEN_MODAL_PROPS } from "./fullscreenModalProps";
 import {
   Modal,
   Input,
@@ -170,18 +171,15 @@ export default function POSPettyCashDialog({ open, onClose }: POSPettyCashDialog
 
   return (
     <Modal
+      {...POS_FULLSCREEN_MODAL_PROPS}
       open={open}
       onCancel={onClose}
-      width="min(1180px, calc(100vw - 16px))"
       footer={null}
-      centered
       closeIcon={null}
       title={null}
-      styles={{ body: { padding: 0 } }}
-      className="pos-modal"
     >
       {/* Header */}
-      <div className="flex justify-between items-center gap-3 px-4 py-4 sm:px-6 sm:py-5 border-b border-white/15 bg-brand text-[#f7f6f2]">
+      <div className="flex justify-between items-center gap-3 px-4 py-4 sm:px-6 sm:py-5 border-b border-white/15 bg-brand text-[#f7f6f2] shrink-0">
         <div className="flex items-center gap-3 min-w-0">
           <div className="w-9 h-9 sm:w-10 sm:h-10 bg-white/12 border border-white/20 rounded-[10px] flex items-center justify-center text-[#f7f6f2] shrink-0">
             <IconCash size={20} />
@@ -206,8 +204,8 @@ export default function POSPettyCashDialog({ open, onClose }: POSPettyCashDialog
       </div>
 
       {/* Body */}
-      <div className="p-3.5 sm:p-6 max-h-[80dvh] min-h-0 lg:min-h-[480px] overflow-y-auto bg-card">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6 items-start">
+      <div className="p-3.5 sm:p-6 flex-1 min-h-0 overflow-y-auto bg-canvas">
+        <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6 items-start">
           {/* Form Section (Left, 5 cols) */}
           <div className="lg:col-span-5 space-y-3.5 sm:space-y-4">
             <div className="bg-surface p-3.5 sm:p-5 rounded-2xl border border-card-border shadow-xs">

@@ -10,6 +10,7 @@ import {
 } from "@tabler/icons-react";
 import { usePOS } from "../context/POSContext";
 import { usePOSAuth } from "@/context/POSAuthContext";
+import { POS_FULLSCREEN_MODAL_PROPS } from "./fullscreenModalProps";
 import { useNavigate } from "react-router-dom";
 import toast from "react-hot-toast";
 import POSCredentialVerifyAndRequestAuthorizeForm from "./POSCredentialVerifyAndRequestAuthorizeForm";
@@ -65,17 +66,14 @@ export default function POSSettingsDialog({
   return (
     <>
       <Modal
+        {...POS_FULLSCREEN_MODAL_PROPS}
         open={open}
         onCancel={onClose}
-        width="min(640px, calc(100vw - 16px))"
-        centered
         footer={null}
         closeIcon={null}
-        styles={{ body: { padding: 0 } }}
-        className="pos-modal"
       >
         {/* Header */}
-        <div className="flex justify-between items-center gap-3 px-4 py-4 sm:px-6 sm:py-5 border-b border-white/15 bg-brand text-[#f7f6f2]">
+        <div className="flex justify-between items-center gap-3 px-4 py-4 sm:px-6 sm:py-5 border-b border-white/15 bg-brand text-[#f7f6f2] shrink-0">
           <div className="min-w-0">
             <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-white/75 block mb-0.5 font-mono truncate">
               TERMINAL CONTROL
@@ -95,7 +93,8 @@ export default function POSSettingsDialog({
         </div>
 
         {/* Content */}
-        <div className="max-h-[75dvh] overflow-y-auto bg-card">
+        <div className="flex-1 min-h-0 overflow-y-auto bg-canvas p-3.5 sm:p-8">
+          <div className="max-w-4xl mx-auto w-full bg-card border border-card-border rounded-2xl overflow-hidden shadow-xs">
           {/* Operator & Stock Cards */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4 p-3.5 sm:p-6 bg-surface border-b border-card-border">
             <div className="flex items-center gap-3 p-3 sm:p-4 rounded-2xl bg-card border border-card-border shadow-xs min-w-0">
@@ -189,10 +188,11 @@ export default function POSSettingsDialog({
               <IconChevronRight size={18} className="text-red-400 group-hover:text-red-600 transition-colors shrink-0" />
             </div>
           </div>
+          </div>
         </div>
 
         {/* Footer */}
-        <div className="px-4 py-3 sm:px-6 sm:py-4 border-t border-card-border bg-surface flex items-center justify-between gap-2">
+        <div className="px-4 py-3 sm:px-6 sm:py-4 border-t border-card-border bg-surface flex items-center justify-between gap-2 shrink-0">
           <span className="text-[11px] font-mono font-bold text-text-muted">
             neverbe. POS v{__APP_VERSION__}
           </span>

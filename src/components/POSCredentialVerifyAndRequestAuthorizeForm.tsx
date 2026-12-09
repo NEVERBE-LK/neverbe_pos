@@ -1,9 +1,10 @@
 import React, { useState, useEffect } from "react";
 import { Modal, Input, Button } from "antd";
-import { IconLock, IconMail } from "@tabler/icons-react";
+import { IconLock, IconMail, IconX } from "@tabler/icons-react";
 import { usePOSAuth } from "@/context/POSAuthContext";
 import api from "@/lib/api";
 import toast from "react-hot-toast";
+import { POS_FULLSCREEN_MODAL_PROPS } from "./fullscreenModalProps";
 
 interface POSCredentialVerifyAndRequestAuthorizeFormProps {
   open: boolean;
@@ -118,21 +119,19 @@ export default function POSCredentialVerifyAndRequestAuthorizeForm({
 
   return (
     <Modal
+      {...POS_FULLSCREEN_MODAL_PROPS}
       open={open}
       onCancel={() => {
         setPassword("");
         onCancel();
       }}
       footer={null}
-      width="min(480px, calc(100vw - 16px))"
-      centered
+      closeIcon={null}
       title={null}
       zIndex={3000}
-      styles={{ body: { padding: 0 } }}
-      className="pos-modal shadow-2xl"
     >
-      <div className="border-b border-white/15 bg-brand text-[#f7f6f2] px-4 py-4 sm:px-6 sm:py-5">
-        <div className="flex items-center gap-3">
+      <div className="flex items-center justify-between gap-3 border-b border-white/15 bg-brand text-[#f7f6f2] px-4 py-4 sm:px-6 sm:py-5 shrink-0">
+        <div className="flex items-center gap-3 min-w-0">
           <div className="w-9 h-9 sm:w-10 sm:h-10 bg-white/12 border border-white/20 rounded-[10px] flex items-center justify-center text-[#f7f6f2] shrink-0">
             <IconLock size={19} />
           </div>
@@ -145,9 +144,21 @@ export default function POSCredentialVerifyAndRequestAuthorizeForm({
             </h3>
           </div>
         </div>
+        <button
+          type="button"
+          onClick={() => {
+            setPassword("");
+            onCancel();
+          }}
+          aria-label="Close authorization"
+          className="flex items-center justify-center w-8 h-8 rounded-full text-white/75 hover:text-white hover:bg-white/12 transition-colors cursor-pointer shrink-0 border-none bg-transparent"
+        >
+          <IconX size={20} />
+        </button>
       </div>
 
-      <div className="p-4 sm:p-6 space-y-4 max-h-[75dvh] overflow-y-auto bg-card">
+      <div className="flex-1 min-h-0 overflow-y-auto bg-canvas flex items-center justify-center p-4 sm:p-6">
+        <div className="w-full max-w-md bg-card border border-card-border rounded-2xl p-5 sm:p-6 space-y-4 shadow-xs">
         <p className="text-xs text-text-sub font-medium leading-relaxed">
           {description}
         </p>
@@ -201,6 +212,7 @@ export default function POSCredentialVerifyAndRequestAuthorizeForm({
           >
             Authorize
           </Button>
+        </div>
         </div>
       </div>
     </Modal>

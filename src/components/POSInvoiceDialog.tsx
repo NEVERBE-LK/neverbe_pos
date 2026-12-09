@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { Modal, Input, Button, Table, Spin, Tag, Select, InputNumber, Segmented, Alert } from "antd";
+import { POS_FULLSCREEN_MODAL_PROPS } from "./fullscreenModalProps";
 import {
   IconSearch,
   IconX,
@@ -368,18 +369,15 @@ export default function POSInvoiceDialog({
 
   return (
     <Modal
+      {...POS_FULLSCREEN_MODAL_PROPS}
       open={open}
       onCancel={handleClose}
-      width={selectedOrder ? "min(960px, calc(100vw - 16px))" : "min(1120px, calc(100vw - 16px))"}
       footer={
         <div className="flex flex-wrap justify-end gap-2 p-3 sm:p-4 border-t border-card-border bg-surface shrink-0">
           {footerButtons}
         </div>
       }
       closeIcon={null}
-      centered
-      styles={{ body: { padding: 0 } }}
-      className="pos-modal"
     >
       {/* Header */}
       <div className="flex justify-between items-center gap-3 px-4 py-3.5 sm:px-6 sm:py-5 border-b border-white/15 bg-brand text-[#f7f6f2] shrink-0">
@@ -415,9 +413,9 @@ export default function POSInvoiceDialog({
       </div>
 
       {/* Content With Internal Scroll */}
-      <div className="p-0 max-h-[76dvh] min-h-0 sm:min-h-[420px] overflow-y-auto bg-canvas">
+      <div className="p-0 flex-1 min-h-0 overflow-y-auto bg-card">
         {selectedOrder ? (
-          <div className="flex flex-col items-center p-3.5 sm:p-6 bg-card min-h-0 sm:min-h-[420px]">
+          <div className="flex flex-col items-center p-3.5 sm:p-6 bg-card max-w-6xl mx-auto w-full">
             <div className="text-center w-full bg-brand text-[#f7f6f2] border border-white/15 rounded-2xl p-4 sm:p-6 mb-4 sm:mb-6">
               <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-white/75 block mb-1 font-mono">
                 ARCHIVED TRANSACTION
@@ -672,7 +670,7 @@ export default function POSInvoiceDialog({
             )}
           </div>
         ) : (
-          <div className="flex flex-col gap-4 p-3.5 sm:p-6 bg-card">
+          <div className="flex flex-col gap-4 p-3.5 sm:p-6 bg-card max-w-7xl mx-auto w-full">
             {/* Search Bar */}
             <div className="flex flex-col sm:flex-row gap-2">
               <Input
