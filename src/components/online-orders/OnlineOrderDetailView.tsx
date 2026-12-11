@@ -26,6 +26,7 @@ import {
   formatLKR,
 } from "./orderUtils";
 import { OrderStatusBadge, PaymentStatusBadge } from "./OrderStatusBadges";
+import { CopyButton } from "./CopyButton";
 
 interface OnlineOrderDetailViewProps {
   order: Order;
@@ -74,6 +75,46 @@ export const OnlineOrderDetailView: React.FC<OnlineOrderDetailViewProps> = ({
 
   const webStepIndex = WEB_LIFECYCLE_STAGES.findIndex((s) => s.key === stLower);
   const isBusy = processingId === order.orderId;
+
+  const customerName = order.customer?.name || order.customer?.shippingName || "";
+  const shippingName = order.customer?.shippingName || order.customer?.name || "";
+  const showSeparateShippingName =
+    Boolean(shippingName) &&
+    Boolean(customerName) &&
+    shippingName.trim().toLowerCase() !== customerName.trim().toLowerCase();
+  const customerPhone = order.customer?.phone || order.customer?.shippingPhone || "";
+  const shippingPhone = order.customer?.shippingPhone || "";
+  const showSeparateShippingPhone =
+    Boolean(shippingPhone) && shippingPhone.trim() !== customerPhone.trim();
+  const customerEmail = order.customer?.email || "";
+
+  const shippingStreet =
+    order.customer?.shippingAddress ||
+    order.deliveryAddress?.address ||
+    order.customer?.address ||
+    "";
+  const shippingCityZip = [
+    order.customer?.shippingCity ||
+      order.deliveryAddress?.city ||
+      order.customer?.city,
+    order.customer?.shippingZip ||
+      order.deliveryAddress?.postalCode ||
+      order.deliveryAddress?.state ||
+      order.customer?.zip,
+  ]
+    .filter(Boolean)
+    .join(", ");
+  const shippingFullAddress = [shippingStreet, shippingCityZip]
+    .filter(Boolean)
+    .join(", ");
+
+  const billingStreet = order.customer?.address || "";
+  const billingCityZip = [order.customer?.city, order.customer?.zip]
+    .filter(Boolean)
+    .join(", ");
+  const billingFullAddress = [billingStreet, billingCityZip]
+    .filter(Boolean)
+    .join(", ");
 
   const readOnlyTitle =
     stLower === "completed"
@@ -129,9 +170,12 @@ export const OnlineOrderDetailView: React.FC<OnlineOrderDetailViewProps> = ({
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div className="space-y-1 min-w-0">
                 <div className="flex flex-wrap items-center gap-2">
-                  <h3 className="text-lg sm:text-2xl font-extrabold text-text-main tracking-tight font-mono m-0">
-                    #{order.orderId?.toUpperCase()}
-                  </h3>
+                  <div className="inline-flex items-center gap-1 min-w-0">
+                    <h3 className="text-lg sm:text-2xl font-extrabold text-text-main tracking-tight font-mono m-0">
+                      #{order.orderId?.toUpperCase()}
+                    </h3>
+                    <CopyButton value={order.orderId} label="Order ID" />
+                  </div>
                   <OrderStatusBadge status={order.status} />
                   <PaymentStatusBadge status={order.paymentStatus} />
                   <span className="px-2 py-0.5 rounded-full bg-surface border border-card-border text-[10px] font-bold uppercase tracking-wider text-text-sub font-mono">
@@ -510,45 +554,88 @@ export const OnlineOrderDetailView: React.FC<OnlineOrderDetailViewProps> = ({
                 <div className="space-y-2.5 text-xs">
                   <div>
                     <span className="text-[10px] font-mono font-bold uppercase text-text-muted block">
-                      Recipient Name
+                      Customer Name
                     </span>
-                    <p className="font-bold text-text-main m-0 text-sm">
-                      {order.customer?.name || "Guest"}
-                    </p>
+                    <div className="flex items-center justify-between gap-2 min-w-0">
+                      <p className="font-bold text-text-main m-0 text-sm break-words">
+                        {customerName || "Guest"}
+                      </p>
+                      <CopyButton value={customerName} label="Customer name" />
+                    </div>
                   </div>
 
-                  <div className="flex items-center gap-2 text-text-main font-mono">
-                    <IconPhone size={14} className="text-text-muted shrink-0" />
-                    <span>{order.customer?.phone || "No phone"}</span>
+                  <div className="flex items-center justify-between gap-2 text-text-main font-mono min-w-0">
+                    <div className="flex items-center gap-2 min-w-0">
+                      <IconPhone size={14} className="text-text-muted shrink-0" />
+                      <span className="break-all">{customerPhone || "No phone"}</span>
+                    </div>
+                    <CopyButton value={customerPhone} label="Phone number" />
                   </div>
 
-                  {order.customer?.email && (
-                    <div className="flex items-center gap-2 text-text-sub font-mono break-all">
-                      <IconMail size={14} className="text-text-muted shrink-0" />
-                      <span>{order.customer.email}</span>
+                  {customerEmail && (
+                    <div className="flex items-center justify-between gap-2 text-text-sub font-mono min-w-0">
+                      <div className="flex items-center gap-2 min-w-0">
+                        <IconMail size={14} className="text-text-muted shrink-0" />
+                        <span className="break-all">{customerEmail}</span>
+                      </div>
+                      <CopyButton value={customerEmail} label="Email" />
                     </div>
                   )}
 
-                  <div className="pt-2 border-t border-card-border flex items-start gap-2">
-                    <IconMapPin size={15} className="text-text-muted shrink-0 mt-0.5" />
-                    <div className="space-y-0.5 min-w-0">
-                      <p className="font-semibold text-text-main m-0 break-words">
-                        {order.deliveryAddress?.address || "Website Delivery"}
-                      </p>
-                      <p className="text-text-sub m-0 font-mono text-[11px]">
-                        {[order.deliveryAddress?.city, order.deliveryAddress?.postalCode]
-                          .filter(Boolean)
-                          .join(" • ") || "Standard Delivery"}
-                      </p>
+                  <div className="pt-2.5 border-t border-card-border space-y-2">
+                    <div className="flex items-start justify-between gap-2 min-w-0">
+                      <div className="flex items-start gap-2 min-w-0">
+                        <IconMapPin size={15} className="text-text-muted shrink-0 mt-0.5" />
+                        <div className="space-y-0.5 min-w-0">
+                          <span className="text-[10px] font-mono font-bold uppercase text-text-muted block">
+                            Shipping Destination
+                          </span>
+                          {showSeparateShippingName && (
+                            <div className="flex items-center gap-1.5 min-w-0">
+                              <span className="font-bold text-text-main break-words">
+                                {shippingName}
+                              </span>
+                              <CopyButton value={shippingName} label="Recipient name" />
+                            </div>
+                          )}
+                          {showSeparateShippingPhone && (
+                            <div className="flex items-center gap-1.5 font-mono text-text-sub min-w-0">
+                              <span className="break-all">{shippingPhone}</span>
+                              <CopyButton value={shippingPhone} label="Shipping phone" />
+                            </div>
+                          )}
+                          <p className="font-semibold text-text-main m-0 break-words">
+                            {shippingFullAddress || "No shipping address"}
+                          </p>
+                        </div>
+                      </div>
+                      <CopyButton value={shippingFullAddress} label="Shipping address" />
                     </div>
+
+                    {billingFullAddress && (
+                      <div className="pl-[23px] flex items-start justify-between gap-2 min-w-0">
+                        <div className="min-w-0">
+                          <span className="text-[10px] font-mono font-bold uppercase text-text-muted block">
+                            Billing Address
+                          </span>
+                          <p className="text-text-sub m-0 break-words">
+                            {billingFullAddress}
+                          </p>
+                        </div>
+                        <CopyButton value={billingFullAddress} label="Billing address" />
+                      </div>
+                    )}
                   </div>
 
                   {order.deliveryInstructions && (
-                    <div className="p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-[11px] text-amber-900">
-                      <span className="font-mono font-bold uppercase block text-[10px]">
-                        Delivery Instructions
-                      </span>
-                      {order.deliveryInstructions}
+                    <div className="p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-[11px] text-amber-900 flex items-start justify-between gap-2">
+                      <div className="min-w-0">
+                        <span className="font-mono font-bold uppercase block text-[10px]">
+                          Delivery Instructions
+                        </span>
+                        <span className="break-words">{order.deliveryInstructions}</span>
+                      </div>
+                      <CopyButton value={order.deliveryInstructions} label="Delivery instructions" />
                     </div>
                   )}
                 </div>
@@ -586,11 +673,14 @@ export const OnlineOrderDetailView: React.FC<OnlineOrderDetailViewProps> = ({
                     <span className="text-text-muted">Courier</span>
                     <span className="font-bold text-text-main">{order.courier || "Unassigned"}</span>
                   </div>
-                  <div className="flex justify-between gap-2">
+                  <div className="flex justify-between gap-2 items-center">
                     <span className="text-text-muted">Tracking #</span>
-                    <span className="font-bold text-text-main break-all text-right">
-                      {order.trackingNumber || "—"}
-                    </span>
+                    <div className="flex items-center gap-1 min-w-0">
+                      <span className="font-bold text-text-main break-all text-right">
+                        {order.trackingNumber || "—"}
+                      </span>
+                      <CopyButton value={order.trackingNumber} label="Tracking number" />
+                    </div>
                   </div>
                 </div>
 

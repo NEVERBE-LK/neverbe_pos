@@ -107,22 +107,29 @@ export const OnlineOrderListView: React.FC<OnlineOrderListViewProps> = ({
     {
       title: "Customer",
       key: "customer",
-      render: (_: unknown, order: Order) => (
-        <div className="flex flex-col py-0.5 min-w-0">
-          <span className="font-bold text-xs text-text-main truncate">
-            {order.customer?.name || "Guest"}
-          </span>
-          <span className="text-[11px] text-text-sub font-mono">
-            {order.customer?.phone || "No phone"} • {order.items?.length || 0} item
-            {(order.items?.length || 0) === 1 ? "" : "s"}
-          </span>
-          {order.deliveryAddress?.city && (
-            <span className="text-[10px] text-text-muted truncate">
-              {order.deliveryAddress.city}
+      render: (_: unknown, order: Order) => {
+        const city =
+          order.customer?.shippingCity ||
+          order.deliveryAddress?.city ||
+          order.customer?.city;
+        return (
+          <div className="flex flex-col py-0.5 min-w-0">
+            <span className="font-bold text-xs text-text-main truncate">
+              {order.customer?.name || order.customer?.shippingName || "Guest"}
             </span>
-          )}
-        </div>
-      ),
+            <span className="text-[11px] text-text-sub font-mono">
+              {order.customer?.phone || order.customer?.shippingPhone || "No phone"} •{" "}
+              {order.items?.length || 0} item
+              {(order.items?.length || 0) === 1 ? "" : "s"}
+            </span>
+            {city && (
+              <span className="text-[10px] text-text-muted truncate">
+                {city}
+              </span>
+            )}
+          </div>
+        );
+      },
     },
     {
       title: "Payment",
@@ -403,11 +410,21 @@ export const OnlineOrderListView: React.FC<OnlineOrderListViewProps> = ({
                   <div className="flex items-end justify-between gap-2 pt-2 border-t border-card-border/70">
                     <div className="min-w-0">
                       <p className="text-xs font-bold text-text-main truncate m-0">
-                        {order.customer?.name || "Guest"}
+                        {order.customer?.name || order.customer?.shippingName || "Guest"}
                       </p>
                       <p className="text-[11px] font-mono text-text-sub m-0">
-                        {order.customer?.phone || "No phone"} • {order.items?.length || 0} items
+                        {order.customer?.phone || order.customer?.shippingPhone || "No phone"} •{" "}
+                        {order.items?.length || 0} items
                       </p>
+                      {(order.customer?.shippingCity ||
+                        order.deliveryAddress?.city ||
+                        order.customer?.city) && (
+                        <p className="text-[10px] text-text-muted truncate m-0">
+                          {order.customer?.shippingCity ||
+                            order.deliveryAddress?.city ||
+                            order.customer?.city}
+                        </p>
+                      )}
                     </div>
                     <div className="text-right shrink-0">
                       <span className="font-mono font-black text-xs text-emerald-700 block">

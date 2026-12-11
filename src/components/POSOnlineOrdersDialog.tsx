@@ -348,7 +348,14 @@ export default function POSOnlineOrdersDialog({
       (o) =>
         o.orderId?.toLowerCase().includes(q) ||
         o.customer?.name?.toLowerCase().includes(q) ||
+        o.customer?.shippingName?.toLowerCase().includes(q) ||
+        o.customer?.email?.toLowerCase().includes(q) ||
         o.customer?.phone?.toLowerCase().includes(q) ||
+        o.customer?.shippingPhone?.toLowerCase().includes(q) ||
+        o.customer?.shippingAddress?.toLowerCase().includes(q) ||
+        o.customer?.shippingCity?.toLowerCase().includes(q) ||
+        o.customer?.address?.toLowerCase().includes(q) ||
+        o.customer?.city?.toLowerCase().includes(q) ||
         o.trackingNumber?.toLowerCase().includes(q),
     );
   }, [orders, searchQuery]);

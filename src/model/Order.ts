@@ -19,6 +19,14 @@ export interface Customer {
   name?: string;
   email?: string;
   phone?: string;
+  address?: string;
+  city?: string;
+  zip?: string;
+  shippingName?: string;
+  shippingPhone?: string;
+  shippingAddress?: string;
+  shippingCity?: string;
+  shippingZip?: string;
 }
 
 export interface Payment {
