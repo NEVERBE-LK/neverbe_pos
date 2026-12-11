@@ -14,8 +14,6 @@ import {
 import type { Order } from "@/model/Order";
 import {
   formatSLDate,
-  getCurrentSLDateString,
-  getCurrentSLMonthBounds,
   getCurrentSLMonthKey,
   clampDateToCurrentSLMonth,
 } from "@/utils/date";
@@ -61,12 +59,7 @@ export const OnlineOrderListView: React.FC<OnlineOrderListViewProps> = ({
   onResetFilters,
   onSelectOrder,
 }) => {
-  const todaySL = getCurrentSLDateString();
   const monthKey = getCurrentSLMonthKey();
-  const monthBounds = getCurrentSLMonthBounds();
-  const isTodaySelected = dateRange[0] === todaySL && dateRange[1] === todaySL;
-  const isFullMonthSelected =
-    dateRange[0] === monthBounds.startDate && dateRange[1] === monthBounds.endDate;
 
   const columns: ColumnsType<Order> = [
     {
@@ -292,36 +285,8 @@ export const OnlineOrderListView: React.FC<OnlineOrderListViewProps> = ({
             </div>
           </div>
 
-          {/* Quick Range Bar & Scope Indicator */}
-          <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-card-border/70">
-            <div className="flex flex-wrap items-center gap-1.5">
-              <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-text-muted mr-1">
-                Quick Range:
-              </span>
-              <button
-                type="button"
-                onClick={() => onDateRangeChange([todaySL, todaySL])}
-                className={`px-2.5 py-1 rounded-lg text-[11px] font-mono font-bold transition-colors cursor-pointer border ${
-                  isTodaySelected
-                    ? "bg-brand text-white border-brand"
-                    : "bg-surface text-text-sub border-card-border hover:bg-panel"
-                }`}
-              >
-                Today ({todaySL})
-              </button>
-              <button
-                type="button"
-                onClick={() => onDateRangeChange([monthBounds.startDate, monthBounds.endDate])}
-                className={`px-2.5 py-1 rounded-lg text-[11px] font-mono font-bold transition-colors cursor-pointer border ${
-                  isFullMonthSelected
-                    ? "bg-brand text-white border-brand"
-                    : "bg-surface text-text-sub border-card-border hover:bg-panel"
-                }`}
-              >
-                This Month ({monthKey})
-              </button>
-            </div>
-
+          {/* Scope Indicator */}
+          <div className="flex flex-wrap items-center justify-end gap-2 pt-2 border-t border-card-border/70">
             <span className="text-[11px] font-mono font-semibold text-text-sub">
               Showing <strong className="text-text-main">{orders.length}</strong> website order
               {orders.length === 1 ? "" : "s"} • {dateRange[0]}
