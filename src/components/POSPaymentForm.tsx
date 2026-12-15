@@ -10,6 +10,7 @@ import api from "@/lib/api";
 import { pdf } from "@react-pdf/renderer";
 import POSInvoicePDF from "./POSInvoicePDF";
 import { Order } from "@/model/Order";
+import { getPrinterSettings, isTauriApp, printInvoiceDirect } from "@/lib/printer";
 
 export default function POSPaymentForm() {
   const { currentUser } = usePOSAuth();
@@ -273,6 +274,10 @@ export default function POSPaymentForm() {
         transactionFeeCharge: Math.round(transactionFeeCharge * 100) / 100,
       };
 
+      const hasCashPayment = payments.some(
+        (p) => (p.paymentMethod || "").toLowerCase() === "cash",
+      );
+
       const data = await placePOSOrder(order);
 
       if (data.order) {
@@ -282,6 +287,27 @@ export default function POSPaymentForm() {
           toast.success("Order created successfully!");
         }
         setCompletedOrder(data.order);
+
+        if (isTauriApp()) {
+          const printerSettings = getPrinterSettings();
+          if (printerSettings.autoPrintOnCheckout) {
+            void printInvoiceDirect(data.order, {
+              openCashDrawer:
+                hasCashPayment && printerSettings.openCashDrawerOnCash,
+              settingsOverride: printerSettings,
+            })
+              .then(() => {
+                toast.success("Receipt sent to thermal printer");
+              })
+              .catch((printErr: any) => {
+                toast.error(
+                  printErr?.message ||
+                    String(printErr) ||
+                    "Auto-print failed — tap PRINT THERMAL to retry",
+                );
+              });
+          }
+        }
       }
 
       regenerateInvoiceId();
@@ -313,6 +339,16 @@ export default function POSPaymentForm() {
 
   const generatePhysicalBill = async () => {
     if (!completedOrder) return;
+    if (isTauriApp()) {
+      try {
+        await printInvoiceDirect(completedOrder);
+        toast.success("Receipt printed!");
+      } catch (err: any) {
+        console.error(err);
+        toast.error(err?.message || String(err) || "Failed to print receipt");
+      }
+      return;
+    }
     setReceiptMode("physical");
     try {
       const blob = await pdf(<POSInvoicePDF order={completedOrder} />).toBlob();

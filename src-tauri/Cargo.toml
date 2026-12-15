@@ -1,0 +1,33 @@
+[workspace]
+members = [".", "crates/pos-printer"]
+resolver = "2"
+
+[package]
+name = "neverbe-pos"
+version = "1.0.0"
+description = "NEVERBE Point of Sale Desktop Terminal"
+authors = ["NEVERBE"]
+edition = "2021"
+
+[lib]
+name = "neverbe_pos_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+pos-printer = { path = "crates/pos-printer" }
+
+[target.'cfg(not(any(target_os = "android", target_os = "ios")))'.dependencies]
+tauri-plugin-single-instance = "2"
+
+[profile.release]
+panic = "abort"
+codegen-units = 1
+lto = true
+opt-level = "s"
+strip = true

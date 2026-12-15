@@ -1,0 +1,490 @@
+use crate::types::{ExchangeReceiptData, InvoiceReceiptData, PrinterConfig};
+use image::imageops::FilterType;
+use image::{GenericImageView, GrayImage, Luma};
+
+pub struct EscPosBuilder {
+    buf: Vec<u8>,
+}
+
+impl EscPosBuilder {
+    pub fn new() -> Self {
+        Self { buf: Vec::with_capacity(2048) }
+    }
+
+    pub fn init(&mut self) -> &mut Self {
+        self.buf.extend_from_slice(&[0x1B, 0x40]);
+        self
+    }
+
+    pub fn align_left(&mut self) -> &mut Self {
+        self.buf.extend_from_slice(&[0x1B, 0x61, 0]);
+        self
+    }
+
+    pub fn align_center(&mut self) -> &mut Self {
+        self.buf.extend_from_slice(&[0x1B, 0x61, 1]);
+        self
+    }
+
+    pub fn align_right(&mut self) -> &mut Self {
+        self.buf.extend_from_slice(&[0x1B, 0x61, 2]);
+        self
+    }
+
+    pub fn bold(&mut self, on: bool) -> &mut Self {
+        self.buf.extend_from_slice(&[0x1B, 0x45, if on { 1 } else { 0 }]);
+        self
+    }
+
+    pub fn double_size(&mut self, on: bool) -> &mut Self {
+        self.buf.extend_from_slice(&[0x1D, 0x21, if on { 0x11 } else { 0x00 }]);
+        self
+    }
+
+    pub fn line(&mut self, text: &str) -> &mut Self {
+        let clean = sanitize_ascii(text);
+        self.buf.extend_from_slice(clean.as_bytes());
+        self.buf.push(b'\n');
+        self
+    }
+
+    pub fn wrapped_lines(&mut self, text: &str, cols: usize) -> &mut Self {
+        for wrapped in wrap_text(&sanitize_ascii(text), cols) {
+            self.buf.extend_from_slice(wrapped.as_bytes());
+            self.buf.push(b'\n');
+        }
+        self
+    }
+
+    pub fn hr(&mut self, cols: usize) -> &mut Self {
+        for _ in 0..cols {
+            self.buf.push(b'-');
+        }
+        self.buf.push(b'\n');
+        self
+    }
+
+    pub fn two_col(&mut self, left: &str, right: &str, cols: usize) -> &mut Self {
+        let clean_left = sanitize_ascii(left);
+        let clean_right = sanitize_ascii(right);
+        let right_len = clean_right.len();
+
+        if right_len + 1 >= cols {
+            self.wrapped_lines(&clean_left, cols);
+            let pad = cols.saturating_sub(right_len);
+            for _ in 0..pad {
+                self.buf.push(b' ');
+            }
+            self.buf.extend_from_slice(clean_right.as_bytes());
+            self.buf.push(b'\n');
+            return self;
+        }
+
+        let max_left = cols - right_len - 1;
+        let wrapped = wrap_text(&clean_left, max_left);
+        for (idx, part) in wrapped.iter().enumerate() {
+            if idx == 0 {
+                self.buf.extend_from_slice(part.as_bytes());
+                let spaces = cols.saturating_sub(part.len() + right_len);
+                for _ in 0..spaces {
+                    self.buf.push(b' ');
+                }
+                self.buf.extend_from_slice(clean_right.as_bytes());
+                self.buf.push(b'\n');
+            } else {
+                self.buf.extend_from_slice(part.as_bytes());
+                self.buf.push(b'\n');
+            }
+        }
+        self
+    }
+
+    pub fn feed(&mut self, lines: u8) -> &mut Self {
+        self.buf.extend_from_slice(&[0x1B, 0x64, lines]);
+        self
+    }
+
+    pub fn partial_cut(&mut self) -> &mut Self {
+        self.buf.extend_from_slice(&[0x1D, 0x56, 66, 0]);
+        self
+    }
+
+    pub fn kick_cash_drawer(&mut self) -> &mut Self {
+        self.buf.extend_from_slice(&[0x1B, 0x70, 0, 25, 250]);
+        self
+    }
+
+    pub fn raster_png(&mut self, png_bytes: &[u8], max_width_px: u32) -> Result<&mut Self, String> {
+        let img = image::load_from_memory(png_bytes)
+            .map_err(|e| format!("Failed to decode logo PNG: {e}"))?;
+
+        let (orig_w, orig_h) = img.dimensions();
+        if orig_w == 0 || orig_h == 0 {
+            return Ok(self);
+        }
+
+        let target_w_raw = orig_w.min(max_width_px).max(8);
+        let target_w = (target_w_raw / 8) * 8;
+        let target_h = ((orig_h as f64) * (target_w as f64 / orig_w as f64))
+            .round()
+            .max(1.0) as u32;
+
+        let rgba = img.resize_exact(target_w, target_h, FilterType::Triangle).to_rgba8();
+        let mut gray = GrayImage::new(target_w, target_h);
+
+        for y in 0..target_h {
+            for x in 0..target_w {
+                let p = rgba.get_pixel(x, y);
+                let alpha = p[3] as f32 / 255.0;
+                // Composite onto white background so transparent pixels print white
+                let r = (p[0] as f32 * alpha) + (255.0 * (1.0 - alpha));
+                let g = (p[1] as f32 * alpha) + (255.0 * (1.0 - alpha));
+                let b = (p[2] as f32 * alpha) + (255.0 * (1.0 - alpha));
+                let luma = (0.299 * r + 0.587 * g + 0.114 * b).round() as u8;
+                gray.put_pixel(x, y, Luma([luma]));
+            }
+        }
+
+        let width_bytes = (target_w / 8) as u16;
+        let height_dots = target_h as u16;
+
+        // GS v 0 m xL xH yL yH d1...dk
+        self.buf.extend_from_slice(&[
+            0x1D,
+            0x76,
+            0x30,
+            0x00,
+            (width_bytes & 0xFF) as u8,
+            ((width_bytes >> 8) & 0xFF) as u8,
+            (height_dots & 0xFF) as u8,
+            ((height_dots >> 8) & 0xFF) as u8,
+        ]);
+
+        for y in 0..target_h {
+            for byte_idx in 0..width_bytes {
+                let mut byte = 0u8;
+                for bit in 0..8 {
+                    let x = (byte_idx as u32) * 8 + bit;
+                    let luma = gray.get_pixel(x, y)[0];
+                    if luma < 160 {
+                        byte |= 1 << (7 - bit);
+                    }
+                }
+                self.buf.push(byte);
+            }
+        }
+        self.buf.push(b'\n');
+        Ok(self)
+    }
+
+    pub fn build(self) -> Vec<u8> {
+        self.buf
+    }
+}
+
+impl Default for EscPosBuilder {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
+pub fn sanitize_ascii(input: &str) -> String {
+    let mut out = String::with_capacity(input.len());
+    for ch in input.chars() {
+        match ch {
+            '\u{2022}' | '\u{00B7}' => out.push('*'),
+            '\u{2014}' | '\u{2013}' => out.push('-'),
+            '\u{2018}' | '\u{2019}' => out.push('\''),
+            '\u{201C}' | '\u{201D}' => out.push('"'),
+            '\u{00A0}' => out.push(' '),
+            '\r' => {}
+            c if c.is_ascii() && !c.is_ascii_control() => out.push(c),
+            '\n' => out.push(' '),
+            _ => out.push('?'),
+        }
+    }
+    out
+}
+
+fn wrap_text(text: &str, width: usize) -> Vec<String> {
+    if width == 0 {
+        return vec![String::new()];
+    }
+    let trimmed = text.trim();
+    if trimmed.is_empty() {
+        return vec![String::new()];
+    }
+    let mut lines = Vec::new();
+    let mut current = String::new();
+
+    for word in trimmed.split_whitespace() {
+        if word.len() > width {
+            if !current.is_empty() {
+                lines.push(std::mem::take(&mut current));
+            }
+            let mut start = 0;
+            while start < word.len() {
+                let end = (start + width).min(word.len());
+                lines.push(word[start..end].to_string());
+                start = end;
+            }
+            continue;
+        }
+        if current.is_empty() {
+            current.push_str(word);
+        } else if current.len() + 1 + word.len() <= width {
+            current.push(' ');
+            current.push_str(word);
+        } else {
+            lines.push(std::mem::take(&mut current));
+            current.push_str(word);
+        }
+    }
+    if !current.is_empty() {
+        lines.push(current);
+    }
+    if lines.is_empty() {
+        lines.push(String::new());
+    }
+    lines
+}
+
+fn format_qty(qty: f64) -> String {
+    if (qty - qty.round()).abs() < 1e-6 {
+        format!("{}", qty.round() as i64)
+    } else {
+        format!("{qty:.2}")
+    }
+}
+
+fn append_logo_or_brand(
+    b: &mut EscPosBuilder,
+    config: &PrinterConfig,
+    logo_png: Option<&[u8]>,
+) {
+    if config.print_logo {
+        if let Some(bytes) = logo_png {
+            if b.raster_png(bytes, config.logo_max_width_px()).is_ok() {
+                return;
+            }
+        }
+    }
+    b.bold(true).double_size(true).line("neverbe.").double_size(false).bold(false);
+}
+
+pub fn build_invoice_receipt(
+    config: &PrinterConfig,
+    data: &InvoiceReceiptData,
+    logo_png: Option<&[u8]>,
+) -> Vec<u8> {
+    let cols = config.column_width();
+    let copies = config.effective_copies();
+    let mut b = EscPosBuilder::new();
+
+    for copy_idx in 0..copies {
+        b.init();
+        b.align_center();
+        append_logo_or_brand(&mut b, config, logo_png);
+        b.line("330/4/10 New Kandy Road");
+        b.line("Delgoda");
+        b.line("+94 70 520 8999");
+        b.line("+94 72 924 9999");
+        b.line("info@neverbe.lk");
+
+        b.align_left().hr(cols);
+        b.align_center()
+            .bold(true)
+            .line(&format!("Order ID: {}", data.order_id.to_uppercase()))
+            .bold(false);
+        b.line(&data.created_at_formatted);
+        b.align_left().hr(cols);
+
+        for item in &data.items {
+            let net_unit = (item.price - item.discount).max(0.0);
+            let line_total = net_unit * item.quantity;
+            let title = format!("{} x {}", format_qty(item.quantity), item.name);
+            b.two_col(&title, &format!("{line_total:.2}"), cols);
+
+            if let Some(size) = &item.size {
+                if !size.trim().is_empty() {
+                    b.wrapped_lines(&format!("  Size: {}", size.trim()), cols);
+                }
+            }
+            b.wrapped_lines(&format!("  @ Rs. {:.2} each", item.price), cols);
+            if item.discount > 0.0 {
+                b.wrapped_lines(
+                    &format!("  Disc: -{:.2} = Rs. {:.2} each", item.discount, net_unit),
+                    cols,
+                );
+            }
+        }
+
+        b.hr(cols);
+        b.two_col("Subtotal:", &format!("{:.2}", data.subtotal), cols);
+        if data.item_discount_total > 0.0 {
+            b.two_col("Discount:", &format!("-{:.2}", data.item_discount_total), cols);
+        }
+        if data.fee > 0.0 {
+            b.two_col("Fee:", &format!("{:.2}", data.fee), cols);
+        }
+        if data.is_fee_prepaid {
+            b.two_col(
+                "Prepaid Delivery:",
+                &format!("-{:.2}", data.prepaid_shipping),
+                cols,
+            );
+        }
+
+        b.bold(true);
+        b.two_col("TOTAL (LKR):", &format!("{:.2}", data.total), cols);
+        if data.is_fee_prepaid {
+            b.two_col("COD Due:", &format!("{:.2}", data.cod_balance), cols);
+        }
+        b.bold(false);
+
+        b.hr(cols);
+        b.wrapped_lines(&format!("Payment Method: {}", data.payment_method), cols);
+        b.hr(cols);
+
+        b.align_center();
+        b.bold(true).line("Thank You for Shopping!").bold(false);
+        b.line("No further service without receipt!");
+
+        b.feed(4);
+        if config.auto_cut {
+            b.partial_cut();
+        }
+        if config.open_cash_drawer && copy_idx == 0 {
+            b.kick_cash_drawer();
+        }
+    }
+
+    b.build()
+}
+
+pub fn build_exchange_receipt(
+    config: &PrinterConfig,
+    data: &ExchangeReceiptData,
+    logo_png: Option<&[u8]>,
+) -> Vec<u8> {
+    let cols = config.column_width();
+    let copies = config.effective_copies();
+    let mut b = EscPosBuilder::new();
+
+    for copy_idx in 0..copies {
+        b.init();
+        b.align_center();
+        append_logo_or_brand(&mut b, config, logo_png);
+        b.bold(true).line("EXCHANGE & CREDIT RECEIPT").bold(false);
+        b.line(&data.created_at_formatted);
+
+        b.align_left().hr(cols);
+        b.two_col("Exchange Ref:", &data.exchange_id, cols);
+        b.two_col("Original Order:", &format!("#{}", data.original_order_id), cols);
+        if let Some(cn) = &data.credit_note_id {
+            if !cn.trim().is_empty() {
+                b.two_col("Credit Note:", cn, cols);
+            }
+        }
+
+        b.hr(cols);
+        b.bold(true).line("RETURNED ITEMS").bold(false);
+        for item in &data.returned_items {
+            let line_total = (item.price - item.discount).max(0.0) * item.quantity;
+            let size = item.size.as_deref().unwrap_or("-");
+            let cond = item.condition.as_deref().unwrap_or("RESTOCKABLE");
+            let label = format!("{} ({}) x{}", item.name, size, format_qty(item.quantity));
+            b.two_col(&label, &format!("Rs. {line_total:.2}"), cols);
+            b.wrapped_lines(&format!("  [{cond}]"), cols);
+        }
+
+        b.hr(cols);
+        b.bold(true).line("REPLACEMENT ITEMS").bold(false);
+        if data.replacement_items.is_empty() {
+            b.line("None");
+        } else {
+            for item in &data.replacement_items {
+                let line_total = (item.price - item.discount).max(0.0) * item.quantity;
+                let size = item.size.as_deref().unwrap_or("-");
+                let label = format!("{} ({}) x{}", item.name, size, format_qty(item.quantity));
+                b.two_col(&label, &format!("Rs. {line_total:.2}"), cols);
+            }
+        }
+
+        b.hr(cols);
+        b.two_col("Return Total:", &format!("Rs. {:.2}", data.return_total), cols);
+        b.two_col(
+            "Replacement Total:",
+            &format!("Rs. {:.2}", data.replacement_total),
+            cols,
+        );
+
+        let diff = data.price_difference;
+        let diff_label = if diff > 0.0 {
+            "Balance Paid:"
+        } else if diff < 0.0 {
+            "Credit / Refund:"
+        } else {
+            "Even Exchange:"
+        };
+        b.bold(true);
+        b.two_col(diff_label, &format!("Rs. {:.2}", diff.abs()), cols);
+        b.bold(false);
+
+        if diff < 0.0 {
+            let method = data.refund_method.as_deref().unwrap_or("STORE_CREDIT");
+            b.two_col("Method:", method, cols);
+        }
+
+        b.hr(cols);
+        b.align_center();
+        b.bold(true)
+            .line("Thank you for shopping with neverbe.!")
+            .bold(false);
+        b.line("Hotline: 070 520 8990");
+
+        b.feed(4);
+        if config.auto_cut {
+            b.partial_cut();
+        }
+        if config.open_cash_drawer && copy_idx == 0 {
+            b.kick_cash_drawer();
+        }
+    }
+
+    b.build()
+}
+
+pub fn build_test_page(config: &PrinterConfig, logo_png: Option<&[u8]>) -> Vec<u8> {
+    let cols = config.column_width();
+    let mut b = EscPosBuilder::new();
+    b.init();
+    b.align_center();
+    append_logo_or_brand(&mut b, config, logo_png);
+    b.bold(true).line("THERMAL PRINTER TEST").bold(false);
+    b.line(&format!("Paper: {}mm ({} chars/line)", config.paper_width_mm, cols));
+
+    b.align_left().hr(cols);
+    let ruler: String = (1..=cols).map(|i| char::from(b'0' + (i % 10) as u8)).collect();
+    b.line(&ruler);
+    b.two_col("Left Column", "Right Column", cols);
+    b.two_col("Status:", "OK", cols);
+    b.hr(cols);
+
+    b.align_center();
+    b.line("NEVERBE POS Desktop Ready");
+    b.feed(4);
+    if config.auto_cut {
+        b.partial_cut();
+    }
+    if config.open_cash_drawer {
+        b.kick_cash_drawer();
+    }
+    b.build()
+}
+
+pub fn build_cash_drawer_kick() -> Vec<u8> {
+    let mut b = EscPosBuilder::new();
+    b.init().kick_cash_drawer();
+    b.build()
+}

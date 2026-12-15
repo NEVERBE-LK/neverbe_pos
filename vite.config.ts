@@ -7,6 +7,8 @@ import pkg from "./package.json";
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [react(), tailwindcss()],
+  clearScreen: false,
+  envPrefix: ["VITE_", "TAURI_ENV_*"],
   define: {
     __APP_VERSION__: JSON.stringify(pkg.version),
   },
@@ -16,6 +18,11 @@ export default defineConfig({
     },
   },
   server: {
-    port: 3000,
+    port: 3002,
+    strictPort: true,
+    host: process.env.TAURI_DEV_HOST || false,
+    watch: {
+      ignored: ["**/src-tauri/**"],
+    },
   },
 });

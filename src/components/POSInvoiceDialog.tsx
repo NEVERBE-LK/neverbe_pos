@@ -16,6 +16,7 @@ import api from "@/lib/api";
 import { pdf } from "@react-pdf/renderer";
 import POSInvoicePDF from "./POSInvoicePDF";
 import { Order } from "@/model/Order";
+import { isTauriApp, printInvoiceDirect } from "@/lib/printer";
 
 import { formatSLDateOnly } from "../utils/date";
 
@@ -132,13 +133,22 @@ export default function POSInvoiceDialog({
     if (!selectedOrder) return;
     setLoading(true);
     try {
+      if (isTauriApp()) {
+        await printInvoiceDirect(selectedOrder);
+        toast.success("Receipt reprinted!");
+        return;
+      }
       const blob = await pdf(<POSInvoicePDF order={selectedOrder} />).toBlob();
       const url = URL.createObjectURL(blob);
       setInvoiceUrl(url);
       setReceiptMode("physical");
-    } catch (err) {
-      console.error("Failed to generate PDF", err);
-      toast.error("Failed to generate invoice PDF");
+    } catch (err: any) {
+      console.error("Failed to print invoice", err);
+      toast.error(
+        err?.message ||
+          String(err) ||
+          (isTauriApp() ? "Failed to print receipt" : "Failed to generate invoice PDF"),
+      );
     } finally {
       setLoading(false);
     }

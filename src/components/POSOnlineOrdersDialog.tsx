@@ -7,6 +7,7 @@ import api from "@/lib/api";
 import { pdf } from "@react-pdf/renderer";
 import POSInvoicePDF from "./POSInvoicePDF";
 import type { Order } from "@/model/Order";
+import { isTauriApp, printInvoiceDirect } from "@/lib/printer";
 import {
   getCurrentSLDateString,
   getCurrentSLMonthBounds,
@@ -309,12 +310,22 @@ export default function POSOnlineOrdersDialog({
 
   const handlePrintSlip = async (order: Order) => {
     try {
+      if (isTauriApp()) {
+        await printInvoiceDirect(order);
+        toast.success("Order slip printed!");
+        return;
+      }
       const blob = await pdf(<POSInvoicePDF order={order} />).toBlob();
       const url = URL.createObjectURL(blob);
       window.open(url, "_blank");
-    } catch (err) {
-      console.error("PDF generation error:", err);
-      toast.error("Failed to generate order slip");
+    } catch (err: unknown) {
+      console.error("Print slip error:", err);
+      toast.error(
+        extractErrorMessage(
+          err,
+          isTauriApp() ? "Failed to print order slip" : "Failed to generate order slip",
+        ),
+      );
     }
   };
 

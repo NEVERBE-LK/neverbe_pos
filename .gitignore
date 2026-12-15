@@ -14,6 +14,19 @@ dist-ssr
 .env
 .env.*
 
+# Tauri & Rust build artifacts
+**/target/
+src-tauri/gen/
+src-tauri/WixTools/
+*.rs.bk
+*.AppImage
+*.deb
+*.rpm
+*.msi
+*.exe
+*.dmg
+*.sig
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json

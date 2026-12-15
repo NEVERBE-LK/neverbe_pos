@@ -7,11 +7,15 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "lint": "eslint .",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "tauri": "tauri",
+    "tauri:dev": "tauri dev",
+    "tauri:build": "tauri build"
   },
   "dependencies": {
     "@react-pdf/renderer": "^4.3.2",
     "@tabler/icons-react": "^3.37.1",
+    "@tauri-apps/api": "^2.13.0",
     "antd": "^6.3.0",
     "axios": "^1.13.5",
     "react": "^19.2.0",
@@ -22,6 +26,7 @@
   "devDependencies": {
     "@eslint/js": "^9.39.1",
     "@tailwindcss/vite": "^4.2.0",
+    "@tauri-apps/cli": "^2.13.1",
     "@types/node": "^24.10.1",
     "@types/react": "^19.2.7",
     "@types/react-dom": "^19.2.3",

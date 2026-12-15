@@ -17,6 +17,7 @@ import POSVariantDialog from "./POSVariantDialog";
 import POSExchangeReceiptPDF from "./POSExchangeReceiptPDF";
 import { pdf } from "@react-pdf/renderer";
 import toast from "react-hot-toast";
+import { isTauriApp, printExchangeDirect } from "@/lib/printer";
 
 /* ================= TYPES ================= */
 
@@ -368,12 +369,23 @@ export default function POSExchangeDialog({
   const handlePrintExchangeReceipt = async () => {
     if (!completedExchange) return;
     try {
+      if (isTauriApp()) {
+        await printExchangeDirect(completedExchange, completedCreditNote);
+        toast.success("Exchange receipt printed!");
+        return;
+      }
       const blob = await pdf(
         <POSExchangeReceiptPDF exchange={completedExchange} creditNote={completedCreditNote} />
       ).toBlob();
       window.open(URL.createObjectURL(blob), "_blank");
-    } catch {
-      toast.error("Failed to generate exchange receipt PDF");
+    } catch (err: any) {
+      toast.error(
+        err?.message ||
+          String(err) ||
+          (isTauriApp()
+            ? "Failed to print exchange receipt"
+            : "Failed to generate exchange receipt PDF"),
+      );
     }
   };
 
