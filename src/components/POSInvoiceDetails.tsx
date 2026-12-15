@@ -210,10 +210,10 @@ export default function POSInvoiceDetails() {
                 {nearbyPromoHints.map((hint) => (
                   <div
                     key={hint.id}
-                    className="flex items-center gap-2 px-3 py-2 rounded-xl bg-amber-50 border border-amber-200 text-[11px] text-amber-900 font-medium"
+                    className="flex items-start gap-2 px-3 py-2 rounded-xl bg-amber-50 border border-amber-200 text-[11px] leading-snug text-amber-900 font-medium"
                   >
-                    <IconTag size={14} className="text-amber-700 shrink-0" />
-                    <span className="truncate">{hint.hintText}</span>
+                    <IconTag size={14} className="text-amber-700 shrink-0 mt-0.5" />
+                    <span className="break-words">{hint.hintText}</span>
                   </div>
                 ))}
               </div>

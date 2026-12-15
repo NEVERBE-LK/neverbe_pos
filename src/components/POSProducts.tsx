@@ -449,9 +449,12 @@ export default function POSProducts() {
                       )}
                     </div>
                     {item.promoTag && (
-                      <div className="inline-flex items-center gap-1 text-[9px] font-bold text-amber-800 bg-amber-50 border border-amber-200 px-1.5 py-0.5 rounded font-mono truncate">
-                        <IconTag size={10} className="shrink-0" />
-                        <span className="truncate">{item.promoTag}</span>
+                      <div
+                        className="inline-flex items-start gap-1 text-[9px] leading-snug font-bold text-amber-800 bg-amber-50 border border-amber-200 px-1.5 py-1 rounded font-mono w-full"
+                        title={item.promoTag}
+                      >
+                        <IconTag size={10} className="shrink-0 mt-0.5" />
+                        <span className="break-words">{item.promoTag}</span>
                       </div>
                     )}
                   </div>

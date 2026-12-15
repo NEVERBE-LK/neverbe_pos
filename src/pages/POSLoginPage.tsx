@@ -1,10 +1,8 @@
 import React, { useState, useEffect, useRef, useMemo } from "react";
 import {
   IconArrowRight,
-  IconChevronDown,
   IconEye,
   IconEyeOff,
-  IconKey,
   IconTrash,
 } from "@tabler/icons-react";
 import toast from "react-hot-toast";
@@ -25,7 +23,6 @@ export default function POSLoginPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [rememberMe, setRememberMe] = useState(() => getRememberMePreference());
-  const [saveDesktopLogin, setSaveDesktopLogin] = useState(true);
   const [savedCredentials, setSavedCredentials] = useState<SavedDesktopCredential[]>([]);
   const [suggestionsOpen, setSuggestionsOpen] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
@@ -112,7 +109,7 @@ export default function POSLoginPage() {
         console.error("Failed to hash password locally:", hashError);
       }
 
-      if (desktopMode && saveDesktopLogin) {
+      if (desktopMode && rememberMe) {
         await saveDesktopCredential(email, password, user.username || user.role);
       }
 
@@ -144,22 +141,9 @@ export default function POSLoginPage() {
 
         <form onSubmit={handleLogin} autoComplete="on" className="space-y-4">
           <div ref={fieldContainerRef} className="flex flex-col gap-1.5 relative">
-            <div className="flex items-center justify-between">
-              <label htmlFor="pos-login-email" className="text-xs font-semibold text-text-main">
-                Email
-              </label>
-              {desktopMode && savedCredentials.length > 0 && (
-                <button
-                  type="button"
-                  onClick={() => setSuggestionsOpen((prev) => !prev)}
-                  className="inline-flex items-center gap-1 text-[11px] font-semibold text-brand hover:underline bg-transparent border-none p-0 cursor-pointer"
-                >
-                  <IconKey size={13} />
-                  <span>Saved logins ({savedCredentials.length})</span>
-                  <IconChevronDown size={13} />
-                </button>
-              )}
-            </div>
+            <label htmlFor="pos-login-email" className="text-xs font-semibold text-text-main">
+              Email
+            </label>
             <input
               id="pos-login-email"
               ref={emailRef}
@@ -260,61 +244,39 @@ export default function POSLoginPage() {
             </div>
           </div>
 
-          <div className="space-y-2.5 pt-0.5">
-            {[
-              {
-                id: "pos-remember-me",
-                checked: rememberMe,
-                onChange: setRememberMe,
-                title: "Remember me",
-                subtitle: "Stay signed in until your session token expires",
-                visible: true,
-              },
-              {
-                id: "pos-save-desktop-login",
-                checked: saveDesktopLogin,
-                onChange: setSaveDesktopLogin,
-                title: "Save password for desktop autofill",
-                subtitle: "Suggest this account & password on next desktop sign-in",
-                visible: desktopMode,
-              },
-            ]
-              .filter((opt) => opt.visible)
-              .map((opt) => (
-                <label
-                  key={opt.id}
-                  htmlFor={opt.id}
-                  className="flex items-start gap-2.5 cursor-pointer select-none group"
-                >
-                  <input
-                    id={opt.id}
-                    type="checkbox"
-                    checked={opt.checked}
-                    onChange={(e) => opt.onChange(e.target.checked)}
-                    className="sr-only peer"
-                  />
-                  <span
-                    aria-hidden="true"
-                    className={`mt-0.5 w-[18px] h-[18px] rounded-full border-[1.5px] flex items-center justify-center shrink-0 transition-all peer-focus-visible:ring-2 peer-focus-visible:ring-brand/25 ${
-                      opt.checked
-                        ? "border-brand bg-brand"
-                        : "border-border-strong bg-white group-hover:border-brand/60"
-                    }`}
-                  >
-                    {opt.checked && (
-                      <span className="w-2 h-2 rounded-full bg-white" />
-                    )}
-                  </span>
-                  <span className="leading-tight">
-                    <span className="block text-xs font-semibold text-text-main">
-                      {opt.title}
-                    </span>
-                    <span className="block text-[11px] text-text-muted">
-                      {opt.subtitle}
-                    </span>
-                  </span>
-                </label>
-              ))}
+          <div className="pt-0.5">
+            <label
+              htmlFor="pos-remember-me"
+              className="flex items-start gap-2.5 cursor-pointer select-none group"
+            >
+              <input
+                id="pos-remember-me"
+                type="checkbox"
+                checked={rememberMe}
+                onChange={(e) => setRememberMe(e.target.checked)}
+                className="sr-only peer"
+              />
+              <span
+                aria-hidden="true"
+                className={`mt-0.5 w-[18px] h-[18px] rounded-full border-[1.5px] flex items-center justify-center shrink-0 transition-all peer-focus-visible:ring-2 peer-focus-visible:ring-brand/25 ${
+                  rememberMe
+                    ? "border-brand bg-brand"
+                    : "border-border-strong bg-white group-hover:border-brand/60"
+                }`}
+              >
+                {rememberMe && (
+                  <span className="w-2 h-2 rounded-full bg-white" />
+                )}
+              </span>
+              <span className="leading-tight">
+                <span className="block text-xs font-semibold text-text-main">
+                  Remember me
+                </span>
+                <span className="block text-[11px] text-text-muted">
+                  Stay signed in until your session token expires
+                </span>
+              </span>
+            </label>
           </div>
 
           <button
