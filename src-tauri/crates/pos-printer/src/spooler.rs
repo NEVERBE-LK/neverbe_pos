@@ -1,12 +1,16 @@
 use crate::detect::{parse_width_from_text, select_best_printer};
 use crate::types::{AutoDetectedPrinter, NetworkProbeResult, PrinterInfo, PrinterTarget};
 use std::io::{Read, Write};
-use std::net::{SocketAddr, TcpStream, ToSocketAddrs};
-use std::time::Duration;
+use std::net::{Shutdown, SocketAddr, TcpStream, ToSocketAddrs};
+use std::sync::{Mutex, OnceLock};
+use std::time::{Duration, Instant};
 
 const NETWORK_TIMEOUT: Duration = Duration::from_secs(5);
 const PROBE_CONNECT_TIMEOUT: Duration = Duration::from_secs(2);
 const PROBE_READ_TIMEOUT: Duration = Duration::from_millis(450);
+const MIN_SEND_GAP: Duration = Duration::from_millis(350);
+
+static SEND_LOCK: OnceLock<Mutex<Option<Instant>>> = OnceLock::new();
 
 pub fn list_printers() -> Result<Vec<PrinterInfo>, String> {
     platform::list_system_printers()
@@ -21,13 +25,24 @@ pub fn send_raw(target: &PrinterTarget, bytes: &[u8]) -> Result<(), String> {
     if bytes.is_empty() {
         return Err("Refusing to print empty payload".to_string());
     }
-    match target {
+    let lock = SEND_LOCK.get_or_init(|| Mutex::new(None));
+    let mut last_send = lock.lock().unwrap_or_else(|e| e.into_inner());
+    if let Some(prev) = *last_send {
+        let elapsed = prev.elapsed();
+        if elapsed < MIN_SEND_GAP {
+            std::thread::sleep(MIN_SEND_GAP - elapsed);
+        }
+    }
+
+    let result = match target {
         PrinterTarget::System { name } => {
             let trimmed = name.as_deref().map(str::trim).filter(|s| !s.is_empty());
             platform::send_to_system_printer(trimmed, bytes)
         }
         PrinterTarget::Network { host, port } => send_to_network_printer(host, *port, bytes),
-    }
+    };
+    *last_send = Some(Instant::now());
+    result
 }
 
 pub fn probe_network_printer(host: &str, port: u16) -> Result<NetworkProbeResult, String> {
@@ -148,6 +163,16 @@ pub fn send_to_network_printer(host: &str, port: u16, bytes: &[u8]) -> Result<()
                 stream
                     .flush()
                     .map_err(|e| format!("Failed flushing socket to {trimmed_host}:{port}: {e}"))?;
+                // Half-close write side and briefly drain so single-socket LAN printers
+                // finish receiving before TCP teardown instead of wedging port 9100.
+                let _ = stream.shutdown(Shutdown::Write);
+                let _ = stream.set_read_timeout(Some(Duration::from_millis(250)));
+                let mut drain = [0u8; 64];
+                while let Ok(n) = stream.read(&mut drain) {
+                    if n == 0 {
+                        break;
+                    }
+                }
                 return Ok(());
             }
             Err(e) => {
@@ -339,6 +364,7 @@ mod platform {
             cmd.arg("-d").arg(name);
         }
         cmd.arg("-o").arg("raw");
+        cmd.arg("-o").arg("job-sheets=none");
         cmd.stdin(Stdio::piped())
             .stdout(Stdio::piped())
             .stderr(Stdio::piped());

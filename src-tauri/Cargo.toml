@@ -6,7 +6,9 @@ resolver = "2"
 name = "neverbe-pos"
 version = "1.0.0"
 description = "NEVERBE Point of Sale Desktop Terminal"
-authors = ["NEVERBE"]
+authors = ["NEVERBE <info@neverbe.lk>"]
+homepage = "https://pos.neverbe.lk"
+license-file = "../LICENSE"
 edition = "2021"
 
 [lib]

@@ -126,10 +126,13 @@ mod tests {
             ..Default::default()
         };
         let bytes = escpos::build_invoice_receipt(&cfg, &sample_invoice(), Some(TEST_LOGO_PNG));
-        assert!(bytes.starts_with(&[0x1B, 0x40]), "must start with ESC @ init");
         assert!(
-            bytes.windows(4).any(|w| w == [0x1D, 0x76, 0x30, 0x00]),
-            "must include GS v 0 raster logo"
+            bytes.starts_with(&[0x1B, 0x40, 0x1C, 0x2E, 0x1B, 0x74, 0x00]),
+            "must start with ESC @ + FS . + ESC t 0 init"
+        );
+        assert!(
+            bytes.windows(3).any(|w| w == [0x1B, 0x2A, 33]),
+            "must include ESC * 33 column bit-image logo"
         );
         assert!(
             bytes.windows(4).any(|w| w == [0x1D, 0x56, 66, 0]),
@@ -165,6 +168,11 @@ mod tests {
             .count();
         assert_eq!(cut_count, 2);
         assert_eq!(kick_count, 1);
+
+        assert_eq!(
+            escpos::build_cash_drawer_kick(),
+            vec![0x1B, 0x40, 0x1B, 0x70, 0, 25, 250]
+        );
     }
 
     #[test]

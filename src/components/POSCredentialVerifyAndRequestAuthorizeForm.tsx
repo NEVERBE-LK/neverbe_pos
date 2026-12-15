@@ -1,5 +1,5 @@
-import React, { useState, useEffect } from "react";
-import { Modal, Input, Button } from "antd";
+import React, { useState, useEffect, useRef } from "react";
+import { Modal, Input, Button, type InputRef } from "antd";
 import { IconLock, IconMail, IconX } from "@tabler/icons-react";
 import { usePOSAuth } from "@/context/POSAuthContext";
 import api from "@/lib/api";
@@ -18,6 +18,7 @@ interface POSCredentialVerifyAndRequestAuthorizeFormProps {
   title?: string;
   description?: string;
   requiredPermission?: string;
+  lockToCurrentUser?: boolean;
 }
 
 async function hashPassword(password: string): Promise<string> {
@@ -34,19 +35,28 @@ export default function POSCredentialVerifyAndRequestAuthorizeForm({
   title = "Verify Admin Credentials",
   description = "Please enter admin/authorized user credentials to authorize this action.",
   requiredPermission,
+  lockToCurrentUser = false,
 }: POSCredentialVerifyAndRequestAuthorizeFormProps) {
   const { currentUser } = usePOSAuth();
+  const currentUserIdentifier = currentUser?.email || currentUser?.username || "";
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
+  const passwordInputRef = useRef<InputRef>(null);
 
-  // Clear fields when modal opens
+  // Reset fields when modal opens and auto-focus password when locked to current user
   useEffect(() => {
     if (open) {
-      setEmail("");
+      setEmail(lockToCurrentUser ? currentUserIdentifier : "");
       setPassword("");
+      if (lockToCurrentUser) {
+        const timer = window.setTimeout(() => {
+          passwordInputRef.current?.focus();
+        }, 80);
+        return () => window.clearTimeout(timer);
+      }
     }
-  }, [open]);
+  }, [open, lockToCurrentUser, currentUserIdentifier]);
 
   const handleVerify = async () => {
     if (!email) {
@@ -66,7 +76,7 @@ export default function POSCredentialVerifyAndRequestAuthorizeForm({
         const response = await api.post("/api/v1/pos/auth/verify", {
           email,
           password,
-          requiredPermission,
+          requiredPermission: requiredPermission || "",
         });
 
         if (response.data && response.data.success) {
@@ -77,9 +87,8 @@ export default function POSCredentialVerifyAndRequestAuthorizeForm({
           throw new Error(response.data?.message || "Verification failed");
         }
       } else {
-        // Offline: fallback to local SHA-256 hash check of current logged-in user if email matches
-        const currentUserEmail = currentUser?.email || "";
-        if (email.toLowerCase() !== currentUserEmail.toLowerCase()) {
+        // Offline: fallback to local SHA-256 hash check of current logged-in user if identifier matches
+        if (email.toLowerCase() !== currentUserIdentifier.toLowerCase()) {
           throw new Error("Offline authorization only supports the current logged-in user.");
         }
 
@@ -169,13 +178,17 @@ export default function POSCredentialVerifyAndRequestAuthorizeForm({
 
         <div className="space-y-1.5">
           <label className="text-[10px] font-bold text-text-muted uppercase tracking-widest ml-1 font-mono">
-            Email Address
+            {lockToCurrentUser ? "Current User" : "Email Address"}
           </label>
           <Input
             size="large"
             type="email"
             value={email}
-            onChange={(e) => setEmail(e.target.value)}
+            onChange={(e) => {
+              if (!lockToCurrentUser) setEmail(e.target.value);
+            }}
+            readOnly={lockToCurrentUser}
+            disabled={lockToCurrentUser}
             placeholder="admin@neverbe.com"
             prefix={<IconMail size={18} className="text-text-muted mr-2" />}
             className="h-12 rounded-[10px] border-card-border font-medium"
@@ -187,6 +200,7 @@ export default function POSCredentialVerifyAndRequestAuthorizeForm({
             Password
           </label>
           <Input.Password
+            ref={passwordInputRef}
             size="large"
             value={password}
             onChange={(e) => setPassword(e.target.value)}

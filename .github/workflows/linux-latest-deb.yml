@@ -1,0 +1,153 @@
+name: POS Linux Latest (.deb)
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+concurrency:
+  group: linux-latest-deb
+  cancel-in-progress: true
+
+permissions:
+  contents: write
+
+jobs:
+  build-linux-deb:
+    name: Build Latest Linux .deb
+    runs-on: ubuntu-22.04
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+
+      - name: Setup Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Install Linux Tauri dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            libwebkit2gtk-4.1-dev \
+            libgtk-3-dev \
+            libayatana-appindicator3-dev \
+            librsvg2-dev \
+            patchelf
+
+      - name: Rust cache
+        uses: swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+
+      - name: Install npm dependencies
+        run: npm ci
+
+      - name: Build frontend
+        run: npm run build
+
+      - name: Run pos-printer unit tests
+        run: cargo test --manifest-path src-tauri/crates/pos-printer/Cargo.toml
+
+      - name: Build Linux .deb bundle
+        env:
+          POS_UPDATE_PAT: ${{ secrets.POS_UPDATE_PAT }}
+        run: |
+          if [ -n "${POS_UPDATE_PAT:-}" ]; then
+            OVERLAY_DIR="$(mktemp -d)"
+            trap 'rm -rf "$OVERLAY_DIR"' EXIT
+            umask 077
+            cat > "$OVERLAY_DIR/pos-update.env" <<EOF
+          GITHUB_REPO="${{ github.repository }}"
+          RELEASE_TAG="latest"
+          GITHUB_TOKEN="${POS_UPDATE_PAT}"
+          EOF
+            cat > "$OVERLAY_DIR/overlay.json" <<EOF
+          {
+            "bundle": {
+              "linux": {
+                "deb": {
+                  "files": {
+                    "/usr/local/bin/neverbe-pos-update": "../deploy/neverbe-pos-update.sh",
+                    "/etc/neverbe/pos-signing.pub.asc": "../deploy/pos-signing.pub.asc",
+                    "/usr/share/doc/neverbe-pos/copyright": "../deploy/deb-copyright",
+                    "/etc/neverbe/pos-update.env": "$OVERLAY_DIR/pos-update.env"
+                  }
+                }
+              }
+            }
+          }
+          EOF
+            npx tauri build --bundles deb --config "$OVERLAY_DIR/overlay.json"
+          else
+            npx tauri build --bundles deb
+          fi
+
+      - name: Stage rolling .deb artifacts
+        run: |
+          mkdir -p dist-deb
+          DEB_FILE=$(ls -1 src-tauri/target/release/bundle/deb/*.deb | head -n 1)
+          if [ -z "$DEB_FILE" ]; then
+            echo "No .deb artifact found" >&2
+            exit 1
+          fi
+          cp "$DEB_FILE" dist-deb/neverbe-pos-latest-amd64.deb
+          sha256sum dist-deb/neverbe-pos-latest-amd64.deb | awk '{print $1}' > dist-deb/neverbe-pos-latest-amd64.deb.sha256
+          printf '%s\n' "${{ github.sha }}" > dist-deb/latest-commit.txt
+
+      - name: GPG sign .deb artifact (if GPG_PRIVATE_KEY secret is set)
+        env:
+          GPG_PRIVATE_KEY: ${{ secrets.GPG_PRIVATE_KEY }}
+          GPG_PASSPHRASE: ${{ secrets.GPG_PASSPHRASE }}
+        run: |
+          if [ -z "${GPG_PRIVATE_KEY:-}" ]; then
+            echo "GPG_PRIVATE_KEY secret not configured; skipping .asc signature."
+            exit 0
+          fi
+          GNUPGHOME="$(mktemp -d)"
+          export GNUPGHOME
+          chmod 700 "$GNUPGHOME"
+          printf '%s\n' "$GPG_PRIVATE_KEY" | gpg --batch --import
+          if [ -n "${GPG_PASSPHRASE:-}" ]; then
+            printf '%s\n' "$GPG_PASSPHRASE" | gpg --batch --yes --pinentry-mode loopback --passphrase-fd 0 \
+              --armor --detach-sign -o dist-deb/neverbe-pos-latest-amd64.deb.asc dist-deb/neverbe-pos-latest-amd64.deb
+          else
+            gpg --batch --yes --armor --detach-sign \
+              -o dist-deb/neverbe-pos-latest-amd64.deb.asc dist-deb/neverbe-pos-latest-amd64.deb
+          fi
+          gpg --armor --export > dist-deb/neverbe-pos-signing.pub.asc
+          rm -rf "$GNUPGHOME"
+
+      - name: Publish to rolling 'latest' release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          NOTES="Rolling Linux .deb build from main commit ${{ github.sha }}"
+          if gh release view latest >/dev/null 2>&1; then
+            gh release edit latest \
+              --title "NEVERBE POS Latest (main)" \
+              --notes "$NOTES" \
+              --prerelease
+          else
+            gh release create latest \
+              --title "NEVERBE POS Latest (main)" \
+              --notes "$NOTES" \
+              --prerelease
+          fi
+          ASSETS=(
+            dist-deb/neverbe-pos-latest-amd64.deb
+            dist-deb/neverbe-pos-latest-amd64.deb.sha256
+            dist-deb/latest-commit.txt
+          )
+          if [ -f dist-deb/neverbe-pos-latest-amd64.deb.asc ]; then
+            ASSETS+=(dist-deb/neverbe-pos-latest-amd64.deb.asc)
+          fi
+          if [ -f dist-deb/neverbe-pos-signing.pub.asc ]; then
+            ASSETS+=(dist-deb/neverbe-pos-signing.pub.asc)
+          fi
+          gh release upload latest "${ASSETS[@]}" --clobber

@@ -30,6 +30,14 @@
   "bundle": {
     "active": true,
     "targets": "all",
+    "publisher": "NEVERBE",
+    "homepage": "https://pos.neverbe.lk",
+    "category": "Business",
+    "copyright": "Copyright (c) 2026 NEVERBE. All rights reserved.",
+    "license": "Proprietary",
+    "licenseFile": "../LICENSE",
+    "shortDescription": "NEVERBE Point of Sale Desktop Terminal",
+    "longDescription": "NEVERBE Point of Sale desktop application with native thermal receipt printing, ESC/POS cash drawer control, product search, and offline order support. License: Proprietary (Copyright (c) 2026 NEVERBE. All rights reserved.).",
     "icon": [
       "icons/32x32.png",
       "icons/128x128.png",
@@ -39,13 +47,22 @@
     ],
     "linux": {
       "deb": {
+        "section": "misc",
+        "priority": "optional",
         "depends": [
           "libwebkit2gtk-4.1-0",
           "libgtk-3-0",
           "libayatana-appindicator3-1",
           "cups",
-          "cups-client"
-        ]
+          "cups-client",
+          "curl",
+          "gnupg"
+        ],
+        "files": {
+          "/usr/local/bin/neverbe-pos-update": "../deploy/neverbe-pos-update.sh",
+          "/etc/neverbe/pos-signing.pub.asc": "../deploy/pos-signing.pub.asc",
+          "/usr/share/doc/neverbe-pos/copyright": "../deploy/deb-copyright"
+        }
       },
       "rpm": {
         "depends": [

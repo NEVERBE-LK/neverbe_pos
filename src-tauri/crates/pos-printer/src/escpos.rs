@@ -12,7 +12,9 @@ impl EscPosBuilder {
     }
 
     pub fn init(&mut self) -> &mut Self {
-        self.buf.extend_from_slice(&[0x1B, 0x40]);
+        // ESC @ (reset), FS . (cancel Chinese/Kanji character mode), ESC t 0 (PC437)
+        self.buf
+            .extend_from_slice(&[0x1B, 0x40, 0x1C, 0x2E, 0x1B, 0x74, 0x00]);
         self
     }
 
@@ -110,6 +112,7 @@ impl EscPosBuilder {
     }
 
     pub fn kick_cash_drawer(&mut self) -> &mut Self {
+        // ESC p m t1 t2: Pin 2 (0), 50ms ON (25 * 2ms), 500ms OFF (250 * 2ms)
         self.buf.extend_from_slice(&[0x1B, 0x70, 0, 25, 250]);
         self
     }
@@ -145,34 +148,34 @@ impl EscPosBuilder {
             }
         }
 
-        let width_bytes = (target_w / 8) as u16;
-        let height_dots = target_h as u16;
+        // Use ESC * 33 (24-dot double-density column bit-image) instead of GS v 0
+        // so printers that lack GS v 0 or have small raster buffers do not dump
+        // raw bitmap bytes as GBK Chinese characters.
+        let n_l = (target_w & 0xFF) as u8;
+        let n_h = ((target_w >> 8) & 0xFF) as u8;
 
-        // GS v 0 m xL xH yL yH d1...dk
-        self.buf.extend_from_slice(&[
-            0x1D,
-            0x76,
-            0x30,
-            0x00,
-            (width_bytes & 0xFF) as u8,
-            ((width_bytes >> 8) & 0xFF) as u8,
-            (height_dots & 0xFF) as u8,
-            ((height_dots >> 8) & 0xFF) as u8,
-        ]);
+        // ESC 3 24: set line spacing to 24 dots for seamless strip joins
+        self.buf.extend_from_slice(&[0x1B, 0x33, 24]);
 
-        for y in 0..target_h {
-            for byte_idx in 0..width_bytes {
-                let mut byte = 0u8;
-                for bit in 0..8 {
-                    let x = (byte_idx as u32) * 8 + bit;
-                    let luma = gray.get_pixel(x, y)[0];
-                    if luma < 160 {
-                        byte |= 1 << (7 - bit);
+        for y_band in (0..target_h).step_by(24) {
+            self.buf.extend_from_slice(&[0x1B, 0x2A, 33, n_l, n_h]);
+            for x in 0..target_w {
+                for slice in 0..3u32 {
+                    let mut byte = 0u8;
+                    for bit in 0..8u32 {
+                        let y = y_band + slice * 8 + bit;
+                        if y < target_h && gray.get_pixel(x, y)[0] < 160 {
+                            byte |= 1 << (7 - bit);
+                        }
                     }
+                    self.buf.push(byte);
                 }
-                self.buf.push(byte);
             }
+            self.buf.push(b'\n');
         }
+
+        // ESC 2: restore default line spacing
+        self.buf.extend_from_slice(&[0x1B, 0x32]);
         self.buf.push(b'\n');
         Ok(self)
     }
@@ -488,6 +491,7 @@ pub fn build_test_page(config: &PrinterConfig, logo_png: Option<&[u8]>) -> Vec<u
 
 pub fn build_cash_drawer_kick() -> Vec<u8> {
     let mut b = EscPosBuilder::new();
-    b.init().kick_cash_drawer();
+    b.buf.extend_from_slice(&[0x1B, 0x40]);
+    b.kick_cash_drawer();
     b.build()
 }
