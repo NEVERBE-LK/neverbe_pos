@@ -8,6 +8,27 @@ export interface PrinterInfo {
   name: string;
   isDefault: boolean;
   status?: string | null;
+  driver?: string | null;
+  port?: string | null;
+  isThermal: boolean;
+  thermalScore: number;
+  detectedPaperWidthMm?: number | null;
+  detectedAutoCutter?: boolean | null;
+}
+
+export interface AutoDetectedPrinter {
+  printer: PrinterInfo | null;
+  printers: PrinterInfo[];
+  paperWidthMm: number;
+  autoCut: boolean;
+  detectionSource: string;
+}
+
+export interface NetworkProbeResult {
+  reachable: boolean;
+  modelName?: string | null;
+  detectedPaperWidthMm?: number | null;
+  detectedAutoCutter?: boolean | null;
 }
 
 export interface PrinterSettings {
@@ -15,12 +36,14 @@ export interface PrinterSettings {
   printerName: string;
   networkHost: string;
   networkPort: number;
-  paperWidthMm: 58 | 80;
+  paperWidthMm: number;
   copies: number;
+  autoDetect: boolean;
   autoPrintOnCheckout: boolean;
   autoCut: boolean;
   openCashDrawerOnCash: boolean;
   printLogo: boolean;
+  detectionSource?: string;
 }
 
 export const PRINTER_SETTINGS_KEY = "neverbePOSPrinterSettings";
@@ -32,11 +55,19 @@ export const DEFAULT_PRINTER_SETTINGS: PrinterSettings = {
   networkPort: 9100,
   paperWidthMm: 58,
   copies: 1,
+  autoDetect: true,
   autoPrintOnCheckout: true,
   autoCut: true,
-  openCashDrawerOnCash: false,
+  openCashDrawerOnCash: true,
   printLogo: true,
+  detectionSource: "",
 };
+
+function clampPaperWidthMm(val: unknown): number {
+  const n = Number(val);
+  if (!Number.isFinite(n) || n < 40 || n > 120) return 58;
+  return Math.round(n);
+}
 
 export function isTauriApp(): boolean {
   return typeof window !== "undefined" && "__TAURI_INTERNALS__" in window;
@@ -51,9 +82,10 @@ export function getPrinterSettings(): PrinterSettings {
       ...DEFAULT_PRINTER_SETTINGS,
       ...parsed,
       connectionType: parsed.connectionType === "network" ? "network" : "system",
-      paperWidthMm: parsed.paperWidthMm === 80 ? 80 : 58,
+      paperWidthMm: clampPaperWidthMm(parsed.paperWidthMm ?? 58),
       copies: Math.min(5, Math.max(1, Number(parsed.copies) || 1)),
       networkPort: Math.min(65535, Math.max(1, Number(parsed.networkPort) || 9100)),
+      autoDetect: parsed.autoDetect !== false,
     };
   } catch {
     return { ...DEFAULT_PRINTER_SETTINGS };
@@ -65,14 +97,21 @@ export function savePrinterSettings(settings: PrinterSettings): PrinterSettings 
     ...DEFAULT_PRINTER_SETTINGS,
     ...settings,
     connectionType: settings.connectionType === "network" ? "network" : "system",
-    paperWidthMm: settings.paperWidthMm === 80 ? 80 : 58,
+    paperWidthMm: clampPaperWidthMm(settings.paperWidthMm),
     copies: Math.min(5, Math.max(1, Number(settings.copies) || 1)),
     networkPort: Math.min(65535, Math.max(1, Number(settings.networkPort) || 9100)),
     networkHost: (settings.networkHost || "").trim(),
     printerName: settings.printerName || "",
+    autoDetect: settings.autoDetect !== false,
+    detectionSource: settings.detectionSource || "",
   };
   try {
     window.localStorage.setItem(PRINTER_SETTINGS_KEY, JSON.stringify(normalized));
+    window.dispatchEvent(
+      new CustomEvent("neverbe-printer-settings-changed", {
+        detail: normalized,
+      }),
+    );
   } catch {
     // Ignore localStorage quota errors
   }
@@ -124,6 +163,112 @@ export function toNativePrinterConfig(
 export async function listSystemPrinters(): Promise<PrinterInfo[]> {
   if (!isTauriApp()) return [];
   return invoke<PrinterInfo[]>("list_printers");
+}
+
+export async function autoDetectPrinter(): Promise<AutoDetectedPrinter | null> {
+  if (!isTauriApp()) return null;
+  return invoke<AutoDetectedPrinter>("auto_detect_printer");
+}
+
+export async function probeNetworkPrinter(
+  host: string,
+  port: number,
+): Promise<NetworkProbeResult | null> {
+  if (!isTauriApp() || !host.trim()) return null;
+  return invoke<NetworkProbeResult>("probe_network_printer", {
+    host: host.trim(),
+    port,
+  });
+}
+
+let inFlightSync: Promise<AutoDetectedPrinter | null> | null = null;
+
+/**
+ * Silently probes connected thermal printers (OS spooler or LAN :9100),
+ * automatically choosing the best thermal printer, paper width, and auto-cutter
+ * settings in the background without requiring any user interaction.
+ */
+export async function syncAutoDetectedPrinterInBackground(): Promise<AutoDetectedPrinter | null> {
+  if (!isTauriApp()) return null;
+  if (inFlightSync) return inFlightSync;
+
+  inFlightSync = (async () => {
+    const current = getPrinterSettings();
+
+    if (current.connectionType === "network") {
+      if (current.autoDetect && current.networkHost.trim()) {
+        try {
+          const probe = await probeNetworkPrinter(
+            current.networkHost,
+            current.networkPort,
+          );
+          if (probe?.reachable) {
+            const nextWidth = probe.detectedPaperWidthMm ?? current.paperWidthMm;
+            const nextCut = probe.detectedAutoCutter ?? current.autoCut;
+            const nextSource = probe.modelName
+              ? `LAN ${probe.modelName} (${nextWidth}mm${nextCut ? ", Auto-Cut" : ""})`
+              : `LAN ${current.networkHost}:${current.networkPort}`;
+
+            if (
+              nextWidth !== current.paperWidthMm ||
+              nextCut !== current.autoCut ||
+              nextSource !== (current.detectionSource || "")
+            ) {
+              savePrinterSettings({
+                ...current,
+                paperWidthMm: nextWidth,
+                autoCut: nextCut,
+                detectionSource: nextSource,
+              });
+            }
+          }
+        } catch {
+          // Ignore transient network probe failures
+        }
+      }
+      return null;
+    }
+
+    try {
+      const detected = await autoDetectPrinter();
+      if (!detected) return null;
+
+      const detectedName = detected.printer?.name || "";
+      const savedStillExists =
+        !current.printerName ||
+        detected.printers.some((p) => p.name === current.printerName);
+
+      if (current.autoDetect || !savedStillExists) {
+        const nextName = detectedName;
+        const nextWidth = detected.paperWidthMm;
+        const nextCut = detected.autoCut;
+        const nextSource = detected.detectionSource;
+
+        if (
+          nextName !== current.printerName ||
+          nextWidth !== current.paperWidthMm ||
+          nextCut !== current.autoCut ||
+          nextSource !== (current.detectionSource || "")
+        ) {
+          savePrinterSettings({
+            ...current,
+            printerName: nextName,
+            paperWidthMm: nextWidth,
+            autoCut: nextCut,
+            detectionSource: nextSource,
+          });
+        }
+      }
+
+      return detected;
+    } catch {
+      return null;
+    }
+  })().finally(() => {
+    inFlightSync = null;
+  });
+
+  return inFlightSync;
 }
 
 export function buildInvoiceReceiptPayload(order: Order) {
@@ -230,11 +375,27 @@ export function buildExchangeReceiptPayload(
   };
 }
 
+async function resolveSettingsForPrint(
+  settingsOverride?: PrinterSettings,
+): Promise<PrinterSettings> {
+  if (settingsOverride) return settingsOverride;
+  let settings = getPrinterSettings();
+  if (
+    settings.autoDetect &&
+    settings.connectionType === "system" &&
+    !settings.printerName
+  ) {
+    await syncAutoDetectedPrinterInBackground();
+    settings = getPrinterSettings();
+  }
+  return settings;
+}
+
 export async function printInvoiceDirect(
   order: Order,
   opts?: { openCashDrawer?: boolean; settingsOverride?: PrinterSettings },
 ): Promise<void> {
-  const settings = opts?.settingsOverride ?? getPrinterSettings();
+  const settings = await resolveSettingsForPrint(opts?.settingsOverride);
   const config = toNativePrinterConfig(settings, {
     openCashDrawer: opts?.openCashDrawer ?? false,
   });
@@ -247,7 +408,7 @@ export async function printExchangeDirect(
   creditNote?: CreditNoteInput | null,
   settingsOverride?: PrinterSettings,
 ): Promise<void> {
-  const settings = settingsOverride ?? getPrinterSettings();
+  const settings = await resolveSettingsForPrint(settingsOverride);
   const config = toNativePrinterConfig(settings);
   const receipt = buildExchangeReceiptPayload(exchange, creditNote);
   await invoke("print_exchange_receipt", { config, receipt });
@@ -256,7 +417,7 @@ export async function printExchangeDirect(
 export async function printTestReceipt(
   settingsOverride?: PrinterSettings,
 ): Promise<void> {
-  const settings = settingsOverride ?? getPrinterSettings();
+  const settings = await resolveSettingsForPrint(settingsOverride);
   const config = toNativePrinterConfig(settings);
   await invoke("print_test_receipt", { config });
 }
@@ -264,7 +425,7 @@ export async function printTestReceipt(
 export async function openCashDrawerDirect(
   settingsOverride?: PrinterSettings,
 ): Promise<void> {
-  const settings = settingsOverride ?? getPrinterSettings();
+  const settings = await resolveSettingsForPrint(settingsOverride);
   const config = toNativePrinterConfig(settings, { openCashDrawer: true });
   await invoke("open_cash_drawer", { config });
 }

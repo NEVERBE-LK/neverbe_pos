@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback, useRef } from "react";
 import { Modal, Input, Button, Table, Spin, Tag, Select, InputNumber, Segmented, Alert } from "antd";
 import { POS_FULLSCREEN_MODAL_PROPS } from "./fullscreenModalProps";
 import {
@@ -10,15 +10,17 @@ import {
   IconSend,
   IconRotate,
   IconCircleX,
+  IconRefresh,
 } from "@tabler/icons-react";
 import toast from "react-hot-toast";
 import api from "@/lib/api";
 import { pdf } from "@react-pdf/renderer";
 import POSInvoicePDF from "./POSInvoicePDF";
 import { Order } from "@/model/Order";
+import { usePOS } from "../context/POSContext";
 import { isTauriApp, printInvoiceDirect } from "@/lib/printer";
 
-import { formatSLDateOnly } from "../utils/date";
+import { formatSLDate, getCurrentSLDateString, parseSLDate } from "../utils/date";
 
 interface POSInvoiceDialogProps {
   open: boolean;
@@ -29,7 +31,12 @@ export default function POSInvoiceDialog({
   open,
   onClose,
 }: POSInvoiceDialogProps) {
+  const { selectedStockId } = usePOS();
   const [searchQuery, setSearchQuery] = useState("");
+  const searchQueryRef = useRef("");
+  useEffect(() => {
+    searchQueryRef.current = searchQuery;
+  }, [searchQuery]);
   const [invoices, setInvoices] = useState<any[]>([]);
   const [loading, setLoading] = useState(false);
   const [searched, setSearched] = useState(false);
@@ -52,15 +59,107 @@ export default function POSInvoiceDialog({
     };
   }, [invoiceUrl]);
 
+  const loadTodayRecentOrders = useCallback(async () => {
+    setLoading(true);
+    setSearched(false);
+    setInvoiceUrl(null);
+    const todaySL = getCurrentSLDateString();
+
+    const getTodayOfflineOrders = (): Order[] => {
+      try {
+        const queueStr = localStorage.getItem("neverbePOSOfflineQueue");
+        const queue: unknown = queueStr ? JSON.parse(queueStr) : [];
+        if (!Array.isArray(queue)) return [];
+        return (queue as Order[]).filter((o) => {
+          if (!o?.orderId) return false;
+          if (selectedStockId && o.stockId && o.stockId !== selectedStockId) {
+            return false;
+          }
+          return getCurrentSLDateString(parseSLDate(o.createdAt)) === todaySL;
+        });
+      } catch {
+        return [];
+      }
+    };
+
+    const mergeAndSortRecent = (remoteList: Order[], offlineList: Order[]) => {
+      const seen = new Set<string>();
+      const combined: Order[] = [];
+      for (const ord of [...offlineList, ...remoteList]) {
+        const key = String(ord?.orderId || "").toLowerCase();
+        if (!key || seen.has(key)) continue;
+        seen.add(key);
+        combined.push(ord);
+      }
+      combined.sort(
+        (a, b) =>
+          parseSLDate(b?.createdAt).getTime() - parseSLDate(a?.createdAt).getTime(),
+      );
+      return combined.slice(0, 10);
+    };
+
+    const offlineToday = getTodayOfflineOrders();
+
+    try {
+      if (navigator.onLine) {
+        let remote: Order[] = [];
+        try {
+          const { data } = await api.get("/api/v1/pos/orders", {
+            params: {
+              ...(selectedStockId ? { stockId: selectedStockId } : {}),
+              startDate: todaySL,
+              endDate: todaySL,
+              from: "Store",
+              limit: 10,
+            },
+          });
+          const list = data?.data || data?.dataList || data;
+          remote = Array.isArray(list) ? (list as Order[]) : [];
+        } catch {
+          const res = await api.get("/api/v1/erp/orders", {
+            params: {
+              ...(selectedStockId ? { stockId: selectedStockId } : {}),
+              startDate: todaySL,
+              endDate: todaySL,
+              from: "Store",
+              page: 1,
+              size: 10,
+            },
+          });
+          const list = res.data?.data || res.data?.dataList || res.data;
+          remote = Array.isArray(list) ? (list as Order[]) : [];
+        }
+        setInvoices(mergeAndSortRecent(remote, offlineToday));
+      } else {
+        setInvoices(mergeAndSortRecent([], offlineToday));
+      }
+    } catch (error) {
+      console.error("Failed to load today's recent invoices:", error);
+      setInvoices(mergeAndSortRecent([], offlineToday));
+    } finally {
+      setLoading(false);
+    }
+  }, [selectedStockId]);
+
+  useEffect(() => {
+    if (open && !selectedOrder && !searchQueryRef.current.trim()) {
+      void loadTodayRecentOrders();
+    }
+  }, [open, selectedOrder, loadTodayRecentOrders]);
+
   const handleSearch = async () => {
-    if (!searchQuery.trim()) return;
+    const q = searchQuery.trim();
+    if (!q) {
+      await loadTodayRecentOrders();
+      return;
+    }
 
     setLoading(true);
     setSearched(true);
     setInvoiceUrl(null);
     try {
       if (navigator.onLine) {
-        const { data } = await api.get(`/api/v1/pos/orders/${searchQuery}`);
+        const { data } = await api.get(`/api/v1/pos/orders/${encodeURIComponent(q)}`);
         if (data && data.orderId) {
           setInvoices([data]);
         } else if (Array.isArray(data)) {
@@ -71,14 +170,14 @@ export default function POSInvoiceDialog({
       } else {
         const queueStr = localStorage.getItem("neverbePOSOfflineQueue");
         const queue = queueStr ? JSON.parse(queueStr) : [];
-        const matching = queue.filter((o: any) => o.orderId.toLowerCase().includes(searchQuery.toLowerCase()));
+        const matching = queue.filter((o: any) => o.orderId.toLowerCase().includes(q.toLowerCase()));
         setInvoices(matching);
       }
     } catch (error) {
       console.error("Failed to search invoices:", error);
       const queueStr = localStorage.getItem("neverbePOSOfflineQueue");
       const queue = queueStr ? JSON.parse(queueStr) : [];
-      const matching = queue.filter((o: any) => o.orderId.toLowerCase().includes(searchQuery.toLowerCase()));
+      const matching = queue.filter((o: any) => o.orderId.toLowerCase().includes(q.toLowerCase()));
       setInvoices(matching);
     } finally {
       setLoading(false);
@@ -279,10 +378,12 @@ export default function POSInvoiceDialog({
       render: (id: string) => <span className="font-semibold">#{id}</span>,
     },
     {
-      title: "Date",
+      title: "Date & Time",
       dataIndex: "createdAt",
       key: "createdAt",
-      render: (date: string) => formatSLDateOnly(date),
+      render: (date: string) => (
+        <span className="font-mono text-xs">{formatSLDate(date)}</span>
+      ),
     },
     {
       title: "Items",
@@ -685,9 +786,16 @@ export default function POSInvoiceDialog({
             <div className="flex flex-col sm:flex-row gap-2">
               <Input
                 size="large"
+                allowClear
                 placeholder="Enter invoice ID (e.g. inv_...)"
                 value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
+                onChange={(e) => {
+                  const val = e.target.value;
+                  setSearchQuery(val);
+                  if (!val.trim() && searched) {
+                    void loadTodayRecentOrders();
+                  }
+                }}
                 onKeyPress={handleKeyPress}
                 prefix={<IconSearch size={18} className="text-text-muted" />}
                 className="rounded-[10px] font-medium"
@@ -703,14 +811,52 @@ export default function POSInvoiceDialog({
               </Button>
             </div>
 
+            {/* Section Header */}
+            <div className="flex flex-wrap items-center justify-between gap-2 px-1">
+              <div className="flex items-center gap-2">
+                <span className="text-[11px] font-bold uppercase tracking-wider text-text-main font-mono">
+                  {searched ? "Search Results" : "Today's Recent Orders"}
+                </span>
+                {!searched && (
+                  <Tag color="green" className="m-0 font-mono text-[10px]">
+                    Latest {invoices.length} / 10
+                  </Tag>
+                )}
+              </div>
+              {searched ? (
+                <Button
+                  size="small"
+                  onClick={() => {
+                    setSearchQuery("");
+                    void loadTodayRecentOrders();
+                  }}
+                  className="font-mono text-[11px] font-bold"
+                >
+                  Show Today&apos;s Recent
+                </Button>
+              ) : (
+                <Button
+                  size="small"
+                  icon={<IconRefresh size={14} />}
+                  loading={loading}
+                  onClick={() => void loadTodayRecentOrders()}
+                  className="font-mono text-[11px] font-bold"
+                >
+                  Refresh
+                </Button>
+              )}
+            </div>
+
             {/* Results */}
             {loading ? (
               <div className="flex justify-center py-8">
                 <Spin size="large" />
               </div>
-            ) : searched && invoices.length === 0 ? (
+            ) : invoices.length === 0 ? (
               <div className="flex justify-center py-8">
-                <p className="text-text-muted font-mono text-xs uppercase">No invoices found</p>
+                <p className="text-text-muted font-mono text-xs uppercase">
+                  {searched ? "No invoices found" : "No orders placed today yet"}
+                </p>
               </div>
             ) : invoices.length > 0 ? (
               <>
@@ -740,7 +886,7 @@ export default function POSInvoiceDialog({
                       </div>
                       <div className="flex items-center justify-between text-xs text-text-muted font-mono">
                         <span>
-                          {formatSLDateOnly(record.createdAt)} • {record.items?.length || 0} items
+                          {formatSLDate(record.createdAt)} • {record.items?.length || 0} items
                         </span>
                         <span className="font-bold text-text-main">
                           Rs. {record.total?.toLocaleString()}

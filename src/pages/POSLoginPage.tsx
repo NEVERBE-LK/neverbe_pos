@@ -48,7 +48,7 @@ export default function POSLoginPage() {
   };
 
   return (
-    <div className="min-h-screen w-full bg-canvas flex flex-col items-center justify-center p-4 sm:p-6 font-sans text-text-main select-none">
+    <div className="min-h-[calc(100dvh-var(--pos-titlebar-h,0px))] w-full bg-canvas flex flex-col items-center justify-center p-4 sm:p-6 font-sans text-text-main select-none">
       <div className="w-full max-w-[390px] bg-card rounded-2xl border border-card-border shadow-sm p-6 sm:p-8">
         <div className="mb-6">
           <BrandLogo variant="short" tone="dark" className="h-6 w-auto mb-5" />

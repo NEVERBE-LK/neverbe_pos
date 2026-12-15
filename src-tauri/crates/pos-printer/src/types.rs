@@ -6,6 +6,31 @@ pub struct PrinterInfo {
     pub name: String,
     pub is_default: bool,
     pub status: Option<String>,
+    pub driver: Option<String>,
+    pub port: Option<String>,
+    pub is_thermal: bool,
+    pub thermal_score: u8,
+    pub detected_paper_width_mm: Option<u16>,
+    pub detected_auto_cutter: Option<bool>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "camelCase")]
+pub struct AutoDetectedPrinter {
+    pub printer: Option<PrinterInfo>,
+    pub printers: Vec<PrinterInfo>,
+    pub paper_width_mm: u16,
+    pub auto_cut: bool,
+    pub detection_source: String,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "camelCase")]
+pub struct NetworkProbeResult {
+    pub reachable: bool,
+    pub model_name: Option<String>,
+    pub detected_paper_width_mm: Option<u16>,
+    pub detected_auto_cutter: Option<bool>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
@@ -65,18 +90,28 @@ impl Default for PrinterConfig {
 
 impl PrinterConfig {
     pub fn column_width(&self) -> usize {
-        if self.paper_width_mm >= 72 {
+        let w = self.paper_width_mm;
+        if w >= 100 {
+            64
+        } else if w >= 72 {
             48
-        } else {
+        } else if w >= 52 {
             32
+        } else {
+            ((w.saturating_sub(8) as usize * 6) / 10).clamp(24, 64)
         }
     }
 
     pub fn logo_max_width_px(&self) -> u32 {
-        if self.paper_width_mm >= 72 {
+        let w = self.paper_width_mm as u32;
+        if w >= 100 {
+            448
+        } else if w >= 72 {
             320
-        } else {
+        } else if w >= 52 {
             240
+        } else {
+            (w.saturating_sub(8) * 4).clamp(160, 448)
         }
     }
 

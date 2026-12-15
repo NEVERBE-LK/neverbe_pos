@@ -1,5 +1,6 @@
 use pos_printer::{
-    ExchangeReceiptData, InvoiceReceiptData, PrinterConfig, PrinterInfo,
+    AutoDetectedPrinter, ExchangeReceiptData, InvoiceReceiptData, NetworkProbeResult,
+    PrinterConfig, PrinterInfo,
 };
 use tauri::Manager;
 
@@ -10,6 +11,20 @@ async fn list_printers() -> Result<Vec<PrinterInfo>, String> {
     tauri::async_runtime::spawn_blocking(pos_printer::spooler::list_printers)
         .await
         .map_err(|e| format!("Printer discovery task failed: {e}"))?
+}
+
+#[tauri::command]
+async fn auto_detect_printer() -> Result<AutoDetectedPrinter, String> {
+    tauri::async_runtime::spawn_blocking(pos_printer::auto_detect_printer)
+        .await
+        .map_err(|e| format!("Printer auto-detection task failed: {e}"))?
+}
+
+#[tauri::command]
+async fn probe_network_printer(host: String, port: u16) -> Result<NetworkProbeResult, String> {
+    tauri::async_runtime::spawn_blocking(move || pos_printer::probe_network_printer(&host, port))
+        .await
+        .map_err(|e| format!("Network printer probe task failed: {e}"))?
 }
 
 #[tauri::command]
@@ -52,7 +67,7 @@ async fn open_cash_drawer(config: PrinterConfig) -> Result<(), String> {
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
-    let mut builder = tauri::Builder::default();
+    let mut builder = tauri::Builder::default().plugin(tauri_plugin_notification::init());
 
     #[cfg(desktop)]
     {
@@ -67,6 +82,8 @@ pub fn run() {
     builder
         .invoke_handler(tauri::generate_handler![
             list_printers,
+            auto_detect_printer,
+            probe_network_printer,
             print_invoice_receipt,
             print_exchange_receipt,
             print_test_receipt,

@@ -1,11 +1,20 @@
+pub mod detect;
 pub mod escpos;
 pub mod spooler;
 pub mod types;
 
 pub use types::{
-    ExchangeItemLine, ExchangeReceiptData, InvoiceReceiptData, InvoiceReceiptItem, PrinterConfig,
-    PrinterInfo, PrinterTarget,
+    AutoDetectedPrinter, ExchangeItemLine, ExchangeReceiptData, InvoiceReceiptData,
+    InvoiceReceiptItem, NetworkProbeResult, PrinterConfig, PrinterInfo, PrinterTarget,
 };
+
+pub fn auto_detect_printer() -> Result<AutoDetectedPrinter, String> {
+    spooler::auto_detect_printer()
+}
+
+pub fn probe_network_printer(host: &str, port: u16) -> Result<NetworkProbeResult, String> {
+    spooler::probe_network_printer(host, port)
+}
 
 pub fn print_invoice(
     config: &PrinterConfig,
@@ -39,6 +48,7 @@ pub fn kick_cash_drawer(target: &PrinterTarget) -> Result<(), String> {
 mod tests {
     use super::*;
     use std::io::Read;
+    use std::io::Write;
     use std::net::TcpListener;
     use std::thread;
 
@@ -157,6 +167,13 @@ mod tests {
     }
 
     #[test]
+    fn column_width_scales_across_58_80_112mm() {
+        assert_eq!(PrinterConfig { paper_width_mm: 58, ..Default::default() }.column_width(), 32);
+        assert_eq!(PrinterConfig { paper_width_mm: 80, ..Default::default() }.column_width(), 48);
+        assert_eq!(PrinterConfig { paper_width_mm: 112, ..Default::default() }.column_width(), 64);
+    }
+
+    #[test]
     fn exchange_receipt_builds_valid_escpos_payload() {
         let cfg = PrinterConfig::default();
         let bytes = escpos::build_exchange_receipt(&cfg, &sample_exchange(), Some(TEST_LOGO_PNG));
@@ -210,6 +227,92 @@ mod tests {
         print_test(&cfg, Some(TEST_LOGO_PNG)).expect("network print_test");
         let received = handle.join().expect("join");
         assert_eq!(received, expected);
+    }
+
+    #[test]
+    fn auto_detect_ranks_thermal_above_virtual_pdf_and_infers_size_and_cutter() {
+        let make = |name: &str, is_default: bool, driver: Option<&str>, port: Option<&str>, form: Option<&str>, width: Option<u16>, hw_cut: Option<bool>| {
+            let (is_thermal, thermal_score, detected_paper_width_mm, detected_auto_cutter) =
+                detect::infer_thermal_profile(name, driver, port, form, width, hw_cut);
+            PrinterInfo {
+                name: name.to_string(),
+                is_default,
+                status: None,
+                driver: driver.map(str::to_string),
+                port: port.map(str::to_string),
+                is_thermal,
+                thermal_score,
+                detected_paper_width_mm,
+                detected_auto_cutter,
+            }
+        };
+
+        let pdf = make("Microsoft Print to PDF", true, Some("Microsoft Print To PDF"), Some("PORTPROMPT:"), Some("A4"), Some(210), None);
+        let xp58 = make("POS-58", false, Some("POS-58"), Some("USB001"), None, None, None);
+        let epson80 = make("EPSON TM-T82 Receipt", false, Some("EPSON TM-T82"), Some("ESDPRT001"), Some("Roll Paper 80 x 297 mm"), Some(80), None);
+
+        assert!(!pdf.is_thermal);
+        assert!(xp58.is_thermal);
+        assert_eq!(xp58.detected_paper_width_mm, Some(58));
+        assert_eq!(xp58.detected_auto_cutter, Some(false));
+
+        assert!(epson80.is_thermal);
+        assert_eq!(epson80.detected_paper_width_mm, Some(80));
+        assert_eq!(epson80.detected_auto_cutter, Some(true));
+
+        let picked = detect::select_best_printer(vec![pdf, xp58, epson80]);
+        assert_eq!(picked.printer.as_ref().map(|p| p.name.as_str()), Some("EPSON TM-T82 Receipt"));
+        assert_eq!(picked.paper_width_mm, 80);
+        assert!(picked.auto_cut);
+    }
+
+    #[test]
+    fn cups_lpoptions_parses_page_size_and_cutter() {
+        let sample = "\
+PageSize/Media Size: X58MM *X80MM
+CutMedia/Cut Media: NoCut *PageEnd
+";
+        let (form, width, cut) = spooler::parse_cups_lpoptions(sample);
+        assert_eq!(form.as_deref(), Some("X80MM"));
+        assert_eq!(width, Some(80));
+        assert_eq!(cut, Some(true));
+
+        let sample_nocut = "\
+PageSize/Media Size: *w164h567
+CutMedia/Cut Media: *None PageEnd
+";
+        let (_, width2, cut2) = spooler::parse_cups_lpoptions(sample_nocut);
+        assert_eq!(width2, Some(58));
+        assert_eq!(cut2, Some(false));
+    }
+
+    #[test]
+    fn network_probe_reads_escpos_cutter_and_model_name() {
+        let listener = TcpListener::bind("127.0.0.1:0").expect("bind loopback");
+        let port = listener.local_addr().unwrap().port();
+
+        let handle = thread::spawn(move || {
+            let (mut conn, _) = listener.accept().expect("accept");
+            let mut cmd1 = [0u8; 3];
+            conn.read_exact(&mut cmd1).expect("read GS I 2");
+            assert_eq!(cmd1, [0x1D, 0x49, 0x02]);
+            // Bit 1 (0x02) = auto-cutter present
+            conn.write_all(&[0x02]).expect("write type id");
+            conn.flush().unwrap();
+
+            let mut cmd2 = [0u8; 3];
+            conn.read_exact(&mut cmd2).expect("read GS I 67");
+            assert_eq!(cmd2, [0x1D, 0x49, 0x43]);
+            conn.write_all(b"_TM-T82III\0").expect("write model");
+            conn.flush().unwrap();
+        });
+
+        let res = probe_network_printer("127.0.0.1", port).expect("probe");
+        handle.join().expect("join");
+        assert!(res.reachable);
+        assert_eq!(res.model_name.as_deref(), Some("TM-T82III"));
+        assert_eq!(res.detected_paper_width_mm, Some(80));
+        assert_eq!(res.detected_auto_cutter, Some(true));
     }
 
     #[test]

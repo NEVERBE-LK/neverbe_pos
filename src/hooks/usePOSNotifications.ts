@@ -3,6 +3,12 @@ import toast from "react-hot-toast";
 import api from "@/lib/api";
 import { usePOSAuth } from "@/context/POSAuthContext";
 import { playNotificationChime } from "@/utils/audioChime";
+import { isTauriApp } from "@/lib/printer";
+import {
+  isPermissionGranted,
+  requestPermission,
+  sendNotification,
+} from "@tauri-apps/plugin-notification";
 
 export interface POSNotification {
   id: string;
@@ -130,6 +136,25 @@ export const usePOSNotifications = (
                 duration: 6000,
               },
             );
+
+            if (isTauriApp()) {
+              void (async () => {
+                try {
+                  let granted = await isPermissionGranted();
+                  if (!granted) {
+                    granted = (await requestPermission()) === "granted";
+                  }
+                  if (granted) {
+                    sendNotification({
+                      title: `${item.title} (${paymentLabel})`,
+                      body: item.message,
+                    });
+                  }
+                } catch {
+                  // Ignore OS notification errors
+                }
+              })();
+            }
 
             onNewOrderAlertRef.current?.(item);
           }

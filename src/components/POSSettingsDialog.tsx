@@ -21,10 +21,10 @@ import {
   PrinterSettings,
   getPrinterSettings,
   isTauriApp,
-  listSystemPrinters,
   openCashDrawerDirect,
   printTestReceipt,
   savePrinterSettings,
+  syncAutoDetectedPrinterInBackground,
 } from "@/lib/printer";
 
 interface POSSettingsDialogProps {
@@ -51,25 +51,50 @@ export default function POSSettingsDialog({
   const [testingPrint, setTestingPrint] = useState(false);
   const [openingDrawer, setOpeningDrawer] = useState(false);
 
-  const loadPrinters = useCallback(async () => {
+  const runBackgroundDetect = useCallback(async () => {
     if (!isTauriApp()) return;
     setPrintersLoading(true);
     try {
-      const list = await listSystemPrinters();
-      setSystemPrinters(list);
-    } catch (err: any) {
-      toast.error(err?.message || String(err) || "Failed to list system printers");
+      const detected = await syncAutoDetectedPrinterInBackground();
+      if (detected?.printers) {
+        setSystemPrinters(detected.printers);
+      }
+      setPrinterSettings(getPrinterSettings());
     } finally {
       setPrintersLoading(false);
     }
   }, []);
 
   useEffect(() => {
-    if (open) {
-      setPrinterSettings(getPrinterSettings());
-      void loadPrinters();
+    if (!open) return;
+    setPrinterSettings(getPrinterSettings());
+    void runBackgroundDetect();
+  }, [open, runBackgroundDetect]);
+
+  // Automatically re-probe LAN thermal printer when host/port changes while settings is open
+  useEffect(() => {
+    if (
+      !open ||
+      !desktopMode ||
+      printerSettings.connectionType !== "network" ||
+      !printerSettings.autoDetect ||
+      !printerSettings.networkHost.trim()
+    ) {
+      return;
     }
-  }, [open, loadPrinters]);
+    const timer = window.setTimeout(() => {
+      void runBackgroundDetect();
+    }, 600);
+    return () => window.clearTimeout(timer);
+  }, [
+    open,
+    desktopMode,
+    printerSettings.connectionType,
+    printerSettings.autoDetect,
+    printerSettings.networkHost,
+    printerSettings.networkPort,
+    runBackgroundDetect,
+  ]);
 
   const updatePrinterSettings = (patch: Partial<PrinterSettings>) => {
     setPrinterSettings((prev) => {
@@ -290,13 +315,33 @@ export default function POSSettingsDialog({
                     <Segmented
                       className="flex-1"
                       block
-                      value={printerSettings.paperWidthMm}
+                      value={
+                        printerSettings.paperWidthMm === 112
+                          ? 112
+                          : printerSettings.paperWidthMm === 80
+                            ? 80
+                            : printerSettings.paperWidthMm === 58
+                              ? 58
+                              : printerSettings.paperWidthMm
+                      }
                       options={[
                         { label: "58mm", value: 58 },
                         { label: "80mm", value: 80 },
+                        { label: "112mm", value: 112 },
+                        ...(![58, 80, 112].includes(printerSettings.paperWidthMm)
+                          ? [
+                              {
+                                label: `${printerSettings.paperWidthMm}mm`,
+                                value: printerSettings.paperWidthMm,
+                              },
+                            ]
+                          : []),
                       ]}
                       onChange={(val) =>
-                        updatePrinterSettings({ paperWidthMm: val === 80 ? 80 : 58 })
+                        updatePrinterSettings({
+                          paperWidthMm: Number(val),
+                          autoDetect: false,
+                        })
                       }
                     />
                     <InputNumber
@@ -315,32 +360,39 @@ export default function POSSettingsDialog({
 
               {printerSettings.connectionType === "system" ? (
                 <div className="flex flex-col gap-1">
-                  <div className="flex items-center justify-between">
+                  <div className="flex items-center justify-between gap-2">
                     <span className="text-[10px] font-bold uppercase tracking-wider text-text-muted font-mono">
                       Target OS Printer
                     </span>
-                    {desktopMode && (
-                      <button
-                        type="button"
-                        onClick={() => void loadPrinters()}
-                        disabled={printersLoading}
-                        className="text-[10px] font-bold uppercase text-brand hover:underline bg-transparent border-none cursor-pointer font-mono"
-                      >
-                        {printersLoading ? "Scanning..." : "Refresh Printers"}
-                      </button>
+                    {desktopMode && printerSettings.detectionSource && (
+                      <span className="text-[10px] font-mono text-brand truncate">
+                        {printerSettings.detectionSource}
+                      </span>
                     )}
                   </div>
                   <Select
                     value={printerSettings.printerName}
-                    onChange={(val) => updatePrinterSettings({ printerName: val })}
+                    onChange={(val) =>
+                      updatePrinterSettings({
+                        printerName: val,
+                        autoDetect: false,
+                      })
+                    }
                     disabled={!desktopMode}
                     loading={printersLoading}
                     options={[
                       { value: "", label: "OS Default Printer" },
-                      ...systemPrinters.map((p) => ({
-                        value: p.name,
-                        label: `${p.name}${p.isDefault ? " (Default)" : ""}`,
-                      })),
+                      ...systemPrinters.map((p) => {
+                        const tags: string[] = [];
+                        if (p.isThermal) tags.push("Thermal");
+                        if (p.detectedPaperWidthMm) tags.push(`${p.detectedPaperWidthMm}mm`);
+                        if (p.detectedAutoCutter === true) tags.push("Auto-Cut");
+                        if (p.isDefault) tags.push("Default");
+                        return {
+                          value: p.name,
+                          label: tags.length ? `${p.name} (${tags.join(" · ")})` : p.name,
+                        };
+                      }),
                     ]}
                   />
                 </div>
@@ -377,6 +429,26 @@ export default function POSSettingsDialog({
               )}
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
+                <div className="flex items-center justify-between px-3 py-2.5 rounded-xl bg-card border border-card-border sm:col-span-2">
+                  <div>
+                    <span className="text-xs font-semibold text-text-main block">
+                      Auto-detect thermal printer, paper size &amp; cutter
+                    </span>
+                    <span className="text-[10px] text-text-muted font-mono">
+                      Runs silently in the background on startup &amp; device changes
+                    </span>
+                  </div>
+                  <Switch
+                    checked={printerSettings.autoDetect}
+                    onChange={(checked) => {
+                      updatePrinterSettings({ autoDetect: checked });
+                      if (checked) {
+                        void runBackgroundDetect();
+                      }
+                    }}
+                    className={printerSettings.autoDetect ? "!bg-brand" : "!bg-border-strong"}
+                  />
+                </div>
                 <div className="flex items-center justify-between px-3 py-2.5 rounded-xl bg-card border border-card-border">
                   <span className="text-xs font-semibold text-text-main">
                     Auto-print on checkout
@@ -396,7 +468,10 @@ export default function POSSettingsDialog({
                   <Switch
                     checked={printerSettings.autoCut}
                     onChange={(checked) =>
-                      updatePrinterSettings({ autoCut: checked })
+                      updatePrinterSettings({
+                        autoCut: checked,
+                        autoDetect: false,
+                      })
                     }
                     className={printerSettings.autoCut ? "!bg-brand" : "!bg-border-strong"}
                   />
@@ -415,7 +490,7 @@ export default function POSSettingsDialog({
                 </div>
                 <div className="flex items-center justify-between px-3 py-2.5 rounded-xl bg-card border border-card-border">
                   <span className="text-xs font-semibold text-text-main">
-                    Open drawer on cash sale
+                    Open drawer on initial print
                   </span>
                   <Switch
                     checked={printerSettings.openCashDrawerOnCash}

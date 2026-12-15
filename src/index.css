@@ -33,6 +33,7 @@
 @layer base {
   :root {
     color-scheme: light;
+    --pos-titlebar-h: 0px;
     --pos-bg: #f4f3ef;
     --pos-surface: #f7f6f2;
     --pos-panel: #eae7df;
@@ -61,6 +62,29 @@
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+  }
+
+  html.is-desktop-app {
+    --pos-titlebar-h: 36px;
+  }
+
+  html.is-desktop-app,
+  html.is-desktop-app body {
+    overscroll-behavior: none;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  html.is-desktop-app input,
+  html.is-desktop-app textarea,
+  html.is-desktop-app [contenteditable="true"],
+  html.is-desktop-app .select-text {
+    user-select: text;
+    -webkit-user-select: text;
+  }
+
+  html.is-desktop-app img {
+    -webkit-user-drag: none;
   }
 }
 
@@ -177,8 +201,13 @@
   margin-top: 0 !important;
 }
 
+.pos-fullscreen-modal-root.ant-modal-root .ant-modal-mask,
+.pos-fullscreen-modal-root .ant-modal-mask {
+  top: var(--pos-titlebar-h, 0px) !important;
+}
 .pos-fullscreen-modal-root.ant-modal-root .ant-modal-wrap,
 .pos-fullscreen-modal-root .ant-modal-wrap {
+  top: var(--pos-titlebar-h, 0px) !important;
   overflow: hidden !important;
   padding: 0 !important;
 }
@@ -187,8 +216,8 @@
 .pos-fullscreen-modal {
   width: 100% !important;
   max-width: 100% !important;
-  height: 100dvh !important;
-  max-height: 100dvh !important;
+  height: calc(100dvh - var(--pos-titlebar-h, 0px)) !important;
+  max-height: calc(100dvh - var(--pos-titlebar-h, 0px)) !important;
   margin: 0 !important;
   padding: 0 !important;
   top: 0 !important;
@@ -202,8 +231,8 @@
   border: none !important;
   padding: 0 !important;
   width: 100% !important;
-  height: 100dvh !important;
-  max-height: 100dvh !important;
+  height: calc(100dvh - var(--pos-titlebar-h, 0px)) !important;
+  max-height: calc(100dvh - var(--pos-titlebar-h, 0px)) !important;
   display: flex !important;
   flex-direction: column !important;
   box-shadow: none !important;

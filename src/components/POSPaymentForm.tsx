@@ -39,6 +39,7 @@ export default function POSPaymentForm() {
   const [eBillSent, setEBillSent] = useState(false);
   const [receiptMode, setReceiptMode] = useState<"choice" | "physical" | "ebill">("choice");
   const [chargeCustomerFee, setChargeCustomerFee] = useState(true);
+  const [initialPrintedOrderId, setInitialPrintedOrderId] = useState<string | null>(null);
 
   const itemsTotal = useMemo(
     () => items.reduce((acc, i) => acc + i.quantity * i.price, 0),
@@ -233,6 +234,7 @@ export default function POSPaymentForm() {
     }
 
     setLoading(true);
+    setInitialPrintedOrderId(null);
     try {
       const transactionFeeCharge = payments.reduce((acc, payment) => {
         const method = paymentMethods.find(
@@ -274,10 +276,6 @@ export default function POSPaymentForm() {
         transactionFeeCharge: Math.round(transactionFeeCharge * 100) / 100,
       };
 
-      const hasCashPayment = payments.some(
-        (p) => (p.paymentMethod || "").toLowerCase() === "cash",
-      );
-
       const data = await placePOSOrder(order);
 
       if (data.order) {
@@ -292,11 +290,11 @@ export default function POSPaymentForm() {
           const printerSettings = getPrinterSettings();
           if (printerSettings.autoPrintOnCheckout) {
             void printInvoiceDirect(data.order, {
-              openCashDrawer:
-                hasCashPayment && printerSettings.openCashDrawerOnCash,
+              openCashDrawer: printerSettings.openCashDrawerOnCash,
               settingsOverride: printerSettings,
             })
               .then(() => {
+                setInitialPrintedOrderId(data.order.orderId);
                 toast.success("Receipt sent to thermal printer");
               })
               .catch((printErr: any) => {
@@ -334,15 +332,24 @@ export default function POSPaymentForm() {
     setEBillSent(false);
     setReceiptMode("choice");
     setChargeCustomerFee(true);
+    setInitialPrintedOrderId(null);
     closePaymentDialog();
   };
 
   const generatePhysicalBill = async () => {
     if (!completedOrder) return;
     if (isTauriApp()) {
+      const isInitialPrint = initialPrintedOrderId !== completedOrder.orderId;
+      const printerSettings = getPrinterSettings();
       try {
-        await printInvoiceDirect(completedOrder);
-        toast.success("Receipt printed!");
+        await printInvoiceDirect(completedOrder, {
+          openCashDrawer: isInitialPrint && printerSettings.openCashDrawerOnCash,
+          settingsOverride: printerSettings,
+        });
+        if (isInitialPrint) {
+          setInitialPrintedOrderId(completedOrder.orderId);
+        }
+        toast.success(isInitialPrint ? "Receipt printed!" : "Receipt reprinted!");
       } catch (err: any) {
         console.error(err);
         toast.error(err?.message || String(err) || "Failed to print receipt");

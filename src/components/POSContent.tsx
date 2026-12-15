@@ -7,15 +7,17 @@ import POSInvoiceDetails from "./POSInvoiceDetails";
 import POSPaymentForm from "./POSPaymentForm";
 import POSStockDialog from "./POSStockDialog";
 import { usePOS } from "../context/POSContext";
+import { isTauriApp } from "@/lib/printer";
 
 export default function POSContent() {
   const { isProductsLoading, stocks, selectedStockId, items, openPaymentDialog } = usePOS();
   const currentStock = stocks?.find((s) => s.id === selectedStockId);
   const storeName = currentStock?.label || currentStock?.name || "neverbe. Store";
   const grandTotal = items.reduce((acc, item) => acc + item.price * item.quantity - (item.discount || 0), 0);
+  const desktop = isTauriApp();
 
   return (
-    <div className="flex flex-col min-h-screen lg:h-screen w-full bg-canvas overflow-auto lg:overflow-hidden select-none font-sans text-text-main">
+    <div className="flex flex-col min-h-[calc(100dvh-var(--pos-titlebar-h,0px))] lg:h-[calc(100dvh-var(--pos-titlebar-h,0px))] w-full bg-canvas overflow-auto lg:overflow-hidden select-none font-sans text-text-main">
       {/* Main Grid Layout */}
       <div className="flex-1 flex flex-col lg:flex-row gap-3 sm:gap-3.5 p-2 sm:p-4 lg:p-5 lg:min-h-0 lg:overflow-hidden relative">
         {/* Left Panel - Hero, Search & Catalog Grid */}
@@ -77,7 +79,9 @@ export default function POSContent() {
           <span className="text-brand font-bold">{storeName}</span>
         </span>
         <span className="text-text-sub font-semibold">
-          Colombo Retail Counter Terminal
+          {desktop
+            ? "F2 Search · F4 Pay · F6 Exchange · F8 Invoices · F9 Drawer · F11 Fullscreen"
+            : "Colombo Retail Counter Terminal"}
         </span>
       </footer>
     </div>

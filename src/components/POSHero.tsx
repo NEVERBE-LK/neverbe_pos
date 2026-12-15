@@ -1,5 +1,5 @@
-import React, { useState, useEffect, useCallback } from "react";
-import { Input, Tooltip } from "antd";
+import React, { useState, useEffect, useCallback, useRef } from "react";
+import { Input, Tooltip, type InputRef } from "antd";
 import {
   IconSearch,
   IconReceipt,
@@ -10,6 +10,7 @@ import {
   IconMapPin,
   IconTruck,
   IconBell,
+  IconCashRegister,
 } from "@tabler/icons-react";
 import { usePOS } from "../context/POSContext";
 import POSInvoiceDialog from "./POSInvoiceDialog";
@@ -19,6 +20,8 @@ import POSPettyCashDialog from "./POSPettyCashDialog";
 import POSOnlineOrdersDialog from "./POSOnlineOrdersDialog";
 import POSNotificationDrawer from "./POSNotificationDrawer";
 import { usePOSNotifications } from "../hooks/usePOSNotifications";
+import { usePOSKeyboardShortcuts } from "../hooks/usePOSKeyboardShortcuts";
+import { isTauriApp, openCashDrawerDirect } from "@/lib/printer";
 import { usePOSAuth } from "@/context/POSAuthContext";
 import api from "@/lib/api";
 import toast from "react-hot-toast";
@@ -30,7 +33,9 @@ export default function POSHero() {
   const {
     selectedStockId,
     stocks,
+    items,
     openStockDialog,
+    openPaymentDialog,
     searchProducts,
     loadProducts,
     isOnline,
@@ -40,6 +45,7 @@ export default function POSHero() {
   const { currentUser, logout } = usePOSAuth();
   const currentStock = stocks?.find?.((s) => s.id === selectedStockId);
 
+  const searchInputRef = useRef<InputRef>(null);
   const [query, setQuery] = useState("");
   const [showInvoicesForm, setShowInvoicesForm] = useState(false);
   const [showSettingsDialog, setShowSettingsDialog] = useState(false);
@@ -49,6 +55,8 @@ export default function POSHero() {
   const [showNotificationsDrawer, setShowNotificationsDrawer] = useState(false);
   const [targetOrderId, setTargetOrderId] = useState<string | null>(null);
   const [processingOrdersCount, setProcessingOrdersCount] = useState<number>(0);
+  const [openingDrawer, setOpeningDrawer] = useState(false);
+  const desktopMode = isTauriApp();
 
   const fetchProcessingOrdersCount = useCallback(async () => {
     try {
@@ -192,6 +200,39 @@ export default function POSHero() {
     }
   };
 
+  const handleFocusSearch = useCallback(() => {
+    searchInputRef.current?.focus({ cursor: "all" });
+  }, []);
+
+  const handleShortcutPayment = useCallback(() => {
+    if (items.length === 0) {
+      toast.error("Add items to cart before checkout");
+      return;
+    }
+    openPaymentDialog();
+  }, [items.length, openPaymentDialog]);
+
+  const handleShortcutCashDrawer = useCallback(() => {
+    if (!isTauriApp() || openingDrawer) return;
+    setOpeningDrawer(true);
+    void openCashDrawerDirect()
+      .then(() => toast.success("Cash drawer opened"))
+      .catch((err: unknown) => {
+        const msg = err instanceof Error ? err.message : String(err);
+        toast.error(msg || "Failed to open cash drawer");
+      })
+      .finally(() => setOpeningDrawer(false));
+  }, [openingDrawer]);
+
+  usePOSKeyboardShortcuts({
+    enabled: !!currentUser,
+    onFocusSearch: handleFocusSearch,
+    onOpenPayment: handleShortcutPayment,
+    onOpenExchange: () => setShowExchangeDialog(true),
+    onOpenInvoices: () => setShowInvoicesForm(true),
+    onOpenCashDrawer: isTauriApp() ? handleShortcutCashDrawer : undefined,
+  });
+
   return (
     <>
       <div className="flex flex-col gap-2.5 sm:gap-3">
@@ -231,7 +272,9 @@ export default function POSHero() {
           </div>
 
           {/* Quick Actions Row */}
-          <div className="grid grid-cols-7 gap-1.5 sm:flex sm:items-center sm:gap-2 w-full md:w-auto">
+          <div
+            className={`grid ${desktopMode ? "grid-cols-8" : "grid-cols-7"} gap-1.5 sm:flex sm:items-center sm:gap-2 w-full md:w-auto`}
+          >
             <Tooltip title="Item Exchange">
               <button
                 type="button"
@@ -292,6 +335,19 @@ export default function POSHero() {
                 <IconCash size={19} />
               </button>
             </Tooltip>
+            {desktopMode && (
+              <Tooltip title="Open Cash Drawer (F9)">
+                <button
+                  type="button"
+                  onClick={handleShortcutCashDrawer}
+                  disabled={openingDrawer}
+                  className="flex items-center justify-center w-full h-10 sm:w-11 sm:h-11 rounded-[10px] bg-surface hover:bg-brand text-text-sub hover:text-white border border-card-border hover:border-brand transition-colors duration-200 shrink-0 cursor-pointer disabled:opacity-50"
+                  aria-label="Open Cash Drawer"
+                >
+                  <IconCashRegister size={19} />
+                </button>
+              </Tooltip>
+            )}
             <Tooltip title="Settings">
               <button
                 type="button"
@@ -319,9 +375,10 @@ export default function POSHero() {
         <div className="p-2 sm:p-3 bg-card rounded-2xl shadow-xs border border-card-border">
           <form onSubmit={handleSearch} className="flex items-center gap-2 sm:gap-2.5 w-full">
             <Input
+              ref={searchInputRef}
               size="large"
               allowClear
-              placeholder="Search products by name, brand, or SKU..."
+              placeholder="Search products by name, brand, or SKU... (F2)"
               value={query}
               onChange={(e) => {
                 const val = e.target.value;
