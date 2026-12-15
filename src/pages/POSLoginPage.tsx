@@ -260,42 +260,61 @@ export default function POSLoginPage() {
             </div>
           </div>
 
-          <div className="space-y-2 pt-0.5">
-            <label className="flex items-start gap-2.5 cursor-pointer select-none">
-              <input
-                type="checkbox"
-                checked={rememberMe}
-                onChange={(e) => setRememberMe(e.target.checked)}
-                className="mt-0.5 h-4 w-4 accent-brand rounded cursor-pointer"
-              />
-              <span className="leading-tight">
-                <span className="block text-xs font-semibold text-text-main">
-                  Remember me
-                </span>
-                <span className="block text-[11px] text-text-muted">
-                  Stay signed in until your session token expires
-                </span>
-              </span>
-            </label>
-
-            {desktopMode && (
-              <label className="flex items-start gap-2.5 cursor-pointer select-none">
-                <input
-                  type="checkbox"
-                  checked={saveDesktopLogin}
-                  onChange={(e) => setSaveDesktopLogin(e.target.checked)}
-                  className="mt-0.5 h-4 w-4 accent-brand rounded cursor-pointer"
-                />
-                <span className="leading-tight">
-                  <span className="block text-xs font-semibold text-text-main">
-                    Save password for desktop autofill
+          <div className="space-y-2.5 pt-0.5">
+            {[
+              {
+                id: "pos-remember-me",
+                checked: rememberMe,
+                onChange: setRememberMe,
+                title: "Remember me",
+                subtitle: "Stay signed in until your session token expires",
+                visible: true,
+              },
+              {
+                id: "pos-save-desktop-login",
+                checked: saveDesktopLogin,
+                onChange: setSaveDesktopLogin,
+                title: "Save password for desktop autofill",
+                subtitle: "Suggest this account & password on next desktop sign-in",
+                visible: desktopMode,
+              },
+            ]
+              .filter((opt) => opt.visible)
+              .map((opt) => (
+                <label
+                  key={opt.id}
+                  htmlFor={opt.id}
+                  className="flex items-start gap-2.5 cursor-pointer select-none group"
+                >
+                  <input
+                    id={opt.id}
+                    type="checkbox"
+                    checked={opt.checked}
+                    onChange={(e) => opt.onChange(e.target.checked)}
+                    className="sr-only peer"
+                  />
+                  <span
+                    aria-hidden="true"
+                    className={`mt-0.5 w-[18px] h-[18px] rounded-full border-[1.5px] flex items-center justify-center shrink-0 transition-all peer-focus-visible:ring-2 peer-focus-visible:ring-brand/25 ${
+                      opt.checked
+                        ? "border-brand bg-brand"
+                        : "border-border-strong bg-white group-hover:border-brand/60"
+                    }`}
+                  >
+                    {opt.checked && (
+                      <span className="w-2 h-2 rounded-full bg-white" />
+                    )}
                   </span>
-                  <span className="block text-[11px] text-text-muted">
-                    Suggest this account &amp; password on next desktop sign-in
+                  <span className="leading-tight">
+                    <span className="block text-xs font-semibold text-text-main">
+                      {opt.title}
+                    </span>
+                    <span className="block text-[11px] text-text-muted">
+                      {opt.subtitle}
+                    </span>
                   </span>
-                </span>
-              </label>
-            )}
+                </label>
+              ))}
           </div>
 
           <button
