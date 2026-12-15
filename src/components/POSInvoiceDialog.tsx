@@ -4,13 +4,12 @@ import { POS_FULLSCREEN_MODAL_PROPS } from "./fullscreenModalProps";
 import {
   IconSearch,
   IconX,
-  IconEye,
+  IconReceipt,
   IconPrinter,
   IconArrowLeft,
   IconSend,
   IconRotate,
   IconCircleX,
-  IconRefresh,
 } from "@tabler/icons-react";
 import toast from "react-hot-toast";
 import api from "@/lib/api";
@@ -413,11 +412,13 @@ export default function POSInvoiceDialog({
       align: "center" as const,
       render: (_: any, record: any) => (
         <button
+          type="button"
           onClick={() => handleViewInvoice(record)}
-          className="text-brand hover:text-brand-hover transition-all cursor-pointer"
-          title="View Invoice"
+          className="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-surface hover:bg-brand text-brand hover:text-white border border-card-border hover:border-brand transition-colors cursor-pointer"
+          title="Open Invoice"
+          aria-label="Open Invoice"
         >
-          <IconEye size={18} />
+          <IconReceipt size={17} />
         </button>
       ),
     },
@@ -754,7 +755,7 @@ export default function POSInvoiceDialog({
                     Customer Phone Number
                   </p>
                   <Input
-                    placeholder="e.g. 077..."
+                    placeholder="e.g. 0771234567"
                     value={eBillPhone}
                     onChange={(e) => setEBillPhone(e.target.value)}
                     disabled={eBillSent}
@@ -790,7 +791,7 @@ export default function POSInvoiceDialog({
               <Input
                 size="large"
                 allowClear
-                placeholder="Enter invoice ID (e.g. inv_...)"
+                placeholder="Enter invoice ID (e.g. 261214734463)"
                 value={searchQuery}
                 onChange={(e) => {
                   const val = e.target.value;
@@ -816,17 +817,10 @@ export default function POSInvoiceDialog({
 
             {/* Section Header */}
             <div className="flex flex-wrap items-center justify-between gap-2 px-1">
-              <div className="flex items-center gap-2">
-                <span className="text-[11px] font-bold uppercase tracking-wider text-text-main font-mono">
-                  {searched ? "Search Results" : "Today's Recent Orders"}
-                </span>
-                {!searched && (
-                  <Tag color="green" className="m-0 font-mono text-[10px]">
-                    Latest {invoices.length} / 10
-                  </Tag>
-                )}
-              </div>
-              {searched ? (
+              <span className="text-[11px] font-bold uppercase tracking-wider text-text-main font-mono">
+                {searched ? "Search Results" : "Today's Recent Orders"}
+              </span>
+              {searched && (
                 <Button
                   size="small"
                   onClick={() => {
@@ -836,16 +830,6 @@ export default function POSInvoiceDialog({
                   className="font-mono text-[11px] font-bold"
                 >
                   Show Today&apos;s Recent
-                </Button>
-              ) : (
-                <Button
-                  size="small"
-                  icon={<IconRefresh size={14} />}
-                  loading={loading}
-                  onClick={() => void loadTodayRecentOrders()}
-                  className="font-mono text-[11px] font-bold"
-                >
-                  Refresh
                 </Button>
               )}
             </div>
@@ -898,7 +882,7 @@ export default function POSInvoiceDialog({
                       <Button
                         type="primary"
                         size="small"
-                        icon={<IconEye size={14} />}
+                        icon={<IconReceipt size={15} />}
                         onClick={() => handleViewInvoice(record)}
                         className="w-full h-9 rounded-[10px] font-bold text-xs !bg-brand hover:!bg-brand-hover text-white border-none"
                       >

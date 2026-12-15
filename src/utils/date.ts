@@ -135,3 +135,48 @@ export const isInCurrentSLMonth = (val: DateInput, now = new Date()): boolean =>
   if (isNaN(date.getTime())) return false;
   return getCurrentSLMonthKey(date) === getCurrentSLMonthKey(now);
 };
+
+function parseYMD(ymd: string): Date {
+  const [y, m, d] = ymd.split("-").map(Number);
+  return new Date(Date.UTC(y, (m || 1) - 1, d || 1));
+}
+
+function formatYMD(date: Date): string {
+  const y = date.getUTCFullYear();
+  const m = String(date.getUTCMonth() + 1).padStart(2, "0");
+  const d = String(date.getUTCDate()).padStart(2, "0");
+  return `${y}-${m}-${d}`;
+}
+
+export const countSLWorkingDaysBetween = (val: DateInput, now = new Date()): number => {
+  const startStr = getCurrentSLDateString(parseSLDate(val));
+  const endStr = getCurrentSLDateString(now);
+  const start = parseYMD(startStr);
+  const end = parseYMD(endStr);
+  if (end <= start) return 0;
+  let days = 0;
+  const cursor = new Date(start.getTime());
+  cursor.setUTCDate(cursor.getUTCDate() + 1);
+  while (cursor <= end) {
+    const wd = cursor.getUTCDay();
+    if (wd !== 0 && wd !== 6) {
+      days += 1;
+    }
+    cursor.setUTCDate(cursor.getUTCDate() + 1);
+  }
+  return days;
+};
+
+export const getSLWorkingDaysAgoDateString = (workingDays: number, now = new Date()): string => {
+  const todayStr = getCurrentSLDateString(now);
+  const cursor = parseYMD(todayStr);
+  let remaining = Math.max(0, workingDays);
+  while (remaining > 0) {
+    const wd = cursor.getUTCDay();
+    if (wd !== 0 && wd !== 6) {
+      remaining -= 1;
+    }
+    cursor.setUTCDate(cursor.getUTCDate() - 1);
+  }
+  return formatYMD(cursor);
+};

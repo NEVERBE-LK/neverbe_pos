@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import { Modal, Input, Button, Table, Alert, Spin, Tag, Segmented, Checkbox } from "antd";
 import { POS_FULLSCREEN_MODAL_PROPS } from "./fullscreenModalProps";
 import {
@@ -18,6 +18,13 @@ import POSExchangeReceiptPDF from "./POSExchangeReceiptPDF";
 import { pdf } from "@react-pdf/renderer";
 import toast from "react-hot-toast";
 import { isTauriApp, printExchangeDirect } from "@/lib/printer";
+import {
+  countSLWorkingDaysBetween,
+  formatSLDate,
+  getCurrentSLDateString,
+  getSLWorkingDaysAgoDateString,
+  parseSLDate,
+} from "../utils/date";
 
 /* ================= TYPES ================= */
 
@@ -80,6 +87,8 @@ export default function POSExchangeDialog({
   const [searching, setSearching] = useState(false);
   const [selectedProduct, setSelectedProduct] = useState<any>(null);
   const [showVariantDialog, setShowVariantDialog] = useState(false);
+  const [eligibleOrders, setEligibleOrders] = useState<any[]>([]);
+  const [loadingEligible, setLoadingEligible] = useState(false);
 
   const returnTotal = returnedItems.reduce(
     (sum, i) => sum + (i.price * i.quantity - (i.discount || 0)),
@@ -122,8 +131,63 @@ export default function POSExchangeDialog({
     }
   }, []);
 
-  const handleSearchOrder = async () => {
-    if (!orderId.trim()) return;
+  const loadEligibleOrders = useCallback(async () => {
+    setLoadingEligible(true);
+    const todaySL = getCurrentSLDateString();
+    const startDate = getSLWorkingDaysAgoDateString(14);
+
+    const filterSuitable = (list: any[]) =>
+      list
+        .filter((o: any) => {
+          if (!o?.orderId || !Array.isArray(o.items) || o.items.length === 0) return false;
+          if ((o.status || "").toLowerCase() !== "completed") return false;
+          if (selectedStockId && o.stockId && o.stockId !== selectedStockId) return false;
+          return countSLWorkingDaysBetween(o.createdAt) <= 14;
+        })
+        .sort(
+          (a: any, b: any) =>
+            parseSLDate(b?.createdAt).getTime() - parseSLDate(a?.createdAt).getTime(),
+        )
+        .slice(0, 10);
+
+    try {
+      if (navigator.onLine) {
+        const { data } = await api.get("/api/v1/pos/orders", {
+          params: {
+            ...(selectedStockId ? { stockId: selectedStockId } : {}),
+            startDate,
+            endDate: todaySL,
+            status: "Completed",
+            from: "Store",
+            limit: 10,
+          },
+        });
+        const list = data?.data || data?.dataList || data;
+        setEligibleOrders(Array.isArray(list) ? filterSuitable(list) : []);
+      } else {
+        const queueStr = localStorage.getItem("neverbePOSOfflineQueue");
+        const queue = queueStr ? JSON.parse(queueStr) : [];
+        setEligibleOrders(Array.isArray(queue) ? filterSuitable(queue) : []);
+      }
+    } catch {
+      setEligibleOrders([]);
+    } finally {
+      setLoadingEligible(false);
+    }
+  }, [selectedStockId]);
+
+  useEffect(() => {
+    if (open && !orderData && !success) {
+      void loadEligibleOrders();
+    }
+  }, [open, orderData, success, loadEligibleOrders]);
+
+  const handleSearchOrder = async (overrideOrderId?: string) => {
+    const targetId = (typeof overrideOrderId === "string" ? overrideOrderId : orderId).trim();
+    if (!targetId) return;
+    if (typeof overrideOrderId === "string") {
+      setOrderId(targetId);
+    }
 
     setLoading(true);
     setError(null);
@@ -135,7 +199,7 @@ export default function POSExchangeDialog({
     setSearchResults([]);
 
     try {
-      const params: any = { orderId: orderId.trim() };
+      const params: any = { orderId: targetId };
       if (selectedStockId) params.stockId = selectedStockId;
 
       const { data } = await api.get("/api/v1/pos/exchange", { params });
@@ -145,11 +209,11 @@ export default function POSExchangeDialog({
         setOrderData(data.order);
         setWorkingDays(data.workingDaysElapsed);
       } else {
-        setError(data.message || "Order not eligible");
-        setWorkingDays(data.workingDaysElapsed || null);
+        setError(data.reason || data.message || "Order not eligible");
+        setWorkingDays(data.workingDaysElapsed ?? null);
       }
     } catch (err: any) {
-      setError(err.message || "Failed to lookup order");
+      setError(err?.response?.data?.message || err.message || "Failed to lookup order");
     } finally {
       setLoading(false);
     }
@@ -393,6 +457,7 @@ export default function POSExchangeDialog({
     setOrderId("");
     setOrderData(null);
     setEligible(false);
+    setWorkingDays(null);
     setError(null);
     setReturnedItems([]);
     setReplacementItems([]);
@@ -405,6 +470,68 @@ export default function POSExchangeDialog({
     setNotes("");
     onClose();
   };
+
+  const eligibleOrderColumns = [
+    {
+      title: "Order ID",
+      dataIndex: "orderId",
+      key: "orderId",
+      render: (id: string) => <span className="font-semibold font-mono">#{id}</span>,
+    },
+    {
+      title: "Date & Time",
+      dataIndex: "createdAt",
+      key: "createdAt",
+      render: (date: string) => (
+        <span className="font-mono text-xs">{formatSLDate(date)}</span>
+      ),
+    },
+    {
+      title: "Items",
+      dataIndex: "items",
+      key: "items",
+      render: (items: any[]) => `${items?.length || 0} items`,
+    },
+    {
+      title: "Total",
+      dataIndex: "total",
+      key: "total",
+      align: "right" as const,
+      render: (total: number) => (
+        <span className="font-mono font-semibold">Rs. {total?.toLocaleString()}</span>
+      ),
+    },
+    {
+      title: "Window",
+      dataIndex: "createdAt",
+      key: "window",
+      render: (date: string) => {
+        const wd = countSLWorkingDaysBetween(date);
+        return (
+          <Tag color="green" className="m-0 font-mono text-[10px]">
+            {wd === 0 ? "Today" : `${wd}d ago`}
+          </Tag>
+        );
+      },
+    },
+    {
+      title: "Action",
+      key: "action",
+      align: "center" as const,
+      render: (_: any, record: any) => (
+        <button
+          type="button"
+          onClick={() => void handleSearchOrder(record.orderId)}
+          disabled={loading}
+          className="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-surface hover:bg-brand text-brand hover:text-white border border-card-border hover:border-brand transition-colors cursor-pointer disabled:opacity-50"
+          title="Select Order for Exchange"
+          aria-label="Select Order for Exchange"
+        >
+          <IconArrowsExchange size={17} />
+        </button>
+      ),
+    },
+  ];
 
   const returnColumns = [
     {
@@ -631,44 +758,116 @@ export default function POSExchangeDialog({
             </div>
           </div>
         ) : !orderData ? (
-          <div>
-            <p className="text-xs font-semibold text-text-sub mb-3 uppercase tracking-wider font-mono">
-              Enter the order ID to look up and verify eligibility (within 14 working days)
-            </p>
-            <div className="flex flex-col sm:flex-row gap-2">
-              <Input
-                size="large"
-                placeholder="Enter Order ID (e.g., ORD-001)"
-                value={orderId}
-                onChange={(e) => setOrderId(e.target.value)}
-                onPressEnter={handleSearchOrder}
-                className="rounded-[10px] font-mono font-bold"
-              />
-              <Button
-                type="primary"
-                size="large"
-                onClick={handleSearchOrder}
-                loading={loading}
-                disabled={!orderId.trim()}
-                className="rounded-[10px] font-bold text-xs uppercase tracking-wider text-white !bg-brand hover:!bg-brand-hover w-full sm:w-auto sm:min-w-[100px]"
-              >
-                <IconSearch size={20} />
-              </Button>
+          <div className="max-w-7xl mx-auto w-full space-y-5">
+            <div>
+              <p className="text-xs font-semibold text-text-sub mb-3 uppercase tracking-wider font-mono">
+                Enter the order ID to look up and verify eligibility (within 14 working days)
+              </p>
+              <div className="flex flex-col sm:flex-row gap-2">
+                <Input
+                  size="large"
+                  allowClear
+                  placeholder="Enter Order ID (e.g. 261214734463)"
+                  value={orderId}
+                  onChange={(e) => setOrderId(e.target.value)}
+                  onPressEnter={() => void handleSearchOrder()}
+                  className="rounded-[10px] font-mono font-bold"
+                />
+                <Button
+                  type="primary"
+                  size="large"
+                  onClick={() => void handleSearchOrder()}
+                  loading={loading}
+                  disabled={!orderId.trim()}
+                  className="rounded-[10px] font-bold text-xs uppercase tracking-wider !text-white !bg-brand hover:!bg-brand-hover disabled:!bg-brand/50 disabled:!text-white/80 border-none w-full sm:w-auto sm:min-w-[100px]"
+                >
+                  <IconSearch size={20} className="text-white" />
+                </Button>
+              </div>
+
+              {error && (
+                <Alert message={error} type="error" className="mt-3" showIcon />
+              )}
+
+              {workingDays !== null && !eligible && (
+                <Alert
+                  message={`Order is ${workingDays} working days old. Exchange window is 14 working days.`}
+                  type="warning"
+                  className="mt-3"
+                  showIcon
+                  icon={<IconAlertCircle size={18} />}
+                />
+              )}
             </div>
 
-            {error && (
-              <Alert message={error} type="error" className="mt-3" showIcon />
-            )}
+            <div className="space-y-2.5">
+              <p className="text-[11px] font-bold uppercase tracking-wider text-text-main font-mono px-1 m-0">
+                Eligible Recent Orders (Within 14 Working Days)
+              </p>
 
-            {workingDays !== null && !eligible && (
-              <Alert
-                message={`Order is ${workingDays} working days old. Exchange window is 14 working days.`}
-                type="warning"
-                className="mt-3"
-                showIcon
-                icon={<IconAlertCircle size={18} />}
-              />
-            )}
+              {loadingEligible ? (
+                <div className="flex justify-center py-8">
+                  <Spin size="large" />
+                </div>
+              ) : eligibleOrders.length === 0 ? (
+                <div className="flex justify-center py-8 border border-card-border rounded-2xl bg-surface">
+                  <p className="text-text-muted font-mono text-xs uppercase m-0">
+                    No eligible completed orders found in the last 14 working days
+                  </p>
+                </div>
+              ) : (
+                <>
+                  <div className="hidden sm:block">
+                    <Table
+                      dataSource={eligibleOrders}
+                      columns={eligibleOrderColumns}
+                      rowKey="orderId"
+                      size="small"
+                      pagination={false}
+                      scroll={{ x: 540 }}
+                    />
+                  </div>
+                  <div className="sm:hidden space-y-2.5">
+                    {eligibleOrders.map((record: any) => {
+                      const wd = countSLWorkingDaysBetween(record.createdAt);
+                      return (
+                        <div
+                          key={record.orderId}
+                          className="bg-card border border-card-border rounded-2xl p-3.5 shadow-xs space-y-2"
+                        >
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="font-mono font-bold text-xs text-text-main">
+                              #{record.orderId}
+                            </span>
+                            <Tag color="green" className="m-0 font-mono text-[10px]">
+                              {wd === 0 ? "Today" : `${wd}d ago`}
+                            </Tag>
+                          </div>
+                          <div className="flex items-center justify-between text-xs text-text-muted font-mono">
+                            <span>
+                              {formatSLDate(record.createdAt)} • {record.items?.length || 0} items
+                            </span>
+                            <span className="font-bold text-text-main">
+                              Rs. {record.total?.toLocaleString()}
+                            </span>
+                          </div>
+                          <Button
+                            type="primary"
+                            size="small"
+                            icon={<IconArrowsExchange size={15} />}
+                            loading={loading}
+                            onClick={() => void handleSearchOrder(record.orderId)}
+                            className="w-full h-9 rounded-[10px] font-bold text-xs !bg-brand hover:!bg-brand-hover !text-white border-none"
+                          >
+                            Select Order
+                          </Button>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </>
+              )}
+            </div>
           </div>
         ) : (
           <div className="flex flex-col gap-4">
@@ -792,7 +991,7 @@ export default function POSExchangeDialog({
                   className="flex gap-2 mb-3"
                 >
                   <Input
-                    placeholder="Search replacement product..."
+                    placeholder="Search replacement product by name or SKU..."
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     className="rounded-[10px] font-medium"
@@ -801,9 +1000,9 @@ export default function POSExchangeDialog({
                     type="primary"
                     htmlType="submit"
                     loading={searching}
-                    className="rounded-[10px] font-bold text-xs uppercase tracking-wider text-white !bg-brand hover:!bg-brand-hover shrink-0"
+                    className="rounded-[10px] font-bold text-xs uppercase tracking-wider !text-white !bg-brand hover:!bg-brand-hover border-none shrink-0"
                   >
-                    <IconSearch size={18} />
+                    <IconSearch size={18} className="text-white" />
                   </Button>
                 </form>
 
@@ -879,7 +1078,7 @@ export default function POSExchangeDialog({
 
             {/* Notes */}
             <Input
-              placeholder="Notes (optional)"
+              placeholder="Exchange reason / notes (optional)"
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
               className="rounded-[10px] font-medium"

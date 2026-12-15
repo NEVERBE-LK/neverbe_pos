@@ -189,7 +189,7 @@ export default function POSCredentialVerifyAndRequestAuthorizeForm({
             }}
             readOnly={lockToCurrentUser}
             disabled={lockToCurrentUser}
-            placeholder="admin@neverbe.com"
+            placeholder="admin@neverbe.lk"
             prefix={<IconMail size={18} className="text-text-muted mr-2" />}
             className="h-12 rounded-[10px] border-card-border font-medium"
           />
