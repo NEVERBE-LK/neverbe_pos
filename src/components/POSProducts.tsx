@@ -1,8 +1,9 @@
 import React, { useState, useMemo } from "react";
 import { usePOS } from "../context/POSContext";
 import POSVariantDialog from "./POSVariantDialog";
-import { IconPackageOff, IconPlus } from "@tabler/icons-react";
+import { IconPackageOff, IconPlus, IconTag } from "@tabler/icons-react";
 import toast from "react-hot-toast";
+import { getProductCardPricing } from "../utils/promoEngine";
 
 interface POSDecoupledItem {
   key: string;
@@ -15,7 +16,10 @@ interface POSDecoupledItem {
   name: string;
   sellingPrice: number;
   finalPrice: number;
+  promoPrice: number;
   discount: number;
+  badgeLabel: string | null;
+  promoTag: string | null;
   sizes: string[];
 }
 
@@ -43,7 +47,7 @@ const formatVariantName = (variant: any): string => {
 };
 
 export default function POSProducts() {
-  const { products, selectedStockId, addItemToCart } = usePOS();
+  const { products, promotions, selectedStockId, addItemToCart } = usePOS();
   const [selectedProduct, setSelectedProduct] = useState<any>(null);
   const [selectedVariantId, setSelectedVariantId] = useState<string | undefined>(undefined);
   const [selectedSize, setSelectedSize] = useState<string | undefined>(undefined);
@@ -82,13 +86,14 @@ export default function POSProducts() {
 
       if (activeVariants.length > 0) {
         activeVariants.forEach((variant: any, idx: number) => {
-          const discountPercent =
+          const itemDiscountPercent =
             (product.discount || 0) + (variant.discount || 0);
           const sellingPrice = product.sellingPrice || 0;
-          const finalPrice =
-            discountPercent > 0
-              ? Math.round((sellingPrice * (1 - discountPercent / 100)) / 10) * 10
+          const itemFinalPrice =
+            itemDiscountPercent > 0
+              ? Math.round((sellingPrice * (1 - itemDiscountPercent / 100)) / 10) * 10
               : sellingPrice;
+          const pricing = getProductCardPricing(product, variant, promotions);
 
           const variantId = variant.id || variant.variantId || `v-${idx}`;
           const variantName = formatVariantName(variant);
@@ -103,18 +108,22 @@ export default function POSProducts() {
             brand: product.brand || "neverbe.",
             name: product.name,
             sellingPrice,
-            finalPrice,
-            discount: discountPercent,
+            finalPrice: itemFinalPrice,
+            promoPrice: pricing.finalPrice,
+            discount: itemDiscountPercent,
+            badgeLabel: pricing.badgeLabel,
+            promoTag: pricing.promoTag,
             sizes: Array.isArray(variant.sizes) ? variant.sizes : [],
           });
         });
       } else {
-        const discountPercent = product.discount || 0;
+        const itemDiscountPercent = product.discount || 0;
         const sellingPrice = product.sellingPrice || 0;
-        const finalPrice =
-          discountPercent > 0
-            ? Math.round((sellingPrice * (1 - discountPercent / 100)) / 10) * 10
+        const itemFinalPrice =
+          itemDiscountPercent > 0
+            ? Math.round((sellingPrice * (1 - itemDiscountPercent / 100)) / 10) * 10
             : sellingPrice;
+        const pricing = getProductCardPricing(product, null, promotions);
 
         items.push({
           key: `${product.id}_default`,
@@ -126,15 +135,18 @@ export default function POSProducts() {
           brand: product.brand || "NEVERBE",
           name: product.name,
           sellingPrice,
-          finalPrice,
-          discount: discountPercent,
+          finalPrice: itemFinalPrice,
+          promoPrice: pricing.finalPrice,
+          discount: itemDiscountPercent,
+          badgeLabel: pricing.badgeLabel,
+          promoTag: pricing.promoTag,
           sizes: Array.isArray(product.sizes) ? product.sizes : [],
         });
       }
     });
 
     return items;
-  }, [products, selectedCategory]);
+  }, [products, promotions, selectedCategory]);
 
   // One-click direct add to cart for a specific size
   const handleDirectAddSize = async (item: POSDecoupledItem, size: string) => {
@@ -179,6 +191,8 @@ export default function POSProducts() {
       price: item.product.sellingPrice,
       bPrice: item.product.buyingPrice || item.product.costPrice || 0,
       stockId: selectedStockId,
+      brand: item.product.brand || "",
+      category: item.product.category || "",
       isMinusStock,
     };
 
@@ -216,6 +230,8 @@ export default function POSProducts() {
       price: item.product.sellingPrice,
       bPrice: item.product.buyingPrice || item.product.costPrice || 0,
       stockId: selectedStockId,
+      brand: item.product.brand || "",
+      category: item.product.category || "",
       isMinusStock: false,
     };
 
@@ -332,9 +348,15 @@ export default function POSProducts() {
                     className="absolute inset-0 w-full h-full object-contain p-2 sm:p-3.5 transition-transform duration-300 group-hover:scale-108"
                     loading="lazy"
                   />
-                  {item.discount > 0 && (
-                    <div className="absolute top-2 left-2 bg-brand text-white px-1.5 sm:px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider rounded-md shadow-xs z-10 font-mono">
-                      -{item.discount}%
+                  {item.badgeLabel && (
+                    <div
+                      className={`absolute top-2 left-2 px-1.5 sm:px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider rounded-md shadow-xs z-10 font-mono ${
+                        item.discount > 0 || item.promoPrice < item.finalPrice
+                          ? "bg-red-600 text-white"
+                          : "bg-amber-500 text-white"
+                      }`}
+                    >
+                      {item.badgeLabel}
                     </div>
                   )}
                   {item.variantName && (
@@ -402,17 +424,36 @@ export default function POSProducts() {
                   )}
 
                   {/* Price Row */}
-                  <div className="mt-auto pt-2 border-t border-card-border/70 flex items-baseline justify-between gap-1 flex-wrap">
-                    <div className="flex items-baseline gap-1.5 flex-wrap">
-                      <span className="font-extrabold text-xs sm:text-base text-text-main leading-none font-mono">
-                        Rs. {item.finalPrice.toLocaleString()}
-                      </span>
-                      {item.discount > 0 && (
-                        <span className="line-through text-text-muted font-medium text-[11px] font-mono">
-                          Rs. {item.sellingPrice?.toLocaleString()}
+                  <div className="mt-auto pt-2 border-t border-card-border/70 flex flex-col gap-1">
+                    <div className="flex items-baseline justify-between gap-1 flex-wrap">
+                      <div className="flex items-baseline gap-1.5 flex-wrap">
+                        <span
+                          className={`font-extrabold text-xs sm:text-base leading-none font-mono ${
+                            item.discount > 0 || item.promoPrice < item.finalPrice
+                              ? "text-red-600"
+                              : "text-text-main"
+                          }`}
+                        >
+                          Rs. {Math.min(item.finalPrice, item.promoPrice).toLocaleString()}
+                        </span>
+                        {(item.discount > 0 || item.promoPrice < item.sellingPrice) && (
+                          <span className="line-through text-text-muted font-medium text-[11px] font-mono">
+                            Rs. {item.sellingPrice?.toLocaleString()}
+                          </span>
+                        )}
+                      </div>
+                      {item.sellingPrice > Math.min(item.finalPrice, item.promoPrice) && (
+                        <span className="text-[9px] font-bold text-red-700 bg-red-50 border border-red-200 px-1.5 py-0.5 rounded font-mono">
+                          Save Rs. {(item.sellingPrice - Math.min(item.finalPrice, item.promoPrice)).toLocaleString()}
                         </span>
                       )}
                     </div>
+                    {item.promoTag && (
+                      <div className="inline-flex items-center gap-1 text-[9px] font-bold text-amber-800 bg-amber-50 border border-amber-200 px-1.5 py-0.5 rounded font-mono truncate">
+                        <IconTag size={10} className="shrink-0" />
+                        <span className="truncate">{item.promoTag}</span>
+                      </div>
+                    )}
                   </div>
                 </div>
               </div>

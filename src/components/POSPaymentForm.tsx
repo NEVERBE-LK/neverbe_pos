@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useMemo } from "react";
 import { Modal, Button, Select, Input, InputNumber, Table, Spin, Switch } from "antd";
 import { POS_FULLSCREEN_MODAL_PROPS } from "./fullscreenModalProps";
-import { IconX, IconPlus, IconTrash, IconPrinter, IconSend } from "@tabler/icons-react";
+import { IconX, IconPlus, IconTrash, IconPrinter, IconSend, IconCheck } from "@tabler/icons-react";
 import { usePOS } from "../context/POSContext";
 import { usePOSAuth } from "@/context/POSAuthContext";
 import { POSPayment, POSPaymentMethod } from "@/model/POSTypes";
@@ -23,6 +23,7 @@ export default function POSPaymentForm() {
     loadCart,
     regenerateInvoiceId,
     placePOSOrder,
+    promoEvaluation,
   } = usePOS();
 
   const [payments, setPayments] = useState<POSPayment[]>([]);
@@ -34,10 +35,13 @@ export default function POSPaymentForm() {
   const [paymentMethods, setPaymentMethods] = useState<POSPaymentMethod[]>([]);
   const [invoiceUrl, setInvoiceUrl] = useState<string | null>(null);
   const [completedOrder, setCompletedOrder] = useState<Order | null>(null);
+  const desktopMode = isTauriApp();
   const [eBillPhone, setEBillPhone] = useState("");
   const [eBillSending, setEBillSending] = useState(false);
   const [eBillSent, setEBillSent] = useState(false);
-  const [receiptMode, setReceiptMode] = useState<"choice" | "physical" | "ebill">("choice");
+  const [receiptMode, setReceiptMode] = useState<"choice" | "physical" | "ebill">(
+    desktopMode ? "choice" : "ebill",
+  );
   const [chargeCustomerFee, setChargeCustomerFee] = useState(true);
   const [initialPrintedOrderId, setInitialPrintedOrderId] = useState<string | null>(null);
 
@@ -46,16 +50,17 @@ export default function POSPaymentForm() {
     [items],
   );
   const totalDiscount = useMemo(
-    () => items.reduce((acc, i) => acc + i.discount, 0),
+    () => items.reduce((acc, i) => acc + (i.discount || 0), 0),
     [items],
   );
+  const promoDiscount = promoEvaluation.totalPromotionDiscount;
   const paymentsTotal = useMemo(
     () => payments.reduce((acc, p) => acc + p.amount, 0),
     [payments],
   );
   const subtotal = useMemo(
-    () => itemsTotal - totalDiscount,
-    [itemsTotal, totalDiscount],
+    () => Math.max(0, itemsTotal - totalDiscount - promoDiscount),
+    [itemsTotal, totalDiscount, promoDiscount],
   );
 
   const availableMethods = useMemo(() => {
@@ -256,10 +261,17 @@ export default function POSPaymentForm() {
           quantity: i.quantity,
           price: i.price,
           discount: i.discount,
+          brand: i.brand,
+          category: i.category,
         })),
         fee: customerFee,
         shippingFee: 0,
-        discount: totalDiscount,
+        discount: totalDiscount + promoDiscount,
+        promotionDiscount: promoDiscount,
+        appliedPromotionIds: promoEvaluation.appliedPromotionIds,
+        ...(promoEvaluation.appliedPromotionIds[0] && {
+          appliedPromotionId: promoEvaluation.appliedPromotionIds[0],
+        }),
         paymentReceived: payments,
         from: "Store",
         stockId: selectedStockId,
@@ -330,7 +342,7 @@ export default function POSPaymentForm() {
     setCompletedOrder(null);
     setEBillPhone("");
     setEBillSent(false);
-    setReceiptMode("choice");
+    setReceiptMode(desktopMode ? "choice" : "ebill");
     setChargeCustomerFee(true);
     setInitialPrintedOrderId(null);
     closePaymentDialog();
@@ -500,19 +512,21 @@ export default function POSPaymentForm() {
 
             {receiptMode === "choice" && (
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 w-full px-0 sm:px-2 py-2 sm:py-4 max-w-xl">
-                <button
-                  type="button"
-                  onClick={generatePhysicalBill}
-                  className="group flex flex-col items-center justify-center p-5 rounded-2xl border-2 border-card-border bg-card hover:border-brand hover:shadow-lg hover:-translate-y-0.5 transition-all duration-200 w-full gap-2.5 cursor-pointer"
-                >
-                  <div className="w-16 h-16 rounded-xl bg-surface border border-card-border flex items-center justify-center text-text-main group-hover:bg-brand group-hover:text-white group-hover:border-brand transition-colors duration-200">
-                    <IconPrinter size={32} />
-                  </div>
-                  <div className="flex flex-col items-center">
-                    <span className="font-bold text-sm text-text-main tracking-tight uppercase font-mono">PRINT THERMAL</span>
-                    <span className="text-[10px] font-bold uppercase tracking-wider text-text-muted mt-0.5 font-mono">Physical Receipt</span>
-                  </div>
-                </button>
+                {desktopMode && (
+                  <button
+                    type="button"
+                    onClick={generatePhysicalBill}
+                    className="group flex flex-col items-center justify-center p-5 rounded-2xl border-2 border-card-border bg-card hover:border-brand hover:shadow-lg hover:-translate-y-0.5 transition-all duration-200 w-full gap-2.5 cursor-pointer"
+                  >
+                    <div className="w-16 h-16 rounded-xl bg-surface border border-card-border flex items-center justify-center text-text-main group-hover:bg-brand group-hover:text-white group-hover:border-brand transition-colors duration-200">
+                      <IconPrinter size={32} />
+                    </div>
+                    <div className="flex flex-col items-center">
+                      <span className="font-bold text-sm text-text-main tracking-tight uppercase font-mono">PRINT THERMAL</span>
+                      <span className="text-[10px] font-bold uppercase tracking-wider text-text-muted mt-0.5 font-mono">Physical Receipt</span>
+                    </div>
+                  </button>
+                )}
 
                 <button
                   onClick={() => setReceiptMode("ebill")}
@@ -529,7 +543,7 @@ export default function POSPaymentForm() {
               </div>
             )}
 
-            {receiptMode === "physical" && invoiceUrl && (
+            {desktopMode && receiptMode === "physical" && invoiceUrl && (
               <div className="w-full h-[450px] border border-card-border bg-surface flex items-center justify-center relative rounded-2xl overflow-hidden mt-2">
                 <iframe
                   src={invoiceUrl}
@@ -798,8 +812,16 @@ export default function POSPaymentForm() {
                     </div>
                     {totalDiscount > 0 && (
                       <div className="flex justify-between text-xs text-red-600 font-medium">
-                        <span className="uppercase tracking-wider font-mono">Discount:</span>
+                        <span className="uppercase tracking-wider font-mono">Item Discount:</span>
                         <span className="font-bold font-mono">-Rs. {totalDiscount.toLocaleString()}</span>
+                      </div>
+                    )}
+                    {promoDiscount > 0 && (
+                      <div className="flex justify-between text-xs text-brand font-semibold">
+                        <span className="uppercase tracking-wider font-mono">
+                          Promotions ({promoEvaluation.winners.map((w) => w.name).join(", ")}):
+                        </span>
+                        <span className="font-bold font-mono">-Rs. {promoDiscount.toLocaleString()}</span>
                       </div>
                     )}
                     {customerFee > 0 && (
@@ -853,13 +875,13 @@ export default function POSPaymentForm() {
             type="primary"
             onClick={handlePlaceOrder}
             disabled={paymentsTotal < subtotal || loading}
-            icon={<IconPrinter size={18} />}
+            icon={desktopMode ? <IconPrinter size={18} /> : <IconCheck size={18} />}
             className="h-11 sm:h-12 px-8 rounded-[10px] font-bold text-xs uppercase tracking-widest text-white !bg-brand hover:!bg-brand-hover disabled:!bg-panel disabled:!text-text-muted transition-colors w-full sm:w-auto font-mono"
           >
             COMPLETE ORDER
           </Button>
         )}
-        {receiptMode === "physical" && invoiceUrl && (
+        {desktopMode && receiptMode === "physical" && invoiceUrl && (
           <Button
             type="primary"
             onClick={() => window.open(invoiceUrl, "_blank")}

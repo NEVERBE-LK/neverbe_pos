@@ -3,6 +3,11 @@ import { Modal, Input, Button } from "antd";
 import { IconLock, IconMail, IconX } from "@tabler/icons-react";
 import { usePOSAuth } from "@/context/POSAuthContext";
 import api from "@/lib/api";
+import {
+  getPOSUserPassHash,
+  getPOSUserPermissions,
+  getPOSUserRole,
+} from "@/lib/authToken";
 import toast from "react-hot-toast";
 import { POS_FULLSCREEN_MODAL_PROPS } from "./fullscreenModalProps";
 
@@ -78,10 +83,9 @@ export default function POSCredentialVerifyAndRequestAuthorizeForm({
           throw new Error("Offline authorization only supports the current logged-in user.");
         }
 
-        const cachedHash = localStorage.getItem("neverbePOSUserPassHash");
-        const cachedRole = localStorage.getItem("neverbePOSUserRole") || "";
-        const cachedPermsRaw = localStorage.getItem("neverbePOSUserPermissions");
-        const permissions: string[] = cachedPermsRaw ? JSON.parse(cachedPermsRaw) : [];
+        const cachedHash = getPOSUserPassHash();
+        const cachedRole = getPOSUserRole();
+        const permissions = getPOSUserPermissions();
 
         if (!cachedHash) {
           throw new Error("No offline password cache found. Please connect to the internet to verify.");

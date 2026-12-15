@@ -10,8 +10,13 @@ import {
   clearPOSAuth,
   getPOSToken,
   getPOSUser,
+  getPOSUserPermissions,
+  getPOSUserRole,
+  getTokenExpiryMs,
   setPOSToken,
   setPOSUser,
+  setPOSUserRoleAndPermissions,
+  setRememberMePreference,
   type StoredPOSUser,
 } from "@/lib/authToken";
 import { Spin } from "antd";
@@ -22,7 +27,11 @@ export type POSUser = StoredPOSUser;
 interface POSAuthContextType {
   currentUser: POSUser | null;
   isLoading: boolean;
-  loginWithCredentials: (email: string, password: string) => Promise<POSUser>;
+  loginWithCredentials: (
+    email: string,
+    password: string,
+    rememberMe?: boolean,
+  ) => Promise<POSUser>;
   logout: () => Promise<void>;
 }
 
@@ -64,7 +73,11 @@ export const POSAuthProvider = ({
   }, []);
 
   const loginWithCredentials = useCallback(
-    async (email: string, password: string): Promise<POSUser> => {
+    async (
+      email: string,
+      password: string,
+      rememberMe = true,
+    ): Promise<POSUser> => {
       const response = await api.post("/api/v1/auth/login", { email, password });
       const token = response.data?.token;
       const userData: POSUser | undefined = response.data?.user;
@@ -80,10 +93,10 @@ export const POSAuthProvider = ({
 
       const role = (userData.role || "").toLowerCase();
       const permissions = userData.permissions || [];
-      setPOSToken(token);
-      setPOSUser(userData);
-      localStorage.setItem("neverbePOSUserRole", role);
-      localStorage.setItem("neverbePOSUserPermissions", JSON.stringify(permissions));
+      setRememberMePreference(rememberMe);
+      setPOSToken(token, rememberMe);
+      setPOSUser(userData, rememberMe);
+      setPOSUserRoleAndPermissions(role, permissions, rememberMe);
       setCurrentUser(userData);
       return userData;
     },
@@ -117,10 +130,9 @@ export const POSAuthProvider = ({
         if (cachedUser && hasPOSPermission(cachedUser)) {
           if (active) setCurrentUser(cachedUser);
         } else {
-          const cachedRole = (localStorage.getItem("neverbePOSUserRole") || "").toLowerCase();
-          const permsRaw = localStorage.getItem("neverbePOSUserPermissions");
-          const cachedPerms: string[] = permsRaw ? JSON.parse(permsRaw) : [];
-          if (cachedRole === "admin" || cachedPerms.includes("access_pos")) {
+          const cachedRole = getPOSUserRole();
+          const cachedPerms = getPOSUserPermissions();
+          if (cachedRole === "admin" || cachedRole === "superadmin" || cachedPerms.includes("access_pos")) {
             if (active) {
               setCurrentUser(
                 cachedUser || {
@@ -152,11 +164,7 @@ export const POSAuthProvider = ({
           setCurrentUser(null);
         } else {
           setPOSUser(userData);
-          localStorage.setItem("neverbePOSUserRole", (userData.role || "").toLowerCase());
-          localStorage.setItem(
-            "neverbePOSUserPermissions",
-            JSON.stringify(userData.permissions || []),
-          );
+          setPOSUserRoleAndPermissions(userData.role || "", userData.permissions || []);
           setCurrentUser(userData);
         }
       } catch (err: any) {
@@ -184,6 +192,40 @@ export const POSAuthProvider = ({
       window.removeEventListener("neverbe-pos-unauthorized", handleUnauthorized);
     };
   }, []);
+
+  // Automatically log out if the active token expires mid-session.
+  useEffect(() => {
+    if (!currentUser) return;
+    const token = getPOSToken();
+    if (!token) {
+      clearPOSAuth();
+      setCurrentUser(null);
+      return;
+    }
+    const expMs = getTokenExpiryMs(token);
+    if (!expMs) return;
+    const remainingMs = expMs - Date.now();
+    if (remainingMs <= 0) {
+      clearPOSAuth();
+      setCurrentUser(null);
+      toast.error("Session expired. Please sign in again.");
+      return;
+    }
+    const clampedDelay = Math.min(remainingMs, 2_147_483_647);
+    const timer = window.setTimeout(() => {
+      if (clampedDelay < remainingMs) {
+        // Re-check on next tick if TTL exceeds max setTimeout range.
+        const latest = getPOSToken();
+        if (!latest) setCurrentUser(null);
+        return;
+      }
+      clearPOSAuth();
+      setCurrentUser(null);
+      toast.error("Session expired. Please sign in again.");
+    }, clampedDelay);
+
+    return () => window.clearTimeout(timer);
+  }, [currentUser]);
 
   if (isLoading) {
     return (

@@ -272,19 +272,25 @@ export async function syncAutoDetectedPrinterInBackground(): Promise<AutoDetecte
 }
 
 export function buildInvoiceReceiptPayload(order: Order) {
-  const items = (order.items || []).map((item) => ({
-    name: item.name || "Item",
-    size: item.size || null,
-    quantity: Number(item.quantity || 0),
-    price: Number(item.price || 0),
-    discount: Number(item.discount || 0),
-  }));
+  const items = (order.items || []).map((item) => {
+    const qty = Number(item.quantity || 0);
+    const lineDiscount = Number(item.discount || 0);
+    const unitDiscount = qty > 0 ? lineDiscount / qty : lineDiscount;
+    return {
+      name: item.name || "Item",
+      size: item.size || null,
+      quantity: qty,
+      price: Number(item.price || 0),
+      discount: unitDiscount,
+    };
+  });
 
   const rawSubtotal = items.reduce((acc, i) => acc + i.price * i.quantity, 0);
-  const itemDiscountTotal = items.reduce(
-    (acc, i) => acc + (i.discount || 0) * i.quantity,
+  const itemDiscountTotal = (order.items || []).reduce(
+    (acc, i) => acc + Number(i.discount || 0),
     0,
   );
+  const promotionDiscount = Number(order.promotionDiscount || 0);
 
   const methodLower = (order.paymentMethod || "").toLowerCase();
   const isCOD =
@@ -300,6 +306,7 @@ export function buildInvoiceReceiptPayload(order: Order) {
     items,
     subtotal: rawSubtotal,
     itemDiscountTotal,
+    promotionDiscount,
     fee: Number(order.fee || 0),
     isFeePrepaid,
     prepaidShipping,

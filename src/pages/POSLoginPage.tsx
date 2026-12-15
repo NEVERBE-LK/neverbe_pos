@@ -1,21 +1,95 @@
-import React, { useState, useEffect, useRef } from "react";
-import { IconArrowRight, IconEye, IconEyeOff } from "@tabler/icons-react";
+import React, { useState, useEffect, useRef, useMemo } from "react";
+import {
+  IconArrowRight,
+  IconChevronDown,
+  IconEye,
+  IconEyeOff,
+  IconKey,
+  IconTrash,
+} from "@tabler/icons-react";
 import toast from "react-hot-toast";
 import BrandLogo from "@/components/BrandLogo";
 import { usePOSAuth } from "@/context/POSAuthContext";
+import { getRememberMePreference, setPOSUserPassHash } from "@/lib/authToken";
+import { isTauriApp } from "@/lib/printer";
+import {
+  deleteDesktopCredential,
+  listDesktopCredentials,
+  saveDesktopCredential,
+  type SavedDesktopCredential,
+} from "@/lib/desktopCredentials";
 
 export default function POSLoginPage() {
   const { loginWithCredentials } = usePOSAuth();
+  const desktopMode = isTauriApp();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [rememberMe, setRememberMe] = useState(() => getRememberMePreference());
+  const [saveDesktopLogin, setSaveDesktopLogin] = useState(true);
+  const [savedCredentials, setSavedCredentials] = useState<SavedDesktopCredential[]>([]);
+  const [suggestionsOpen, setSuggestionsOpen] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const emailRef = useRef<HTMLInputElement>(null);
+  const fieldContainerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     document.title = "neverbe. | POS Sign In";
     emailRef.current?.focus();
-  }, []);
+
+    if (!desktopMode) return;
+    let active = true;
+    void listDesktopCredentials().then((items) => {
+      if (!active) return;
+      setSavedCredentials(items);
+    });
+    return () => {
+      active = false;
+    };
+  }, [desktopMode]);
+
+  useEffect(() => {
+    if (!suggestionsOpen) return;
+    const handleOutsideClick = (event: MouseEvent) => {
+      if (
+        fieldContainerRef.current &&
+        !fieldContainerRef.current.contains(event.target as Node)
+      ) {
+        setSuggestionsOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", handleOutsideClick);
+    return () => document.removeEventListener("mousedown", handleOutsideClick);
+  }, [suggestionsOpen]);
+
+  const matchingSuggestions = useMemo(() => {
+    if (!desktopMode || savedCredentials.length === 0) return [];
+    const q = email.trim().toLowerCase();
+    if (!q) return savedCredentials;
+    return savedCredentials.filter(
+      (item) =>
+        item.email.toLowerCase().includes(q) ||
+        (item.label || "").toLowerCase().includes(q),
+    );
+  }, [desktopMode, savedCredentials, email]);
+
+  const handleSelectSuggestion = (entry: SavedDesktopCredential) => {
+    setEmail(entry.email);
+    setPassword(entry.password);
+    setSuggestionsOpen(false);
+  };
+
+  const handleRemoveSuggestion = async (
+    e: React.MouseEvent,
+    entryEmail: string,
+  ) => {
+    e.stopPropagation();
+    await deleteDesktopCredential(entryEmail);
+    setSavedCredentials((prev) =>
+      prev.filter((item) => item.email.toLowerCase() !== entryEmail.toLowerCase()),
+    );
+    toast.success("Removed saved login");
+  };
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -26,22 +100,27 @@ export default function POSLoginPage() {
 
     setSubmitting(true);
     try {
-      await loginWithCredentials(email, password);
+      const user = await loginWithCredentials(email, password, rememberMe);
 
       try {
         const msgUint8 = new TextEncoder().encode(password);
         const hashBuffer = await crypto.subtle.digest("SHA-256", msgUint8);
         const hashArray = Array.from(new Uint8Array(hashBuffer));
         const hashHex = hashArray.map((b) => b.toString(16).padStart(2, "0")).join("");
-        localStorage.setItem("neverbePOSUserPassHash", hashHex);
+        setPOSUserPassHash(hashHex, rememberMe);
       } catch (hashError) {
         console.error("Failed to hash password locally:", hashError);
       }
 
+      if (desktopMode && saveDesktopLogin) {
+        await saveDesktopCredential(email, password, user.username || user.role);
+      }
+
       toast.success("Login successful!");
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error("Login Error:", error);
-      toast.error(error?.message || "Failed to login. Please check credentials.");
+      const msg = error instanceof Error ? error.message : String(error);
+      toast.error(msg || "Failed to login. Please check credentials.");
     } finally {
       setSubmitting(false);
     }
@@ -63,29 +142,105 @@ export default function POSLoginPage() {
           </p>
         </div>
 
-        <form onSubmit={handleLogin} className="space-y-4">
-          <div className="flex flex-col gap-1.5">
-            <label className="text-xs font-semibold text-text-main">
-              Email
-            </label>
+        <form onSubmit={handleLogin} autoComplete="on" className="space-y-4">
+          <div ref={fieldContainerRef} className="flex flex-col gap-1.5 relative">
+            <div className="flex items-center justify-between">
+              <label htmlFor="pos-login-email" className="text-xs font-semibold text-text-main">
+                Email
+              </label>
+              {desktopMode && savedCredentials.length > 0 && (
+                <button
+                  type="button"
+                  onClick={() => setSuggestionsOpen((prev) => !prev)}
+                  className="inline-flex items-center gap-1 text-[11px] font-semibold text-brand hover:underline bg-transparent border-none p-0 cursor-pointer"
+                >
+                  <IconKey size={13} />
+                  <span>Saved logins ({savedCredentials.length})</span>
+                  <IconChevronDown size={13} />
+                </button>
+              )}
+            </div>
             <input
+              id="pos-login-email"
               ref={emailRef}
+              name="username"
               type="email"
               value={email}
-              onChange={(e) => setEmail(e.target.value)}
+              onFocus={() => {
+                if (desktopMode && savedCredentials.length > 0) {
+                  setSuggestionsOpen(true);
+                }
+              }}
+              onChange={(e) => {
+                const next = e.target.value;
+                setEmail(next);
+                if (desktopMode && savedCredentials.length > 0) {
+                  setSuggestionsOpen(true);
+                  const exactMatch = savedCredentials.find(
+                    (c) => c.email.toLowerCase() === next.trim().toLowerCase(),
+                  );
+                  if (exactMatch && !password) {
+                    setPassword(exactMatch.password);
+                  }
+                }
+              }}
               placeholder="cashier@neverbe.lk"
-              autoComplete="email"
+              autoComplete="username"
               required
               className="w-full h-11 px-3.5 rounded-[10px] border border-border-strong bg-white text-text-main text-sm placeholder:text-text-muted focus:outline-none focus:border-brand focus:ring-2 focus:ring-brand/15 transition-all"
             />
+
+            {desktopMode && suggestionsOpen && matchingSuggestions.length > 0 && (
+              <div className="absolute top-full left-0 right-0 mt-1 z-30 rounded-xl border border-card-border bg-white shadow-lg overflow-hidden">
+                <div className="px-3 py-1.5 bg-surface border-b border-card-border text-[10px] font-bold uppercase tracking-wider text-text-muted font-mono">
+                  Saved Terminal Accounts
+                </div>
+                <div className="max-h-48 overflow-y-auto divide-y divide-card-border">
+                  {matchingSuggestions.map((entry) => (
+                    <div
+                      key={entry.email}
+                      role="button"
+                      tabIndex={0}
+                      onClick={() => handleSelectSuggestion(entry)}
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter" || e.key === " ") {
+                          e.preventDefault();
+                          handleSelectSuggestion(entry);
+                        }
+                      }}
+                      className="flex items-center justify-between gap-2 px-3 py-2.5 hover:bg-surface cursor-pointer transition-colors"
+                    >
+                      <div className="min-w-0">
+                        <p className="text-xs font-semibold text-text-main truncate m-0">
+                          {entry.email}
+                        </p>
+                        <p className="text-[11px] text-text-muted truncate m-0 font-mono">
+                          {entry.label ? `${entry.label} · ` : ""}••••••••
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={(e) => void handleRemoveSuggestion(e, entry.email)}
+                        aria-label={`Remove saved login ${entry.email}`}
+                        className="p-1.5 rounded-lg text-text-muted hover:text-red-600 hover:bg-red-50 bg-transparent border-none cursor-pointer shrink-0 transition-colors"
+                      >
+                        <IconTrash size={14} />
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
           </div>
 
           <div className="flex flex-col gap-1.5">
-            <label className="text-xs font-semibold text-text-main">
+            <label htmlFor="pos-login-password" className="text-xs font-semibold text-text-main">
               Password
             </label>
             <div className="relative">
               <input
+                id="pos-login-password"
+                name="password"
                 type={showPassword ? "text" : "password"}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
@@ -103,6 +258,44 @@ export default function POSLoginPage() {
                 {showPassword ? <IconEyeOff size={18} /> : <IconEye size={18} />}
               </button>
             </div>
+          </div>
+
+          <div className="space-y-2 pt-0.5">
+            <label className="flex items-start gap-2.5 cursor-pointer select-none">
+              <input
+                type="checkbox"
+                checked={rememberMe}
+                onChange={(e) => setRememberMe(e.target.checked)}
+                className="mt-0.5 h-4 w-4 accent-brand rounded cursor-pointer"
+              />
+              <span className="leading-tight">
+                <span className="block text-xs font-semibold text-text-main">
+                  Remember me
+                </span>
+                <span className="block text-[11px] text-text-muted">
+                  Stay signed in until your session token expires
+                </span>
+              </span>
+            </label>
+
+            {desktopMode && (
+              <label className="flex items-start gap-2.5 cursor-pointer select-none">
+                <input
+                  type="checkbox"
+                  checked={saveDesktopLogin}
+                  onChange={(e) => setSaveDesktopLogin(e.target.checked)}
+                  className="mt-0.5 h-4 w-4 accent-brand rounded cursor-pointer"
+                />
+                <span className="leading-tight">
+                  <span className="block text-xs font-semibold text-text-main">
+                    Save password for desktop autofill
+                  </span>
+                  <span className="block text-[11px] text-text-muted">
+                    Suggest this account &amp; password on next desktop sign-in
+                  </span>
+                </span>
+              </label>
+            )}
           </div>
 
           <button

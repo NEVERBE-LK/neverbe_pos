@@ -5,36 +5,19 @@ import {
   IconMaximize,
   IconMinimize,
   IconMinus,
-  IconPrinter,
   IconSquare,
   IconX,
 } from "@tabler/icons-react";
+import BrandLogo from "@/components/BrandLogo";
 import {
-  PrinterSettings,
-  getPrinterSettings,
   isTauriApp,
   syncAutoDetectedPrinterInBackground,
 } from "@/lib/printer";
-
-function formatPrinterBadge(settings: PrinterSettings): string {
-  const cutLabel = settings.autoCut ? " · Cut" : "";
-  if (settings.connectionType === "network") {
-    const host = settings.networkHost.trim();
-    return host
-      ? `LAN ${host}:${settings.networkPort} · ${settings.paperWidthMm}mm${cutLabel}`
-      : `LAN Unconfigured · ${settings.paperWidthMm}mm`;
-  }
-  const name = settings.printerName.trim();
-  return `${name || "Auto Thermal"} · ${settings.paperWidthMm}mm${cutLabel}`;
-}
 
 export default function DesktopTitlebar() {
   const desktop = isTauriApp();
   const [isMaximized, setIsMaximized] = useState(true);
   const [isFullscreen, setIsFullscreen] = useState(false);
-  const [printerSettings, setPrinterSettings] = useState<PrinterSettings>(() =>
-    getPrinterSettings(),
-  );
 
   useEffect(() => {
     if (!desktop) return;
@@ -67,12 +50,6 @@ export default function DesktopTitlebar() {
         unlistenResize = fn;
       })
       .catch(() => {});
-
-    const onPrinterChanged = (ev: Event) => {
-      const detail = (ev as CustomEvent<PrinterSettings>).detail;
-      setPrinterSettings(detail ?? getPrinterSettings());
-    };
-    window.addEventListener("neverbe-printer-settings-changed", onPrinterChanged);
 
     // Run silent background thermal printer detection on launch, focus, and periodically
     void syncAutoDetectedPrinterInBackground();
@@ -130,7 +107,6 @@ export default function DesktopTitlebar() {
       unlistenResize?.();
       window.clearInterval(detectTimer);
       window.removeEventListener("focus", onFocus);
-      window.removeEventListener("neverbe-printer-settings-changed", onPrinterChanged);
       window.removeEventListener("contextmenu", onContextMenu);
       window.removeEventListener("keydown", onKeyDown);
     };
@@ -168,39 +144,21 @@ export default function DesktopTitlebar() {
       onDoubleClick={handleToggleMaximize}
       className="h-9 w-full bg-[#11261b] text-[#f7f6f2] border-b border-white/10 flex items-center justify-between px-3 shrink-0 select-none z-[2000] relative"
     >
-      {/* Left: Brand & Active Thermal Printer Pill */}
+      {/* Left: Brand Logo */}
       <div
         data-tauri-drag-region
         className="flex items-center gap-2.5 min-w-0"
       >
-        <div
+        <BrandLogo variant="short" tone="light" className="h-3.5 w-auto shrink-0" />
+        <span
           data-tauri-drag-region
-          className="flex items-center gap-2 min-w-0"
+          className="font-display font-bold text-xs tracking-tight text-[#f7f6f2] truncate"
         >
-          <span className="w-2 h-2 rounded-full bg-emerald-400 shrink-0" />
-          <span
-            data-tauri-drag-region
-            className="font-display font-bold text-xs tracking-tight text-[#f7f6f2] truncate"
-          >
-            neverbe. POS
-          </span>
-          <span className="text-[10px] font-mono font-bold text-white/55">
-            v{__APP_VERSION__}
-          </span>
-        </div>
-
-        <span className="hidden sm:inline-block h-3.5 w-px bg-white/15 shrink-0" />
-
-        <div
-          data-tauri-drag-region
-          className="hidden sm:flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-white/8 border border-white/10 text-[10px] font-mono text-white/85 truncate max-w-[280px]"
-          title={`Active thermal printer: ${formatPrinterBadge(printerSettings)}`}
-        >
-          <IconPrinter size={12} className="text-emerald-300 shrink-0" />
-          <span data-tauri-drag-region className="truncate">
-            {formatPrinterBadge(printerSettings)}
-          </span>
-        </div>
+          neverbe. POS
+        </span>
+        <span className="text-[10px] font-mono font-bold text-white/55">
+          v{__APP_VERSION__}
+        </span>
       </div>
 
       {/* Right: Native Window Controls */}

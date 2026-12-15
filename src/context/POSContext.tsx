@@ -5,11 +5,19 @@ import React, {
   useEffect,
   ReactNode,
   useCallback,
+  useMemo,
+  useRef,
 } from "react";
 import { POSCartItem, POSProduct, POSStock, POSOrder } from "@/model/POSTypes";
 import { usePOSAuth } from "@/context/POSAuthContext";
 import api from "@/lib/api";
 import toast from "react-hot-toast";
+import { normalizeImageForSearch } from "../utils/imageSearch";
+import {
+  evaluatePOSPromotions,
+  type POSPromoEvaluationResult,
+  type POSPromotion,
+} from "../utils/promoEngine";
 
 // ================================
 // State Interface
@@ -30,6 +38,9 @@ interface POSState {
   isOnline: boolean;
   offlineQueue: any[];
   todayOrdersCount: number;
+  imageSearchPreviewUrl: string | null;
+  promotions: POSPromotion[];
+  applyPromotions: boolean;
 }
 
 // ================================
@@ -51,12 +62,18 @@ type POSAction =
   | { type: "SET_PRODUCTS_LOADING"; payload: boolean }
   | { type: "SET_ONLINE"; payload: boolean }
   | { type: "SET_OFFLINE_QUEUE"; payload: any[] }
-  | { type: "SET_TODAY_ORDERS_COUNT"; payload: number };
+  | { type: "SET_TODAY_ORDERS_COUNT"; payload: number }
+  | { type: "SET_IMAGE_SEARCH_PREVIEW"; payload: string | null }
+  | { type: "SET_PROMOTIONS"; payload: POSPromotion[] }
+  | { type: "SET_APPLY_PROMOTIONS"; payload: boolean };
 
 // ================================
 // Context Interface
 // ================================
 interface POSContextType extends POSState {
+  promoEvaluation: POSPromoEvaluationResult;
+  loadPromotions: () => Promise<void>;
+  setApplyPromotions: (enabled: boolean) => void;
   loadCart: (stockIdOverride?: string) => Promise<void>;
   addItemToCart: (item: POSCartItem) => Promise<void>;
   removeItemFromCart: (item: POSCartItem) => Promise<void>;
@@ -64,6 +81,8 @@ interface POSContextType extends POSState {
   selectStock: (stockId: string) => void;
   loadProducts: (stockId: string) => Promise<void>;
   searchProducts: (query: string) => Promise<void>;
+  searchProductsByImage: (fileOrBlob: Blob) => Promise<void>;
+  clearImageSearch: () => void;
   regenerateInvoiceId: () => void;
   openPaymentDialog: () => void;
   closePaymentDialog: () => void;
@@ -94,6 +113,9 @@ const initialState: POSState = {
   isOnline: true,
   offlineQueue: [],
   todayOrdersCount: 0,
+  imageSearchPreviewUrl: null,
+  promotions: [],
+  applyPromotions: true,
 };
 
 // ================================
@@ -133,6 +155,12 @@ const posReducer = (state: POSState, action: POSAction): POSState => {
       return { ...state, offlineQueue: action.payload };
     case "SET_TODAY_ORDERS_COUNT":
       return { ...state, todayOrdersCount: action.payload };
+    case "SET_IMAGE_SEARCH_PREVIEW":
+      return { ...state, imageSearchPreviewUrl: action.payload };
+    case "SET_PROMOTIONS":
+      return { ...state, promotions: action.payload };
+    case "SET_APPLY_PROMOTIONS":
+      return { ...state, applyPromotions: action.payload };
     default:
       return state;
   }
@@ -156,13 +184,55 @@ const POSContext = createContext<POSContextType | undefined>(undefined);
 export const POSProvider = ({ children }: { children: ReactNode }) => {
   const { currentUser } = usePOSAuth();
   const [state, dispatch] = useReducer(posReducer, initialState);
+  const imagePreviewRef = useRef<string | null>(null);
+
+  const setImageSearchPreview = useCallback((nextUrl: string | null) => {
+    if (imagePreviewRef.current && imagePreviewRef.current !== nextUrl) {
+      URL.revokeObjectURL(imagePreviewRef.current);
+    }
+    imagePreviewRef.current = nextUrl;
+    dispatch({ type: "SET_IMAGE_SEARCH_PREVIEW", payload: nextUrl });
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      if (imagePreviewRef.current) {
+        URL.revokeObjectURL(imagePreviewRef.current);
+      }
+    };
+  }, []);
 
   // ================================
   // Async Actions (with Local Caching & Offline support)
   // ================================
 
+  const loadPromotions = useCallback(async () => {
+    const cacheKey = "neverbePOSCachedPromotions";
+    try {
+      if (navigator.onLine && currentUser) {
+        const { data } = await api.get("/api/v1/pos/promotions");
+        const list: POSPromotion[] = Array.isArray(data) ? data : [];
+        dispatch({ type: "SET_PROMOTIONS", payload: list });
+        localStorage.setItem(cacheKey, JSON.stringify(list));
+      } else {
+        const cached = localStorage.getItem(cacheKey);
+        if (cached) {
+          dispatch({ type: "SET_PROMOTIONS", payload: JSON.parse(cached) });
+        }
+      }
+    } catch (error) {
+      console.warn("Failed to load POS promotions:", error);
+      const cached = localStorage.getItem(cacheKey);
+      if (cached) {
+        dispatch({ type: "SET_PROMOTIONS", payload: JSON.parse(cached) });
+      }
+    }
+  }, [currentUser]);
+
   const loadProducts = useCallback(async (stockId: string) => {
+    setImageSearchPreview(null);
     dispatch({ type: "SET_PRODUCTS_LOADING", payload: true });
+    void loadPromotions();
     try {
       if (navigator.onLine && currentUser) {
         const { data } = await api.get("/api/v1/pos/products", {
@@ -189,11 +259,12 @@ export const POSProvider = ({ children }: { children: ReactNode }) => {
     } finally {
       dispatch({ type: "SET_PRODUCTS_LOADING", payload: false });
     }
-  }, [currentUser]);
+  }, [currentUser, setImageSearchPreview, loadPromotions]);
 
   const searchProducts = useCallback(
     async (query: string) => {
       if (!state.selectedStockId) return;
+      setImageSearchPreview(null);
       dispatch({ type: "SET_PRODUCTS_LOADING", payload: true });
       try {
         if (navigator.onLine && currentUser) {
@@ -251,7 +322,7 @@ export const POSProvider = ({ children }: { children: ReactNode }) => {
         dispatch({ type: "SET_PRODUCTS_LOADING", payload: false });
       }
     },
-    [state.selectedStockId],
+    [state.selectedStockId, setImageSearchPreview],
   );
 
   const loadCart = useCallback(
@@ -291,6 +362,14 @@ export const POSProvider = ({ children }: { children: ReactNode }) => {
 
       if (existingIdx > -1) {
         items[existingIdx].quantity += item.quantity;
+        items[existingIdx].discount =
+          (items[existingIdx].discount || 0) + (item.discount || 0);
+        if (!items[existingIdx].brand && item.brand) {
+          items[existingIdx].brand = item.brand;
+        }
+        if (!items[existingIdx].category && item.category) {
+          items[existingIdx].category = item.category;
+        }
         if (item.isMinusStock) {
           items[existingIdx].isMinusStock = true;
         }
@@ -324,9 +403,17 @@ export const POSProvider = ({ children }: { children: ReactNode }) => {
       const existingIdx = items.findIndex(i => i.variantId === item.variantId && i.size === item.size);
 
       if (existingIdx > -1) {
-        items[existingIdx].quantity -= item.quantity;
-        if (items[existingIdx].quantity <= 0) {
+        const prevQty = items[existingIdx].quantity;
+        const removeQty = Math.min(prevQty, item.quantity);
+        const nextQty = prevQty - removeQty;
+        if (nextQty <= 0) {
           items = items.filter(i => !(i.variantId === item.variantId && i.size === item.size));
+        } else {
+          items[existingIdx].quantity = nextQty;
+          if (prevQty > 0 && items[existingIdx].discount) {
+            items[existingIdx].discount =
+              Math.round(((items[existingIdx].discount * nextQty) / prevQty) * 100) / 100;
+          }
         }
       }
 
@@ -617,6 +704,7 @@ export const POSProvider = ({ children }: { children: ReactNode }) => {
       }
 
       loadStocks();
+      void loadPromotions();
 
       if (navigator.onLine) {
         syncOfflineQueue();
@@ -624,8 +712,9 @@ export const POSProvider = ({ children }: { children: ReactNode }) => {
     } else {
       dispatch({ type: "CLEAR_ITEMS" });
       dispatch({ type: "SET_PRODUCTS", payload: [] });
+      dispatch({ type: "SET_PROMOTIONS", payload: [] });
     }
-  }, [currentUser, loadStocks, loadProducts, loadCart, syncOfflineQueue, fetchTodayOrdersCount]);
+  }, [currentUser, loadStocks, loadProducts, loadCart, loadPromotions, syncOfflineQueue, fetchTodayOrdersCount]);
 
   // UI Actions
   const openPaymentDialog = useCallback(
@@ -653,10 +742,92 @@ export const POSProvider = ({ children }: { children: ReactNode }) => {
     dispatch({ type: "SET_PREVIEW_ORDER", payload: null });
   }, []);
 
+  const searchProductsByImage = useCallback(
+    async (fileOrBlob: Blob) => {
+      if (!state.selectedStockId) {
+        toast.error("Select a stock location first");
+        return;
+      }
+      if (!navigator.onLine) {
+        toast.error("Visual search requires an internet connection");
+        return;
+      }
+      const previewUrl = URL.createObjectURL(fileOrBlob);
+      setImageSearchPreview(previewUrl);
+      dispatch({ type: "SET_PRODUCTS_LOADING", payload: true });
+      try {
+        const normalized = await normalizeImageForSearch(fileOrBlob);
+        const form = new FormData();
+        form.append("stockId", state.selectedStockId);
+        form.append("limit", "24");
+        form.append("image", normalized, "query.jpg");
+        const { data } = await api.post("/api/v1/pos/products/image-search", form);
+        const hits: POSProduct[] = Array.isArray(data) ? data : [];
+        dispatch({ type: "SET_PRODUCTS", payload: hits });
+        if (hits.length === 0) {
+          toast("No matching items found in this stock", { icon: "🔍" });
+        }
+      } catch (error: any) {
+        console.error("Image Search Error:", error);
+        const msg = error?.response?.data?.message || error?.message || "Visual search failed";
+        toast.error(msg);
+      } finally {
+        dispatch({ type: "SET_PRODUCTS_LOADING", payload: false });
+      }
+    },
+    [state.selectedStockId, setImageSearchPreview],
+  );
+
+  const clearImageSearch = useCallback(() => {
+    setImageSearchPreview(null);
+    if (state.selectedStockId) {
+      void loadProducts(state.selectedStockId);
+    }
+  }, [setImageSearchPreview, state.selectedStockId, loadProducts]);
+
+  const setApplyPromotions = useCallback((enabled: boolean) => {
+    dispatch({ type: "SET_APPLY_PROMOTIONS", payload: enabled });
+  }, []);
+
+  const enrichedCartItems = useMemo(() => {
+    if (state.items.length === 0) return state.items;
+    const productMap = new Map<string, POSProduct>();
+    for (const p of state.products) {
+      productMap.set(p.id, p);
+    }
+    return state.items.map((it) => {
+      if (it.brand && it.category) return it;
+      const prod = productMap.get(it.itemId);
+      if (!prod) return it;
+      return {
+        ...it,
+        brand: it.brand || prod.brand || "",
+        category: it.category || prod.category || "",
+      };
+    });
+  }, [state.items, state.products]);
+
+  const promoEvaluation = useMemo<POSPromoEvaluationResult>(() => {
+    const raw = evaluatePOSPromotions(state.promotions, enrichedCartItems);
+    if (state.applyPromotions) {
+      return raw;
+    }
+    return {
+      ...raw,
+      winners: [],
+      totalPromotionDiscount: 0,
+      appliedPromotionIds: [],
+    };
+  }, [state.promotions, enrichedCartItems, state.applyPromotions]);
+
   return (
     <POSContext.Provider
       value={{
         ...state,
+        items: enrichedCartItems,
+        promoEvaluation,
+        loadPromotions,
+        setApplyPromotions,
         loadCart,
         addItemToCart,
         removeItemFromCart,
@@ -664,6 +835,8 @@ export const POSProvider = ({ children }: { children: ReactNode }) => {
         selectStock,
         loadProducts,
         searchProducts,
+        searchProductsByImage,
+        clearImageSearch,
         regenerateInvoiceId,
         openPaymentDialog,
         closePaymentDialog,

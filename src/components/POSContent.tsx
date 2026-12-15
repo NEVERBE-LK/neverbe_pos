@@ -10,10 +10,14 @@ import { usePOS } from "../context/POSContext";
 import { isTauriApp } from "@/lib/printer";
 
 export default function POSContent() {
-  const { isProductsLoading, stocks, selectedStockId, items, openPaymentDialog } = usePOS();
+  const { isProductsLoading, stocks, selectedStockId, items, openPaymentDialog, promoEvaluation } = usePOS();
   const currentStock = stocks?.find((s) => s.id === selectedStockId);
   const storeName = currentStock?.label || currentStock?.name || "neverbe. Store";
-  const grandTotal = items.reduce((acc, item) => acc + item.price * item.quantity - (item.discount || 0), 0);
+  const grandTotal = Math.max(
+    0,
+    items.reduce((acc, item) => acc + item.price * item.quantity - (item.discount || 0), 0) -
+      promoEvaluation.totalPromotionDiscount,
+  );
   const desktop = isTauriApp();
 
   return (

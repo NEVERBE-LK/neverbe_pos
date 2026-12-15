@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback, useRef } from "react";
-import { Input, Tooltip, type InputRef } from "antd";
+import { Input, Modal, Tooltip, type InputRef } from "antd";
 import {
   IconSearch,
   IconReceipt,
@@ -11,6 +11,9 @@ import {
   IconTruck,
   IconBell,
   IconCashRegister,
+  IconCamera,
+  IconPhoto,
+  IconX,
 } from "@tabler/icons-react";
 import { usePOS } from "../context/POSContext";
 import POSInvoiceDialog from "./POSInvoiceDialog";
@@ -22,6 +25,7 @@ import POSNotificationDrawer from "./POSNotificationDrawer";
 import { usePOSNotifications } from "../hooks/usePOSNotifications";
 import { usePOSKeyboardShortcuts } from "../hooks/usePOSKeyboardShortcuts";
 import { isTauriApp, openCashDrawerDirect } from "@/lib/printer";
+import { getPOSUserPermissions, getPOSUserRole } from "@/lib/authToken";
 import { usePOSAuth } from "@/context/POSAuthContext";
 import api from "@/lib/api";
 import toast from "react-hot-toast";
@@ -37,6 +41,10 @@ export default function POSHero() {
     openStockDialog,
     openPaymentDialog,
     searchProducts,
+    searchProductsByImage,
+    clearImageSearch,
+    imageSearchPreviewUrl,
+    isProductsLoading,
     loadProducts,
     isOnline,
     offlineQueue,
@@ -46,7 +54,12 @@ export default function POSHero() {
   const currentStock = stocks?.find?.((s) => s.id === selectedStockId);
 
   const searchInputRef = useRef<InputRef>(null);
+  const imageFileInputRef = useRef<HTMLInputElement>(null);
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const streamRef = useRef<MediaStream | null>(null);
   const [query, setQuery] = useState("");
+  const [cameraOpen, setCameraOpen] = useState(false);
+  const [cameraError, setCameraError] = useState<string | null>(null);
   const [showInvoicesForm, setShowInvoicesForm] = useState(false);
   const [showSettingsDialog, setShowSettingsDialog] = useState(false);
   const [showExchangeDialog, setShowExchangeDialog] = useState(false);
@@ -161,10 +174,9 @@ export default function POSHero() {
   };
 
   const handleOnlineOrdersClick = () => {
-    const role = (localStorage.getItem("neverbePOSUserRole") || "").toLowerCase();
-    const permsRaw = localStorage.getItem("neverbePOSUserPermissions");
-    const permissions: string[] = permsRaw ? JSON.parse(permsRaw) : [];
-    const isAllowed = role === "admin" || permissions.includes("process_online_orders");
+    const role = getPOSUserRole();
+    const permissions = getPOSUserPermissions();
+    const isAllowed = role === "admin" || role === "superadmin" || permissions.includes("process_online_orders");
 
     if (isAllowed) {
       setShowOnlineOrdersDialog(true);
@@ -187,6 +199,104 @@ export default function POSHero() {
     } else {
       loadProducts(selectedStockId);
     }
+  };
+
+  const handleImageFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+    setQuery("");
+    void searchProductsByImage(file);
+  };
+
+  const handleSearchPaste = (e: React.ClipboardEvent<HTMLInputElement>) => {
+    const clipboardItems = e.clipboardData?.items;
+    if (!clipboardItems) return;
+    for (let i = 0; i < clipboardItems.length; i += 1) {
+      const item = clipboardItems[i];
+      if (item.type.startsWith("image/")) {
+        const blob = item.getAsFile();
+        if (blob) {
+          e.preventDefault();
+          setQuery("");
+          void searchProductsByImage(blob);
+          return;
+        }
+      }
+    }
+  };
+
+  const stopCameraStream = useCallback(() => {
+    if (streamRef.current) {
+      streamRef.current.getTracks().forEach((track) => track.stop());
+      streamRef.current = null;
+    }
+    if (videoRef.current) {
+      videoRef.current.srcObject = null;
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!cameraOpen) {
+      stopCameraStream();
+      return;
+    }
+    if (!navigator.mediaDevices?.getUserMedia) {
+      return;
+    }
+    let cancelled = false;
+    navigator.mediaDevices
+      .getUserMedia({ video: { facingMode: "environment" }, audio: false })
+      .then((stream) => {
+        if (cancelled) {
+          stream.getTracks().forEach((track) => track.stop());
+          return;
+        }
+        streamRef.current = stream;
+        if (videoRef.current) {
+          videoRef.current.srcObject = stream;
+        }
+      })
+      .catch(() => {
+        if (!cancelled) {
+          setCameraError("Unable to access camera. Check OS/browser permissions.");
+        }
+      });
+
+    return () => {
+      cancelled = true;
+      stopCameraStream();
+    };
+  }, [cameraOpen, stopCameraStream]);
+
+  const handleOpenCamera = () => {
+    if (!navigator.mediaDevices?.getUserMedia) {
+      setCameraError("Camera access is not available on this device.");
+    } else {
+      setCameraError(null);
+    }
+    setCameraOpen(true);
+  };
+
+  const handleCapturePhoto = () => {
+    const video = videoRef.current;
+    if (!video || !video.videoWidth || !video.videoHeight) return;
+    const canvas = document.createElement("canvas");
+    canvas.width = video.videoWidth;
+    canvas.height = video.videoHeight;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+    ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+    canvas.toBlob(
+      (blob) => {
+        if (!blob) return;
+        setCameraOpen(false);
+        setQuery("");
+        void searchProductsByImage(blob);
+      },
+      "image/jpeg",
+      0.88
+    );
   };
 
 
@@ -373,23 +483,54 @@ export default function POSHero() {
 
         {/* Search Row */}
         <div className="p-2 sm:p-3 bg-card rounded-2xl shadow-xs border border-card-border">
+          <input
+            ref={imageFileInputRef}
+            type="file"
+            accept="image/*"
+            className="hidden"
+            onChange={handleImageFileChange}
+            aria-label="Upload product image for visual search"
+          />
           <form onSubmit={handleSearch} className="flex items-center gap-2 sm:gap-2.5 w-full">
             <Input
               ref={searchInputRef}
               size="large"
               allowClear
-              placeholder="Search products by name, brand, or SKU... (F2)"
+              placeholder="Search products by name, SKU, or paste image (Ctrl+V)... (F2)"
               value={query}
+              onPaste={handleSearchPaste}
               onChange={(e) => {
                 const val = e.target.value;
                 setQuery(val);
-                if (!val.trim() && selectedStockId) {
+                if (!val.trim() && selectedStockId && !imageSearchPreviewUrl) {
                   loadProducts(selectedStockId);
                 }
               }}
               prefix={<IconSearch size={18} className="text-text-muted mr-1.5 shrink-0" />}
               className="pos-search-input flex-1 rounded-[10px] bg-surface border-card-border focus:bg-white focus:border-brand hover:bg-white h-10 sm:h-12 shadow-none"
             />
+            <Tooltip title="Search by Photo (Upload or Ctrl+V)">
+              <button
+                type="button"
+                onClick={() => imageFileInputRef.current?.click()}
+                disabled={!selectedStockId || isProductsLoading}
+                className="shrink-0 inline-flex items-center justify-center w-10 h-10 sm:w-12 sm:h-12 rounded-[10px] bg-surface hover:bg-brand text-text-sub hover:text-white border border-card-border hover:border-brand transition-colors duration-200 cursor-pointer disabled:opacity-50"
+                aria-label="Upload photo for visual search"
+              >
+                <IconPhoto size={19} />
+              </button>
+            </Tooltip>
+            <Tooltip title="Snap Photo with Camera">
+              <button
+                type="button"
+                onClick={handleOpenCamera}
+                disabled={!selectedStockId || isProductsLoading}
+                className="shrink-0 inline-flex items-center justify-center w-10 h-10 sm:w-12 sm:h-12 rounded-[10px] bg-surface hover:bg-brand text-text-sub hover:text-white border border-card-border hover:border-brand transition-colors duration-200 cursor-pointer disabled:opacity-50"
+                aria-label="Open camera for visual search"
+              >
+                <IconCamera size={19} />
+              </button>
+            </Tooltip>
             <button
               type="submit"
               className="shrink-0 inline-flex items-center justify-center px-3.5 sm:px-6 h-10 sm:h-12 bg-brand hover:bg-brand-hover text-white font-bold text-xs uppercase tracking-wider rounded-[10px] transition-colors duration-200 shadow-xs cursor-pointer active:scale-95 select-none border-none font-mono"
@@ -397,8 +538,83 @@ export default function POSHero() {
               Search
             </button>
           </form>
+
+          {imageSearchPreviewUrl && (
+            <div className="mt-2.5 flex items-center justify-between gap-2 px-3 py-2 rounded-[10px] bg-surface border border-card-border">
+              <div className="flex items-center gap-2.5 min-w-0">
+                <img
+                  src={imageSearchPreviewUrl}
+                  alt="Visual search query"
+                  className="w-9 h-9 rounded-md object-cover border border-card-border shrink-0 bg-white"
+                />
+                <div className="min-w-0">
+                  <p className="text-xs font-bold text-text-main leading-tight">
+                    Visual Similarity Matches
+                  </p>
+                  <p className="text-[11px] text-text-muted font-mono truncate">
+                    Ranked by color, silhouette & edge match in current stock
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={clearImageSearch}
+                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-white hover:bg-red-50 text-text-sub hover:text-red-600 border border-card-border hover:border-red-200 text-xs font-semibold cursor-pointer transition-colors shrink-0"
+              >
+                <IconX size={14} />
+                <span>Clear</span>
+              </button>
+            </div>
+          )}
         </div>
       </div>
+
+      {/* Camera Snap Modal for Visual Search */}
+      <Modal
+        open={cameraOpen}
+        onCancel={() => setCameraOpen(false)}
+        footer={null}
+        title="Visual Product Search — Camera"
+        centered
+        destroyOnHidden
+      >
+        <div className="flex flex-col gap-3 pt-2">
+          {cameraError ? (
+            <div className="p-4 rounded-xl bg-red-50 border border-red-200 text-xs text-red-700">
+              {cameraError}
+            </div>
+          ) : (
+            <div className="relative w-full aspect-4/3 rounded-xl overflow-hidden bg-black">
+              <video
+                ref={videoRef}
+                autoPlay
+                playsInline
+                muted
+                className="w-full h-full object-cover"
+              />
+            </div>
+          )}
+          <div className="flex items-center justify-end gap-2">
+            <button
+              type="button"
+              onClick={() => setCameraOpen(false)}
+              className="px-4 h-10 rounded-[10px] bg-surface border border-card-border text-text-main text-xs font-bold cursor-pointer"
+            >
+              Cancel
+            </button>
+            {!cameraError && (
+              <button
+                type="button"
+                onClick={handleCapturePhoto}
+                className="inline-flex items-center gap-1.5 px-4 h-10 rounded-[10px] bg-brand hover:bg-brand-hover text-white text-xs font-bold uppercase tracking-wider font-mono cursor-pointer border-none"
+              >
+                <IconCamera size={16} />
+                <span>Snap & Match</span>
+              </button>
+            )}
+          </div>
+        </div>
+      </Modal>
 
       {/* Action Dialogs */}
       <POSOnlineOrdersDialog

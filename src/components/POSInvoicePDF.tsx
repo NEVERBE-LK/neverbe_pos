@@ -51,11 +51,12 @@ const POSInvoicePDF: React.FC<InvoicePDFProps> = ({ order }) => {
     0
   );
 
-  // Total of per-item discounts
+  // Total of line-item discounts (`item.discount` is line total)
   const itemDiscountTotal = order.items.reduce(
-    (acc, i) => acc + (i.discount || 0) * i.quantity,
+    (acc, i) => acc + (i.discount || 0),
     0
   );
+  const promotionDiscount = Number(order.promotionDiscount || 0);
 
   const isCOD =
     (order.paymentMethod || "").toLowerCase().includes("cod") ||
@@ -92,8 +93,11 @@ const POSInvoicePDF: React.FC<InvoicePDFProps> = ({ order }) => {
         <View>
           <View style={styles.hr} />
           {order.items.map((item: any, idx: number) => {
-            const hasDiscount = (item.discount || 0) > 0;
-            const netPrice = item.price - (item.discount || 0);
+            const qty = Number(item.quantity || 1);
+            const lineDiscount = Number(item.discount || 0);
+            const unitDiscount = qty > 0 ? lineDiscount / qty : lineDiscount;
+            const hasDiscount = lineDiscount > 0;
+            const netPrice = item.price - unitDiscount;
             return (
             <View key={idx} style={{ marginBottom: 3 }}>
               <View style={styles.tableRow}>
@@ -118,7 +122,7 @@ const POSInvoicePDF: React.FC<InvoicePDFProps> = ({ order }) => {
                     </Text>
                     {hasDiscount && (
                       <Text style={{ fontSize: 6, color: "#666" }}>
-                        Disc: -{Number(item.discount).toFixed(2)} = Rs. {netPrice.toFixed(2)} each
+                        Disc: -{unitDiscount.toFixed(2)} = Rs. {netPrice.toFixed(2)} each
                       </Text>
                     )}
                   </View>
@@ -140,7 +144,12 @@ const POSInvoicePDF: React.FC<InvoicePDFProps> = ({ order }) => {
           <Text style={{ fontSize: 7 }}>Subtotal: {rawSubtotal.toFixed(2)}</Text>
           {itemDiscountTotal > 0 && (
             <Text style={{ fontSize: 7 }}>
-              Discount: -{itemDiscountTotal.toFixed(2)}
+              Item Discount: -{itemDiscountTotal.toFixed(2)}
+            </Text>
+          )}
+          {promotionDiscount > 0 && (
+            <Text style={{ fontSize: 7 }}>
+              Promo Discount: -{promotionDiscount.toFixed(2)}
             </Text>
           )}
           {/* If fee exists */}

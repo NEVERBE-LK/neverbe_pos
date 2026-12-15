@@ -76,6 +76,7 @@ mod tests {
             ],
             subtotal: 13850.0,
             item_discount_total: 1000.0,
+            promotion_discount: 0.0,
             fee: 0.0,
             is_fee_prepaid: false,
             prepaid_shipping: 0.0,

@@ -17,6 +17,8 @@ export interface POSCartItem {
   price: number;
   bPrice: number;
   stockId: string;
+  brand?: string;
+  category?: string;
   isMinusStock?: boolean;
   createdAt?: Timestamp | string;
 }
@@ -85,6 +87,7 @@ export interface POSVariant {
   variantName?: string;
   variantId?: string;
   color?: string;
+  discount?: number;
   thumbnail?: string;
   images?: string[];
   sizes?: string[];

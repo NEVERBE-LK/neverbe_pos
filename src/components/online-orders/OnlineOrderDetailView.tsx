@@ -27,6 +27,7 @@ import {
 } from "./orderUtils";
 import { OrderStatusBadge, PaymentStatusBadge } from "./OrderStatusBadges";
 import { CopyButton } from "./CopyButton";
+import { isTauriApp } from "@/lib/printer";
 
 interface OnlineOrderDetailViewProps {
   order: Order;
@@ -58,6 +59,7 @@ export const OnlineOrderDetailView: React.FC<OnlineOrderDetailViewProps> = ({
   onDispatchOrder,
   onPrintSlip,
 }) => {
+  const desktopMode = isTauriApp();
   const { stLower, isPendingStage, isProcessingStage, isReadOnlyAfterShipping } =
     getOrderStageFlags(order.status);
   const {
@@ -141,13 +143,15 @@ export const OnlineOrderDetailView: React.FC<OnlineOrderDetailViewProps> = ({
         </div>
 
         <div className="flex items-center gap-2">
-          <Button
-            onClick={() => onPrintSlip(order)}
-            icon={<IconPrinter size={15} />}
-            className="h-9 px-3.5 rounded-xl font-bold text-xs uppercase tracking-wider text-text-main bg-surface hover:bg-panel border-card-border font-mono"
-          >
-            Print Slip
-          </Button>
+          {desktopMode && (
+            <Button
+              onClick={() => onPrintSlip(order)}
+              icon={<IconPrinter size={15} />}
+              className="h-9 px-3.5 rounded-xl font-bold text-xs uppercase tracking-wider text-text-main bg-surface hover:bg-panel border-card-border font-mono"
+            >
+              Print Slip
+            </Button>
+          )}
           {isPendingStage && (
             <Button
               type="primary"
@@ -325,13 +329,15 @@ export const OnlineOrderDetailView: React.FC<OnlineOrderDetailViewProps> = ({
                         </p>
                       </div>
                     </div>
-                    <Button
-                      onClick={() => onPrintSlip(order)}
-                      icon={<IconPrinter size={16} />}
-                      className="h-10 px-4 rounded-xl font-bold text-xs uppercase tracking-wider text-text-main bg-card hover:bg-panel border-border-strong w-full sm:w-auto font-mono"
-                    >
-                      Print Slip
-                    </Button>
+                    {desktopMode && (
+                      <Button
+                        onClick={() => onPrintSlip(order)}
+                        icon={<IconPrinter size={16} />}
+                        className="h-10 px-4 rounded-xl font-bold text-xs uppercase tracking-wider text-text-main bg-card hover:bg-panel border-border-strong w-full sm:w-auto font-mono"
+                      >
+                        Print Slip
+                      </Button>
+                    )}
                   </div>
                 ) : (
                   <div className="space-y-4">
@@ -397,13 +403,15 @@ export const OnlineOrderDetailView: React.FC<OnlineOrderDetailViewProps> = ({
                           DISPATCH &amp; MARK SHIPPED
                         </Button>
                       )}
-                      <Button
-                        onClick={() => onPrintSlip(order)}
-                        icon={<IconPrinter size={18} />}
-                        className="w-full sm:w-auto h-11 px-5 rounded-xl font-bold text-xs uppercase tracking-wider text-text-main hover:bg-panel border-border-strong font-mono"
-                      >
-                        Print Slip
-                      </Button>
+                      {desktopMode && (
+                        <Button
+                          onClick={() => onPrintSlip(order)}
+                          icon={<IconPrinter size={18} />}
+                          className="w-full sm:w-auto h-11 px-5 rounded-xl font-bold text-xs uppercase tracking-wider text-text-main hover:bg-panel border-border-strong font-mono"
+                        >
+                          Print Slip
+                        </Button>
+                      )}
                     </div>
                   </div>
                 )}

@@ -141,6 +141,8 @@ pub struct InvoiceReceiptData {
     #[serde(default)]
     pub item_discount_total: f64,
     #[serde(default)]
+    pub promotion_discount: f64,
+    #[serde(default)]
     pub fee: f64,
     #[serde(default)]
     pub is_fee_prepaid: bool,

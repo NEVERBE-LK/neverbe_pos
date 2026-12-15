@@ -1,6 +1,12 @@
 import React, { useMemo, useState } from "react";
-import { Button, Spin } from "antd";
-import { IconTrash, IconReceipt, IconLoader2, IconShoppingCartOff } from "@tabler/icons-react";
+import { Button, Spin, Switch } from "antd";
+import {
+  IconTrash,
+  IconReceipt,
+  IconLoader2,
+  IconShoppingCartOff,
+  IconTag,
+} from "@tabler/icons-react";
 import { usePOS } from "../context/POSContext";
 import toast from "react-hot-toast";
 
@@ -12,21 +18,33 @@ export default function POSInvoiceDetails() {
     removeItemFromCart,
     openPaymentDialog,
     todayOrdersCount,
+    promotions,
+    applyPromotions,
+    setApplyPromotions,
+    promoEvaluation,
   } = usePOS();
 
   // Track in-flight removal requests to prevent double-clicks
   const [removingIds, setRemovingIds] = useState<Set<string>>(new Set());
 
+  const promoDiscount = promoEvaluation.totalPromotionDiscount;
+
   // Calculate totals
   const { subtotal, totalDiscount, grandTotal } = useMemo(() => {
     const subtotal = items.reduce(
       (acc, item) => acc + item.price * item.quantity,
-      0
+      0,
     );
-    const totalDiscount = items.reduce((acc, item) => acc + item.discount, 0);
-    const grandTotal = subtotal - totalDiscount;
+    const totalDiscount = items.reduce((acc, item) => acc + (item.discount || 0), 0);
+    const grandTotal = Math.max(0, subtotal - totalDiscount - promoDiscount);
     return { subtotal, totalDiscount, grandTotal };
-  }, [items]);
+  }, [items, promoDiscount]);
+
+  const nearbyPromoHints = useMemo(() => {
+    return promoEvaluation.promotions
+      .filter((p) => !p.isEligible && !p.isFreeShipping && p.progress > 0 && p.progress < 100)
+      .slice(0, 2);
+  }, [promoEvaluation.promotions]);
 
   const handleRemoveItem = async (item: any, index: number) => {
     const itemKey = `${item.itemId}-${item.variantId}-${item.size}-${index}`;
@@ -106,6 +124,10 @@ export default function POSInvoiceDetails() {
             {items.map((item, index) => {
               const itemKey = `${item.itemId}-${item.variantId}-${item.size}-${index}`;
               const isRemoving = removingIds.has(itemKey);
+              const qty = Math.max(1, item.quantity || 1);
+              const lineDiscount = Math.max(0, item.discount || 0);
+              const lineNetTotal = Math.max(0, item.price * qty - lineDiscount);
+              const netUnitPrice = Math.round((lineNetTotal / qty) * 100) / 100;
 
               return (
                 <div
@@ -153,31 +175,69 @@ export default function POSInvoiceDetails() {
                     </button>
                   </div>
 
-                  {/* Pricing row with ample space */}
+                  {/* Pricing row with net discounted unit price & line savings */}
                   <div className="flex flex-wrap items-center justify-between gap-1.5 pt-2 border-t border-dashed border-card-border mt-0.5">
-                    <div className="flex items-center gap-2">
-                      <span className="text-[10px] font-bold text-text-sub bg-canvas px-2 py-0.5 rounded-md font-mono border border-card-border">
-                        Rs. {item.price.toLocaleString()} × {item.quantity}
+                    <div className="flex items-center gap-1.5 flex-wrap">
+                      <span
+                        className={`text-[10px] font-bold bg-canvas px-2 py-0.5 rounded-md font-mono border border-card-border ${
+                          lineDiscount > 0 ? "text-red-600 border-red-200 bg-red-50/60" : "text-text-sub"
+                        }`}
+                      >
+                        Rs. {netUnitPrice.toLocaleString()} × {item.quantity}
                       </span>
-                      {item.discount > 0 && (
-                        <span className="text-[9px] font-bold text-emerald-800 bg-emerald-50 border border-emerald-200 px-1.5 py-0.5 rounded font-mono">
-                          -Rs. {item.discount.toLocaleString()}
-                        </span>
+                      {lineDiscount > 0 && (
+                        <>
+                          <span className="line-through text-[10px] text-text-muted font-mono">
+                            Rs. {item.price.toLocaleString()}
+                          </span>
+                          <span className="text-[9px] font-bold text-red-700 bg-red-50 border border-red-200 px-1.5 py-0.5 rounded font-mono">
+                            -Rs. {lineDiscount.toLocaleString()}
+                          </span>
+                        </>
                       )}
                     </div>
                     <span className="text-sm lg:text-base font-extrabold text-text-main font-mono">
-                      Rs. {(item.price * item.quantity - (item.discount || 0)).toLocaleString()}
+                      Rs. {lineNetTotal.toLocaleString()}
                     </span>
                   </div>
                 </div>
               );
             })}
+
+            {/* Nearby promotion progress hints */}
+            {applyPromotions && nearbyPromoHints.length > 0 && (
+              <div className="space-y-1.5 pt-1">
+                {nearbyPromoHints.map((hint) => (
+                  <div
+                    key={hint.id}
+                    className="flex items-center gap-2 px-3 py-2 rounded-xl bg-amber-50 border border-amber-200 text-[11px] text-amber-900 font-medium"
+                  >
+                    <IconTag size={14} className="text-amber-700 shrink-0" />
+                    <span className="truncate">{hint.hintText}</span>
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
         )}
       </div>
 
       {/* Summary Section */}
       <div className="p-4 lg:p-5 bg-card border-t border-card-border shadow-[0_-10px_25px_-10px_rgba(17,18,16,0.04)] relative z-10 rounded-b-2xl shrink-0">
+        {promotions.length > 0 && (
+          <div className="flex items-center justify-between mb-2.5 pb-2 border-b border-card-border/70">
+            <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-text-sub font-mono">
+              <IconTag size={13} className="text-brand" />
+              <span>Store Promotions</span>
+            </div>
+            <Switch
+              size="small"
+              checked={applyPromotions}
+              onChange={(checked) => setApplyPromotions(checked)}
+            />
+          </div>
+        )}
+
         <div className="flex justify-between mb-2 text-xs">
           <span className="text-text-sub font-bold uppercase tracking-wider font-mono text-[11px]">
             Subtotal ({items.length} {items.length === 1 ? "item" : "items"})
@@ -190,11 +250,34 @@ export default function POSInvoiceDetails() {
         {totalDiscount > 0 && (
           <div className="flex justify-between mb-2 text-xs">
             <span className="text-text-sub font-bold uppercase tracking-wider font-mono text-[11px]">
-              Total Discount
+              Item Discount
             </span>
-            <span className="font-bold text-brand bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200 font-mono text-xs">
+            <span className="font-bold text-red-700 bg-red-50 px-2 py-0.5 rounded border border-red-200 font-mono text-xs">
               -Rs. {totalDiscount.toLocaleString()}
             </span>
+          </div>
+        )}
+
+        {promoDiscount > 0 && (
+          <div className="flex flex-col gap-1 mb-2">
+            <div className="flex justify-between text-xs">
+              <span className="text-text-sub font-bold uppercase tracking-wider font-mono text-[11px]">
+                Promotions
+              </span>
+              <span className="font-bold text-brand bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200 font-mono text-xs">
+                -Rs. {promoDiscount.toLocaleString()}
+              </span>
+            </div>
+            <div className="flex flex-wrap gap-1 justify-end">
+              {promoEvaluation.winners.map((w) => (
+                <span
+                  key={w.id}
+                  className="text-[10px] font-mono font-semibold text-emerald-800 bg-emerald-50 border border-emerald-200 px-1.5 py-0.5 rounded"
+                >
+                  {w.name} (-Rs. {w.discount.toLocaleString()})
+                </span>
+              ))}
+            </div>
           </div>
         )}
 

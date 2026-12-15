@@ -32,6 +32,7 @@ export default function POSInvoiceDialog({
   onClose,
 }: POSInvoiceDialogProps) {
   const { selectedStockId } = usePOS();
+  const desktopMode = isTauriApp();
   const [searchQuery, setSearchQuery] = useState("");
   const searchQueryRef = useRef("");
   useEffect(() => {
@@ -439,7 +440,7 @@ export default function POSInvoiceDialog({
       );
     }
     
-    if (receiptMode === "physical" && invoiceUrl) {
+    if (desktopMode && receiptMode === "physical" && invoiceUrl) {
       footerButtons.push(
         <Button
           key="print"
@@ -557,19 +558,21 @@ export default function POSInvoiceDialog({
 
             {receiptMode === "choice" && (
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 w-full max-w-2xl px-0 sm:px-4 py-2 sm:py-4">
-                <button
-                  type="button"
-                  onClick={generatePhysicalBill}
-                  className="group flex flex-col items-center justify-center p-4 sm:p-5 rounded-2xl border-2 border-card-border bg-card hover:border-brand hover:shadow-lg transition-all duration-200 w-full gap-2.5 cursor-pointer"
-                >
-                  <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-xl bg-surface border border-card-border flex items-center justify-center text-text-main group-hover:bg-brand group-hover:text-white group-hover:border-brand transition-colors">
-                    <IconPrinter size={26} />
-                  </div>
-                  <div className="flex flex-col items-center">
-                    <span className="font-bold text-xs text-text-main uppercase font-mono">PRINT THERMAL</span>
-                    <span className="text-[10px] font-bold uppercase text-text-muted mt-0.5 font-mono">Receipt Printer</span>
-                  </div>
-                </button>
+                {desktopMode && (
+                  <button
+                    type="button"
+                    onClick={generatePhysicalBill}
+                    className="group flex flex-col items-center justify-center p-4 sm:p-5 rounded-2xl border-2 border-card-border bg-card hover:border-brand hover:shadow-lg transition-all duration-200 w-full gap-2.5 cursor-pointer"
+                  >
+                    <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-xl bg-surface border border-card-border flex items-center justify-center text-text-main group-hover:bg-brand group-hover:text-white group-hover:border-brand transition-colors">
+                      <IconPrinter size={26} />
+                    </div>
+                    <div className="flex flex-col items-center">
+                      <span className="font-bold text-xs text-text-main uppercase font-mono">PRINT THERMAL</span>
+                      <span className="text-[10px] font-bold uppercase text-text-muted mt-0.5 font-mono">Receipt Printer</span>
+                    </div>
+                  </button>
+                )}
 
                 <button
                   type="button"
@@ -729,7 +732,7 @@ export default function POSInvoiceDialog({
               </div>
             )}
 
-            {receiptMode === "physical" && invoiceUrl && (
+            {desktopMode && receiptMode === "physical" && invoiceUrl && (
               <div className="w-full h-[400px] border border-card-border bg-surface flex items-center justify-center relative rounded-2xl overflow-hidden">
                 <iframe
                   src={invoiceUrl}

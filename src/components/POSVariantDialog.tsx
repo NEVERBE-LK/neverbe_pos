@@ -4,6 +4,7 @@ import { IconX, IconMinus, IconPlus, IconLock } from "@tabler/icons-react";
 import { usePOS } from "../context/POSContext";
 import toast from "react-hot-toast";
 import api from "@/lib/api";
+import { getPOSUserPermissions, getPOSUserRole } from "@/lib/authToken";
 import POSCredentialVerifyAndRequestAuthorizeForm from "./POSCredentialVerifyAndRequestAuthorizeForm";
 import { POS_FULLSCREEN_MODAL_PROPS } from "./fullscreenModalProps";
 
@@ -38,14 +39,9 @@ export default function POSVariantDialog({
 
   // Manual discount security clearance
   const checkManualDiscountPermission = () => {
-    const role = (localStorage.getItem("neverbePOSUserRole") || "").toLowerCase();
-    if (role === "admin") return true;
-    try {
-      const perms = JSON.parse(localStorage.getItem("neverbePOSUserPermissions") || "[]");
-      return Array.isArray(perms) && perms.includes("apply_manual_discount");
-    } catch {
-      return false;
-    }
+    const role = getPOSUserRole();
+    if (role === "admin" || role === "superadmin") return true;
+    return getPOSUserPermissions().includes("apply_manual_discount");
   };
 
   const [hasDiscountAuth, setHasDiscountAuth] = useState(false);
@@ -256,6 +252,8 @@ export default function POSVariantDialog({
         price: product.sellingPrice,
         bPrice: product.buyingPrice || 0,
         stockId: selectedStockId!,
+        brand: product.brand || "",
+        category: product.category || "",
         isMinusStock: stockQty <= 0,
       };
 
@@ -298,7 +296,7 @@ export default function POSVariantDialog({
               ITEM CONFIGURATOR
             </span>
             {discountPercent > 0 && (
-              <span className="bg-brand text-white border border-emerald-400/30 px-2 py-0.5 rounded-full text-[10px] font-bold tracking-wider font-mono">
+              <span className="bg-red-600 text-white px-2 py-0.5 rounded-full text-[10px] font-bold tracking-wider font-mono">
                 {discountPercent}% OFF
               </span>
             )}

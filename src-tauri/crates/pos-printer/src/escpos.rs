@@ -322,7 +322,10 @@ pub fn build_invoice_receipt(
         b.hr(cols);
         b.two_col("Subtotal:", &format!("{:.2}", data.subtotal), cols);
         if data.item_discount_total > 0.0 {
-            b.two_col("Discount:", &format!("-{:.2}", data.item_discount_total), cols);
+            b.two_col("Item Discount:", &format!("-{:.2}", data.item_discount_total), cols);
+        }
+        if data.promotion_discount > 0.0 {
+            b.two_col("Promo Discount:", &format!("-{:.2}", data.promotion_discount), cols);
         }
         if data.fee > 0.0 {
             b.two_col("Fee:", &format!("{:.2}", data.fee), cols);

@@ -612,7 +612,7 @@ export default function POSExchangeDialog({
               </div>
             )}
             <div className="flex flex-col-reverse sm:flex-row justify-center gap-2.5 mt-6">
-              {completedExchange && (
+              {isTauriApp() && completedExchange && (
                 <Button
                   icon={<IconPrinter size={16} />}
                   onClick={handlePrintExchangeReceipt}
