@@ -11,7 +11,6 @@ import {
   IconPhone,
   IconMail,
   IconCreditCard,
-  IconLock,
   IconAlertTriangle,
   IconShieldCheck,
   IconClock,
@@ -72,6 +71,8 @@ export const OnlineOrderDetailView: React.FC<OnlineOrderDetailViewProps> = ({
     isCOD,
     isFeePrepaid,
     total,
+    isWebsiteOrder,
+    courierTotal,
     codBalanceDue,
   } = getOrderFinancialSummary(order);
 
@@ -117,11 +118,6 @@ export const OnlineOrderDetailView: React.FC<OnlineOrderDetailViewProps> = ({
   const billingFullAddress = [billingStreet, billingCityZip]
     .filter(Boolean)
     .join(", ");
-
-  const readOnlyTitle =
-    stLower === "completed"
-      ? "Order Completed & Fulfilled — Read Only"
-      : `${order.status || "Shipped"} — Read Only (Locked After Shipping)`;
 
   return (
     <div className="flex-1 flex flex-col min-h-0 bg-canvas">
@@ -294,52 +290,18 @@ export const OnlineOrderDetailView: React.FC<OnlineOrderDetailViewProps> = ({
           <div className="grid grid-cols-1 xl:grid-cols-12 gap-4 sm:gap-6 items-start">
             {/* LEFT COLUMN: Fulfillment Process + Items & Totals */}
             <div className="xl:col-span-8 space-y-4 sm:space-y-6 min-w-0">
-              {/* Fulfillment Process / Dispatch Card */}
-              <div className="bg-card border border-card-border rounded-2xl p-4 sm:p-6 shadow-xs space-y-4">
-                <div className="flex items-center justify-between gap-2 pb-3 border-b border-card-border">
-                  <div className="flex items-center gap-2">
-                    <IconTruck size={18} className="text-brand shrink-0" />
-                    <h4 className="text-xs sm:text-sm font-bold uppercase tracking-wider font-mono m-0">
-                      Fulfillment Process
-                    </h4>
-                  </div>
-                  {isReadOnlyAfterShipping && (
-                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-surface border border-card-border text-[10px] font-mono font-bold uppercase text-text-sub">
-                      <IconLock size={12} /> Read Only
-                    </span>
-                  )}
-                </div>
-
-                {isReadOnlyAfterShipping ? (
-                  <div className="p-4 rounded-xl bg-surface border border-card-border flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
-                    <div className="flex items-start gap-3">
-                      <div className="w-9 h-9 rounded-xl bg-brand text-white flex items-center justify-center shrink-0">
-                        <IconLock size={18} />
-                      </div>
-                      <div className="space-y-1">
-                        <p className="text-xs sm:text-sm font-bold text-text-main m-0">
-                          {readOnlyTitle}
-                        </p>
-                        <p className="text-xs text-text-sub m-0 font-mono">
-                          Courier: <strong>{order.courier || "—"}</strong>
-                          {order.trackingNumber ? ` • Waybill / Ref: ${order.trackingNumber}` : ""}
-                        </p>
-                        <p className="text-[11px] text-text-muted m-0">
-                          Post-shipping edits are locked in POS. View slip or use ERP for returns/adjustments.
-                        </p>
-                      </div>
+              {/* Fulfillment Process / Dispatch Card (hidden once shipped/processed) */}
+              {!isReadOnlyAfterShipping && (
+                <div className="bg-card border border-card-border rounded-2xl p-4 sm:p-6 shadow-xs space-y-4">
+                  <div className="flex items-center justify-between gap-2 pb-3 border-b border-card-border">
+                    <div className="flex items-center gap-2">
+                      <IconTruck size={18} className="text-brand shrink-0" />
+                      <h4 className="text-xs sm:text-sm font-bold uppercase tracking-wider font-mono m-0">
+                        Fulfillment Process
+                      </h4>
                     </div>
-                    {desktopMode && (
-                      <Button
-                        onClick={() => onPrintSlip(order)}
-                        icon={<IconPrinter size={16} />}
-                        className="h-10 px-4 rounded-xl font-bold text-xs uppercase tracking-wider text-text-main bg-card hover:bg-panel border-border-strong w-full sm:w-auto font-mono"
-                      >
-                        Print Slip
-                      </Button>
-                    )}
                   </div>
-                ) : (
+
                   <div className="space-y-4">
                     {isPendingStage && (
                       <div className="p-3.5 rounded-xl bg-blue-50/70 border border-blue-200 text-xs text-blue-900 space-y-1">
@@ -414,8 +376,8 @@ export const OnlineOrderDetailView: React.FC<OnlineOrderDetailViewProps> = ({
                       )}
                     </div>
                   </div>
-                )}
-              </div>
+                </div>
+              )}
 
               {/* Order Items & Financial Breakdown Card */}
               <div className="bg-card border border-card-border rounded-2xl p-4 sm:p-6 shadow-xs space-y-4">
@@ -465,7 +427,7 @@ export const OnlineOrderDetailView: React.FC<OnlineOrderDetailViewProps> = ({
                               {item.name}
                             </p>
                             <div className="flex flex-wrap items-center gap-1.5 text-[11px] font-mono text-text-sub">
-                              <span>{item.variantName || "Standard"}</span>
+                              <span className="uppercase">{item.variantName || "Standard"}</span>
                               {item.size && (
                                 <span className="px-1.5 py-0.5 rounded bg-surface border border-card-border text-[10px] font-bold uppercase">
                                   Size {item.size}
@@ -534,6 +496,16 @@ export const OnlineOrderDetailView: React.FC<OnlineOrderDetailViewProps> = ({
                       {formatLKR(total)}
                     </span>
                   </div>
+                  {isWebsiteOrder && (
+                    <div className="flex justify-between items-baseline pt-1.5 border-t border-dashed border-border-strong">
+                      <span className="font-bold uppercase tracking-wider text-brand font-mono">
+                        Courier Total
+                      </span>
+                      <span className="font-extrabold text-base sm:text-lg text-brand font-mono">
+                        {formatLKR(courierTotal)}
+                      </span>
+                    </div>
+                  )}
                   {isFeePrepaid && (
                     <>
                       <div className="flex justify-between text-emerald-700 font-bold font-mono">

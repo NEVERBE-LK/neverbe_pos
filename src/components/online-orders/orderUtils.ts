@@ -62,11 +62,17 @@ export function getOrderFinancialSummary(order: Order) {
     (sum, item) => sum + (item.discount || 0) * (item.quantity || 0),
     0,
   );
-  const shippingFee = order.shippingFee || 450;
+  const shippingFee = Number(order.shippingFee ?? 450);
   const isCOD = isCODOrder(order.paymentMethod);
   const isFeePrepaid = isCOD && !!order.deliveryFeePrepaid;
   const prepaidShipping = isFeePrepaid ? shippingFee : 0;
   const total = order.total || 0;
+  const fromSource = (order.from || "").trim().toLowerCase();
+  const isWebsiteOrder =
+    !fromSource || fromSource === "website" || fromSource === "online";
+  const courierTotal = isWebsiteOrder
+    ? Math.max(0, Math.round((total - shippingFee) * 100) / 100)
+    : total;
   const codBalanceDue = isFeePrepaid ? Math.max(0, total - prepaidShipping) : 0;
 
   return {
@@ -80,6 +86,8 @@ export function getOrderFinancialSummary(order: Order) {
     isFeePrepaid,
     prepaidShipping,
     total,
+    isWebsiteOrder,
+    courierTotal,
     codBalanceDue,
   };
 }

@@ -9,7 +9,6 @@ import {
   IconCalendar,
   IconTruck,
   IconChevronRight,
-  IconLock,
 } from "@tabler/icons-react";
 import type { Order } from "@/model/Order";
 import {
@@ -197,10 +196,7 @@ export const OnlineOrderListView: React.FC<OnlineOrderListViewProps> = ({
               }`}
             >
               {isReadOnlyAfterShipping ? (
-                <>
-                  <IconLock size={13} className="shrink-0 text-text-sub" />
-                  <span>View</span>
-                </>
+                <span>View</span>
               ) : (
                 <>
                   <span>Process</span>

@@ -207,61 +207,13 @@ export default function POSProducts() {
     }
   };
 
-  // One-click direct add for items with no sizes
-  const handleDirectAddItem = async (item: POSDecoupledItem) => {
-    if (!selectedStockId) {
-      toast.error("Please select a stock location first");
-      return;
-    }
-
-    const basePrice = item.product.sellingPrice || item.sellingPrice || 0;
-    const autoDiscountPerUnit = Math.max(0, basePrice - item.finalPrice);
-
-    const itemData: any = {
-      itemId: item.product.id,
-      variantId: item.variantId,
-      name: item.product.name,
-      variantName: item.variantName || "Standard",
-      thumbnail: item.thumbnail,
-      size: "Standard",
-      discount: autoDiscountPerUnit * 1,
-      type: "product",
-      quantity: 1,
-      price: item.product.sellingPrice,
-      bPrice: item.product.buyingPrice || item.product.costPrice || 0,
-      stockId: selectedStockId,
-      brand: item.product.brand || "",
-      category: item.product.category || "",
-      isMinusStock: false,
-    };
-
-    try {
-      await addItemToCart(itemData);
-      toast.success(
-        `Added ${item.name}${item.variantName ? ` (${item.variantName})` : ""}`,
-        { id: `cart-${item.key}`, duration: 1500 }
-      );
-    } catch (err: any) {
-      toast.error(err.message || "Failed to add to cart");
-    }
-  };
-
-  // Card click handler:
-  // - If item has no sizes: direct 1-click add
-  // - If item has 1 size: direct 1-click add with that size
-  // - If item has multiple sizes: opens streamlined dialog to pick size or configure quantity
+  // Card click / "+" hover action always opens the configurator dialog so the user
+  // can adjust quantity and manual discount even when a variant has 0 or 1 size.
+  // Quick 1-click direct add remains available via individual size pill buttons.
   const handleCardClick = (item: POSDecoupledItem) => {
-    if (!item.sizes || item.sizes.length === 0) {
-      handleDirectAddItem(item);
-      return;
-    }
-    if (item.sizes.length === 1) {
-      handleDirectAddSize(item, item.sizes[0]);
-      return;
-    }
     setSelectedProduct(item.product);
     setSelectedVariantId(item.variantId);
-    setSelectedSize(undefined);
+    setSelectedSize(item.sizes?.length === 1 ? item.sizes[0] : undefined);
     setVariantDialogOpen(true);
   };
 

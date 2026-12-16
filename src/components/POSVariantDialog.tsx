@@ -198,11 +198,19 @@ export default function POSVariantDialog({
   const availableSizes = getVariantSizes();
   const hasSizes = availableSizes.length > 0;
 
+  // Auto-select the sole size when a variant only has one size option
+  useEffect(() => {
+    if (open && availableSizes.length === 1 && !selectedSize) {
+      setSelectedSize(availableSizes[0].size);
+    }
+  }, [open, availableSizes, selectedSize]);
+
   const getSelectedStock = () => {
     if (!selectedVariant || !selectedSize) return 0;
+    const targetVariantId = selectedVariant.id || selectedVariant.variantId;
     const inv = inventory.find(
       (i) =>
-        i.variantId === (selectedVariant.id || selectedVariant.variantId) &&
+        (i.variantId === targetVariantId || !targetVariantId) &&
         i.size === selectedSize,
     );
     return inv?.quantity || 0;
