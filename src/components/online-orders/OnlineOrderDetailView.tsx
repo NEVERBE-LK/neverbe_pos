@@ -1,5 +1,5 @@
 import React from "react";
-import { Button, Input, Select } from "antd";
+import { Button, Image, Input, Select } from "antd";
 import {
   IconArrowLeft,
   IconCheck,
@@ -433,28 +433,33 @@ export const OnlineOrderDetailView: React.FC<OnlineOrderDetailViewProps> = ({
                   )}
                 </div>
 
-                <div className="divide-y divide-card-border">
-                  {(order.items || []).map((item, idx) => {
-                    const unitDiscount = item.discount || 0;
-                    const unitNetPrice = (item.price || 0) - unitDiscount;
-                    const lineTotal = unitNetPrice * (item.quantity || 0);
-                    return (
-                      <div
-                        key={`${item.itemId}_${item.variantId}_${idx}`}
-                        className="py-3 first:pt-0 last:pb-0 flex items-center justify-between gap-3"
-                      >
-                        <div className="flex items-center gap-3 min-w-0">
-                          {item.thumbnail ? (
-                            <img
-                              src={item.thumbnail}
-                              alt={item.name}
-                              className="w-12 h-12 rounded-xl object-cover border border-card-border bg-surface shrink-0"
-                            />
-                          ) : (
-                            <div className="w-12 h-12 rounded-xl bg-surface border border-card-border flex items-center justify-center font-mono font-bold text-xs text-text-main shrink-0">
-                              {item.quantity}x
-                            </div>
-                          )}
+                <Image.PreviewGroup>
+                  <div className="divide-y divide-card-border">
+                    {(order.items || []).map((item, idx) => {
+                      const unitDiscount = item.discount || 0;
+                      const unitNetPrice = (item.price || 0) - unitDiscount;
+                      const lineTotal = unitNetPrice * (item.quantity || 0);
+                      return (
+                        <div
+                          key={`${item.itemId}_${item.variantId}_${idx}`}
+                          className="py-3 first:pt-0 last:pb-0 flex items-center justify-between gap-3"
+                        >
+                          <div className="flex items-center gap-3 min-w-0">
+                            {item.thumbnail ? (
+                              <div className="w-12 h-12 rounded-xl overflow-hidden border border-card-border shrink-0 bg-surface">
+                                <Image
+                                  src={item.thumbnail}
+                                  alt={item.name}
+                                  width={48}
+                                  height={48}
+                                  className="object-cover"
+                                />
+                              </div>
+                            ) : (
+                              <div className="w-12 h-12 rounded-xl bg-surface border border-card-border flex items-center justify-center font-mono font-bold text-xs text-text-main shrink-0">
+                                {item.quantity}x
+                              </div>
+                            )}
                           <div className="min-w-0 space-y-0.5">
                             <p className="font-bold text-xs sm:text-sm text-text-main leading-snug m-0 break-words">
                               {item.name}
@@ -484,7 +489,8 @@ export const OnlineOrderDetailView: React.FC<OnlineOrderDetailViewProps> = ({
                       </div>
                     );
                   })}
-                </div>
+                  </div>
+                </Image.PreviewGroup>
 
                 {/* Totals Block */}
                 <div className="pt-3.5 border-t-2 border-text-main space-y-1.5 text-xs">
