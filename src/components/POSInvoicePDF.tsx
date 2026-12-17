@@ -112,6 +112,14 @@ const POSInvoicePDF: React.FC<InvoicePDFProps> = ({ order }) => {
                     <Text style={{ fontSize: 7 }}>
                       {item.quantity} x {item.name}
                     </Text>
+                    {item.variantName &&
+                      !["default", "standard"].includes(
+                        item.variantName.trim().toLowerCase(),
+                      ) && (
+                        <Text style={{ fontSize: 6, color: "#666" }}>
+                          Variant: {item.variantName.trim().toUpperCase()}
+                        </Text>
+                      )}
                     {item.size && (
                       <Text style={{ fontSize: 6, color: "#666" }}>
                         Size: {item.size}

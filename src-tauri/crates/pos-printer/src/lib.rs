@@ -61,6 +61,7 @@ mod tests {
             items: vec![
                 InvoiceReceiptItem {
                     name: "Neverbe Classic Leather Sneaker Black Edition".to_string(),
+                    variant_name: Some("Triple Black".to_string()),
                     size: Some("42".to_string()),
                     quantity: 2.0,
                     price: 6500.0,
@@ -68,6 +69,7 @@ mod tests {
                 },
                 InvoiceReceiptItem {
                     name: "Crew Socks".to_string(),
+                    variant_name: None,
                     size: None,
                     quantity: 1.0,
                     price: 850.0,
@@ -145,9 +147,32 @@ mod tests {
         let text = String::from_utf8_lossy(&bytes);
         assert!(text.contains("330/4/10 New Kandy Road"));
         assert!(text.contains("Order ID: INV_TEST_001"));
+        assert!(text.contains("Variant: TRIPLE BLACK"));
+        assert!(text.contains("Size: 42"));
         assert!(text.contains("TOTAL (LKR):"));
         assert!(text.contains("12850.00"));
         assert!(text.contains("Payment Method: CASH"));
+        assert!(
+            !text.contains("recei\npt!"),
+            "58mm footer must wrap cleanly without mid-word split"
+        );
+    }
+
+    #[test]
+    fn logo_raster_trims_padding_and_uses_compact_gap() {
+        let cfg = PrinterConfig {
+            paper_width_mm: 58,
+            print_logo: true,
+            ..Default::default()
+        };
+        let bytes = escpos::build_invoice_receipt(&cfg, &sample_invoice(), Some(TEST_LOGO_PNG));
+        let strip_count = bytes.windows(3).filter(|w| *w == [0x1B, 0x2A, 33]).count();
+        // Cropped artwork (~663x123) scaled to 240px wide is 45px tall => 2 strips of 24px
+        assert_eq!(strip_count, 2, "trimmed logo should occupy 2 strips at 58mm");
+        assert!(
+            bytes.windows(5).any(|w| w == [0x1B, 0x32, 0x1B, 0x4A, 8]),
+            "logo must end with ESC 2 + 8-dot feed instead of blank line"
+        );
     }
 
     #[test]

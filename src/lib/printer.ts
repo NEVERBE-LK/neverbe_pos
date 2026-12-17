@@ -278,6 +278,7 @@ export function buildInvoiceReceiptPayload(order: Order) {
     const unitDiscount = qty > 0 ? lineDiscount / qty : lineDiscount;
     return {
       name: item.name || "Item",
+      variantName: item.variantName || null,
       size: item.size || null,
       quantity: qty,
       price: Number(item.price || 0),

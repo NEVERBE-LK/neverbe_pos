@@ -124,6 +124,8 @@ impl PrinterConfig {
 #[serde(rename_all = "camelCase")]
 pub struct InvoiceReceiptItem {
     pub name: String,
+    #[serde(default)]
+    pub variant_name: Option<String>,
     pub size: Option<String>,
     pub quantity: f64,
     pub price: f64,

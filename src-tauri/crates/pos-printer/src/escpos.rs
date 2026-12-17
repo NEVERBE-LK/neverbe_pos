@@ -1,6 +1,6 @@
 use crate::types::{ExchangeReceiptData, InvoiceReceiptData, PrinterConfig};
-use image::imageops::FilterType;
-use image::{GenericImageView, GrayImage, Luma};
+use image::imageops::{crop_imm, FilterType};
+use image::{DynamicImage, GrayImage, Luma};
 
 pub struct EscPosBuilder {
     buf: Vec<u8>,
@@ -121,10 +121,48 @@ impl EscPosBuilder {
         let img = image::load_from_memory(png_bytes)
             .map_err(|e| format!("Failed to decode logo PNG: {e}"))?;
 
-        let (orig_w, orig_h) = img.dimensions();
-        if orig_w == 0 || orig_h == 0 {
+        let raw_rgba = img.to_rgba8();
+        let (raw_w, raw_h) = raw_rgba.dimensions();
+        if raw_w == 0 || raw_h == 0 {
             return Ok(self);
         }
+
+        // Trim transparent/white outer padding so the visible logo centers
+        // cleanly and does not introduce large vertical gaps on thermal paper.
+        let mut min_x = raw_w;
+        let mut min_y = raw_h;
+        let mut max_x = 0u32;
+        let mut max_y = 0u32;
+        let mut has_ink = false;
+
+        for (x, y, p) in raw_rgba.enumerate_pixels() {
+            let alpha = p[3] as f32 / 255.0;
+            let r = (p[0] as f32 * alpha) + (255.0 * (1.0 - alpha));
+            let g = (p[1] as f32 * alpha) + (255.0 * (1.0 - alpha));
+            let b = (p[2] as f32 * alpha) + (255.0 * (1.0 - alpha));
+            let luma = (0.299 * r + 0.587 * g + 0.114 * b).round() as u8;
+            if luma < 245 {
+                has_ink = true;
+                min_x = min_x.min(x);
+                min_y = min_y.min(y);
+                max_x = max_x.max(x);
+                max_y = max_y.max(y);
+            }
+        }
+
+        if !has_ink {
+            return Ok(self);
+        }
+
+        let cropped = crop_imm(
+            &raw_rgba,
+            min_x,
+            min_y,
+            max_x - min_x + 1,
+            max_y - min_y + 1,
+        )
+        .to_image();
+        let (orig_w, orig_h) = cropped.dimensions();
 
         let target_w_raw = orig_w.min(max_width_px).max(8);
         let target_w = (target_w_raw / 8) * 8;
@@ -132,7 +170,9 @@ impl EscPosBuilder {
             .round()
             .max(1.0) as u32;
 
-        let rgba = img.resize_exact(target_w, target_h, FilterType::Triangle).to_rgba8();
+        let rgba = DynamicImage::ImageRgba8(cropped)
+            .resize_exact(target_w, target_h, FilterType::Triangle)
+            .to_rgba8();
         let mut gray = GrayImage::new(target_w, target_h);
 
         for y in 0..target_h {
@@ -174,9 +214,9 @@ impl EscPosBuilder {
             self.buf.push(b'\n');
         }
 
-        // ESC 2: restore default line spacing
-        self.buf.extend_from_slice(&[0x1B, 0x32]);
-        self.buf.push(b'\n');
+        // ESC 2: restore default line spacing, followed by a tight 8-dot (~1mm)
+        // gap instead of a full blank text line below the logo.
+        self.buf.extend_from_slice(&[0x1B, 0x32, 0x1B, 0x4A, 8]);
         Ok(self)
     }
 
@@ -308,6 +348,15 @@ pub fn build_invoice_receipt(
             let title = format!("{} x {}", format_qty(item.quantity), item.name);
             b.two_col(&title, &format!("{line_total:.2}"), cols);
 
+            if let Some(variant) = &item.variant_name {
+                let trimmed = variant.trim();
+                if !trimmed.is_empty()
+                    && !trimmed.eq_ignore_ascii_case("default")
+                    && !trimmed.eq_ignore_ascii_case("standard")
+                {
+                    b.wrapped_lines(&format!("  Variant: {}", trimmed.to_uppercase()), cols);
+                }
+            }
             if let Some(size) = &item.size {
                 if !size.trim().is_empty() {
                     b.wrapped_lines(&format!("  Size: {}", size.trim()), cols);
@@ -354,7 +403,7 @@ pub fn build_invoice_receipt(
 
         b.align_center();
         b.bold(true).line("Thank You for Shopping!").bold(false);
-        b.line("No further service without receipt!");
+        b.wrapped_lines("No further service without receipt!", cols);
 
         b.feed(4);
         if config.auto_cut {
@@ -445,7 +494,7 @@ pub fn build_exchange_receipt(
         b.hr(cols);
         b.align_center();
         b.bold(true)
-            .line("Thank you for shopping with neverbe.!")
+            .wrapped_lines("Thank you for shopping with neverbe.!", cols)
             .bold(false);
         b.line("Hotline: 070 520 8990");
 

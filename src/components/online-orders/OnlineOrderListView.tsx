@@ -273,7 +273,7 @@ export const OnlineOrderListView: React.FC<OnlineOrderListViewProps> = ({
               <Button
                 icon={<IconX size={14} />}
                 onClick={onResetFilters}
-                title="Reset to Processing + Today"
+                title="Reset to Processing + Current Month"
                 className="h-10 px-3 rounded-xl text-xs font-semibold border-card-border text-text-sub hover:text-text-main bg-surface"
               >
                 Reset

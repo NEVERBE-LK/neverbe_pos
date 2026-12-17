@@ -9,7 +9,6 @@ import POSInvoicePDF from "./POSInvoicePDF";
 import type { Order } from "@/model/Order";
 import { isTauriApp, printInvoiceDirect } from "@/lib/printer";
 import {
-  getCurrentSLDateString,
   getCurrentSLMonthBounds,
   isInCurrentSLMonth,
   clampDateToCurrentSLMonth,
@@ -66,7 +65,7 @@ function extractErrorMessage(err: unknown, fallback: string): string {
 
 /**
  * Fullscreen ERP-style Website Orders Fulfillment Dialog for POS.
- * Defaults to Status = Processing and Date Range = Today (Asia/Colombo),
+ * Defaults to Status = Processing and Date Range = Current Month (Asia/Colombo),
  * strictly scoped to current-month website orders and read-only after shipping.
  */
 export default function POSOnlineOrdersDialog({
@@ -79,8 +78,8 @@ export default function POSOnlineOrdersDialog({
   const [loading, setLoading] = useState(false);
   const [statusFilter, setStatusFilter] = useState<string>("Processing");
   const [dateRange, setDateRange] = useState<[string, string]>(() => {
-    const today = getCurrentSLDateString();
-    return [today, today];
+    const { startDate, endDate } = getCurrentSLMonthBounds();
+    return [startDate, endDate];
   });
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedOrder, setSelectedOrder] = useState<Order | null>(null);
@@ -160,11 +159,10 @@ export default function POSOnlineOrdersDialog({
   useEffect(() => {
     if (!open) return;
 
-    const todaySL = getCurrentSLDateString();
     const monthBounds = getCurrentSLMonthBounds();
+    const monthRange: [string, string] = [monthBounds.startDate, monthBounds.endDate];
 
     if (initialOrderId) {
-      const monthRange: [string, string] = [monthBounds.startDate, monthBounds.endDate];
       setDateRange(monthRange);
       setSearchQuery(initialOrderId);
       setSelectedOrder(null);
@@ -212,14 +210,13 @@ export default function POSOnlineOrdersDialog({
         }
       })();
     } else {
-      const todayRange: [string, string] = [todaySL, todaySL];
       setStatusFilter("Processing");
-      setDateRange(todayRange);
+      setDateRange(monthRange);
       setSearchQuery("");
       setSelectedOrder(null);
       void fetchOrders({
         status: "Processing",
-        dateRange: todayRange,
+        dateRange: monthRange,
         search: "",
       });
     }
@@ -344,12 +341,12 @@ export default function POSOnlineOrdersDialog({
   };
 
   const handleResetFilters = () => {
-    const todaySL = getCurrentSLDateString();
-    const todayRange: [string, string] = [todaySL, todaySL];
+    const monthBounds = getCurrentSLMonthBounds();
+    const monthRange: [string, string] = [monthBounds.startDate, monthBounds.endDate];
     setStatusFilter("Processing");
-    setDateRange(todayRange);
+    setDateRange(monthRange);
     setSearchQuery("");
-    void fetchOrders({ status: "Processing", dateRange: todayRange, search: "" });
+    void fetchOrders({ status: "Processing", dateRange: monthRange, search: "" });
   };
 
   const filteredOrders = useMemo(() => {
