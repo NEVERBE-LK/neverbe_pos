@@ -214,9 +214,9 @@ impl EscPosBuilder {
             self.buf.push(b'\n');
         }
 
-        // ESC 2: restore default line spacing, followed by a tight 8-dot (~1mm)
-        // gap instead of a full blank text line below the logo.
-        self.buf.extend_from_slice(&[0x1B, 0x32, 0x1B, 0x4A, 8]);
+        // ESC 2: restore default line spacing, followed by a small 16-dot (~2mm)
+        // breathing gap between the logo and the address header.
+        self.buf.extend_from_slice(&[0x1B, 0x32, 0x1B, 0x4A, 16]);
         Ok(self)
     }
 
@@ -354,7 +354,7 @@ pub fn build_invoice_receipt(
                     && !trimmed.eq_ignore_ascii_case("default")
                     && !trimmed.eq_ignore_ascii_case("standard")
                 {
-                    b.wrapped_lines(&format!("  Variant: {}", trimmed.to_uppercase()), cols);
+                    b.wrapped_lines(&trimmed.to_uppercase(), cols);
                 }
             }
             if let Some(size) = &item.size {
@@ -403,7 +403,11 @@ pub fn build_invoice_receipt(
 
         b.align_center();
         b.bold(true).line("Thank You for Shopping!").bold(false);
-        b.wrapped_lines("No further service without receipt!", cols);
+        b.align_left().hr(cols);
+        b.bold(true).line("TERMS & CONDITIONS:").bold(false);
+        b.wrapped_lines("* No exchange or refund on promo/discounted items.", cols);
+        b.wrapped_lines("* Exchanges only for unworn items in original box & tags.", cols);
+        b.wrapped_lines("* No cash refunds. Original receipt required.", cols);
 
         b.feed(4);
         if config.auto_cut {

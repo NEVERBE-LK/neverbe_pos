@@ -71,7 +71,7 @@ const POSInvoicePDF: React.FC<InvoicePDFProps> = ({ order }) => {
     <Document>
       <Page size={{ width: "48mm", height: "274mm" }} style={styles.page}>
         <View style={styles.header}>
-          <Image src={logoSrc} style={{ width: 58, height: 14, alignSelf: "center", marginBottom: 2 }} />
+          <Image src={logoSrc} style={{ width: 58, height: 14, alignSelf: "center", marginBottom: 4 }} />
           <Text style={{ fontSize: 7 }}>330/4/10 New Kandy Road</Text>
           <Text style={{ fontSize: 7 }}>Delgoda</Text>
           <Text style={{ fontSize: 7 }}>+94 70 520 8999</Text>
@@ -117,7 +117,7 @@ const POSInvoicePDF: React.FC<InvoicePDFProps> = ({ order }) => {
                         item.variantName.trim().toLowerCase(),
                       ) && (
                         <Text style={{ fontSize: 6, color: "#666" }}>
-                          Variant: {item.variantName.trim().toUpperCase()}
+                          {item.variantName.trim().toUpperCase()}
                         </Text>
                       )}
                     {item.size && (
@@ -193,8 +193,20 @@ const POSInvoicePDF: React.FC<InvoicePDFProps> = ({ order }) => {
         {/* Footer */}
         <View style={styles.textCenter}>
           <Text style={{ fontSize: 7 }}>Thank You for Shopping!</Text>
-          <Text style={{ fontSize: 6 }}>
-            No further service without receipt!
+        </View>
+        <View style={[styles.hr, { marginTop: 3 }]} />
+        <View style={{ marginTop: 2 }}>
+          <Text style={{ fontSize: 5.5, fontWeight: "bold", marginBottom: 1 }}>
+            TERMS & CONDITIONS:
+          </Text>
+          <Text style={{ fontSize: 5, color: "#444" }}>
+            * No exchange or refund on promo/discounted items.
+          </Text>
+          <Text style={{ fontSize: 5, color: "#444" }}>
+            * Exchanges only for unworn items in original box &amp; tags.
+          </Text>
+          <Text style={{ fontSize: 5, color: "#444" }}>
+            * No cash refunds. Original receipt required.
           </Text>
         </View>
       </Page>

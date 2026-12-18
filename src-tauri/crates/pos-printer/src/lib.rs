@@ -147,8 +147,11 @@ mod tests {
         let text = String::from_utf8_lossy(&bytes);
         assert!(text.contains("330/4/10 New Kandy Road"));
         assert!(text.contains("Order ID: INV_TEST_001"));
-        assert!(text.contains("Variant: TRIPLE BLACK"));
+        assert!(text.contains("TRIPLE BLACK"));
+        assert!(!text.contains("Variant:"));
         assert!(text.contains("Size: 42"));
+        assert!(text.contains("TERMS & CONDITIONS:"));
+        assert!(text.contains("promo/discounted"));
         assert!(text.contains("TOTAL (LKR):"));
         assert!(text.contains("12850.00"));
         assert!(text.contains("Payment Method: CASH"));
@@ -170,8 +173,8 @@ mod tests {
         // Cropped artwork (~663x123) scaled to 240px wide is 45px tall => 2 strips of 24px
         assert_eq!(strip_count, 2, "trimmed logo should occupy 2 strips at 58mm");
         assert!(
-            bytes.windows(5).any(|w| w == [0x1B, 0x32, 0x1B, 0x4A, 8]),
-            "logo must end with ESC 2 + 8-dot feed instead of blank line"
+            bytes.windows(5).any(|w| w == [0x1B, 0x32, 0x1B, 0x4A, 16]),
+            "logo must end with ESC 2 + 16-dot small gap"
         );
     }
 
