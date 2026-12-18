@@ -19,6 +19,10 @@ api.interceptors.request.use(
       config.headers.Authorization = `Bearer ${token}`;
     }
 
+    if ((config.method || "get").toLowerCase() === "get" && !config.timeout) {
+      config.timeout = 15000;
+    }
+
     // Let the browser set the correct Content-Type for FormData (multipart/form-data with boundary)
     const isFormData =
       config.data instanceof FormData ||
@@ -34,10 +38,18 @@ api.interceptors.request.use(
   (error) => Promise.reject(error),
 );
 
-// Response interceptor — unwrap data, handle errors
+// Response interceptor — unwrap data, retry transient GET drops, handle errors
 api.interceptors.response.use(
   (response) => response,
-  (error) => {
+  async (error) => {
+    const reqConfig = error.config as (typeof error.config & { __networkRetried?: boolean }) | undefined;
+    const isGet = (reqConfig?.method || "get").toLowerCase() === "get";
+    const isCancelled = error?.code === "ERR_CANCELED" || reqConfig?.signal?.aborted;
+    if (!error.response && reqConfig && isGet && !reqConfig.__networkRetried && !isCancelled) {
+      reqConfig.__networkRetried = true;
+      return api(reqConfig);
+    }
+
     const status = error.response?.status;
     const url = String(error.config?.url || "");
     const isAuthAttempt = url.includes("/auth/login") || url.includes("/auth/verify");
@@ -63,6 +75,9 @@ api.interceptors.response.use(
     const enhancedError = new Error(message) as any;
     enhancedError.response = error.response;
     enhancedError.status = status;
+    if (status === 403 && error.response?.data?.code === "REGION_BLOCKED") {
+      enhancedError.isRegionBlocked = true;
+    }
     if (Number.isFinite(retryAfterSec) && retryAfterSec > 0) {
       enhancedError.retryAfter = retryAfterSec;
     }
